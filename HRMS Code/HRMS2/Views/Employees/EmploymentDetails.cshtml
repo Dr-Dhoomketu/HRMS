@@ -1,0 +1,228 @@
+﻿@model HRMS2.Models.EmploymentDetails
+<partial name="_EmployeeStepper"
+		 model="new EmployeeStepperViewModel
+		 {
+			 Step = 2,
+			 EmployeeId = Model.EmployeeId
+		 }" />
+<div class="container">
+	<form asp-action="SaveEmploymentDetails" method="post">
+		<div class="row row-cols-md-3 row-cols-1">
+			<h4 class="col-md-12">Employment Details</h4>
+			<hr class="col-md-12" />
+			<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+			<input asp-for="Id" hidden readonly />
+			<input asp-for="EmployeeId" hidden readonly />
+			<div class="col mb-3">
+				<label asp-for="CompanyId" class="form-label"></label><span class="text-danger">*</span>
+				<select asp-for="CompanyId" class="form-select" asp-items="ViewBag.Company">
+					<option selected disabled value="">Select Company</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="LocationId" class="form-label"></label><span class="text-danger">*</span>
+				<select asp-for="LocationId" class="form-select" asp-items="ViewBag.Location">
+					<option selected disabled value="">Select Location</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="DepartmentId" class="form-label"></label>
+				<select asp-for="DepartmentId" class="form-select" asp-items="ViewBag.Department">
+					<option value="">Select Department</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="DesignationId" class="form-label"></label>
+				<select asp-for="DesignationId" class="form-select" asp-items="ViewBag.Designation">
+					<option value="">Select Designation</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="EmploymentType" class="form-label"></label><span class="text-danger">*</span>
+				<select asp-for="EmploymentType" class="form-select" asp-items="ViewBag.EmploymentType">
+					<option selected disabled value="">Select Employment Type</option>
+				</select>
+				<span asp-validation-for="EmploymentType" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="EmployeeCategoryId" class="form-label"></label>
+				<select asp-for="EmployeeCategoryId" class="form-select" asp-items="ViewBag.EmployeeCategory">
+					<option selected value="">Select Employee Category</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="SalaryCategoryId" class="form-label"></label>
+				<select asp-for="SalaryCategoryId" class="form-select" asp-items="ViewBag.SalaryCategory">
+					<option selected value="">Select Salary Category</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="GradeId" class="form-label"></label>
+				<select asp-for="GradeId" class="form-select" asp-items="ViewBag.Grade">
+					<option selected value="">Select Grade</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="ReportingManagerId" class="form-label"></label>
+				<select asp-for="ReportingManagerId" class="form-select" asp-items="ViewBag.ReportingManager">
+					<option value="">Select Reporting Manager</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="HODId" class="form-label"></label>
+				<select asp-for="HODId" class="form-select" asp-items="ViewBag.HOD">
+					<option value="">Select HOD</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="IsEligibleForOvertime" class="form-label"></label>
+				<select asp-for="IsEligibleForOvertime" class="form-select">
+					<option value="true">Eligible</option>
+					<option value="false">Not Eligible</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="DateOfJoining" class="form-label"></label>
+				<input asp-for="DateOfJoining" class="form-control dateInput" placeholder="Select Date" />
+				<span asp-validation-for="DateOfJoining" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="ConfirmationDate" class="form-label"></label>
+				<input asp-for="ConfirmationDate" class="form-control dateInput" placeholder="Select Date" />
+				<span asp-validation-for="ConfirmationDate" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="ProbationPeriod" class="form-label"></label>
+				<input asp-for="ProbationPeriod" class="form-control only-numbers" placeholder="Enter Probation Period" />
+				<span asp-validation-for="ProbationPeriod" class="text-danger"></span>
+			</div>
+			@if (Model != null && Model.Id != 0)
+			{
+				<div class="col mb-3">
+					<label asp-for="ResignationDate" class="form-label"></label>
+					<input asp-for="ResignationDate" class="form-control dateInput" placeholder="Select Date" />
+					<span asp-validation-for="ResignationDate" class="text-danger"></span>
+				</div>
+				<div class="col mb-3">
+					<label asp-for="LastWorkingDate" class="form-label"></label>
+					<input asp-for="LastWorkingDate" class="form-control dateInput" placeholder="Select Date" />
+					<span asp-validation-for="LastWorkingDate" class="text-danger"></span>
+				</div>
+			}
+			<div class="col-md-12 d-flex justify-content-between mb-3">
+				<div>
+					<a asp-action="EmployeeDetails" asp-route-id="@Model.EmployeeId" class="btn btn-secondary">Back</a>
+					<a asp-action="Index" class="btn btn-secondary">Back to List</a>
+				</div>
+				<input type="submit" value="Save & Next" class="btn btn-primary" />
+			</div>
+		</div>
+	</form>
+</div>
+
+@section Scripts {
+	<script>
+		$('#DepartmentId').select2({
+			placeholder: "Select Department",
+			allowClear: true,
+			theme: "bootstrap-5",
+			height: "resolve",
+		});
+
+		$('#DesignationId').select2({
+			placeholder: "Select Designation",
+			allowClear: true,
+			theme: "bootstrap-5",
+			height: "resolve",
+		});
+		$('#ReportingManagerId').select2({
+			placeholder: "Select Reporting Manager",
+			allowClear: true,
+			theme: "bootstrap-5",
+			height: "resolve",
+		});
+		$('#HODId').select2({
+			placeholder: "Select HOD",
+			allowClear: true,
+			theme: "bootstrap-5",
+			height: "resolve",
+		});
+		$("#CompanyId").on("change", function () {
+			if(!$(this).val()) return;
+			$.ajax({
+				url: '/api/Values/GetLocationSelectList',
+				type: 'GET',
+				data: { companyId: $(this).val() },
+				success: function (data) {
+					var locSelect = $('#LocationId');
+					locSelect.empty();
+					locSelect.append($('<option selected disabled value="">Select Location</option>'));
+					$.each(data, function (index, value) {
+						locSelect.append($('<option></option>').val(value.value).text(value.text));
+					});
+					locSelect.trigger('change');
+				},
+				error: function (xhr, status, error) {
+					console.error("Error fetching locations: " + error);
+				}
+			});
+		});
+		$("#LocationId").on("change", function () {
+			if(!$(this).val()) return;
+			$.ajax({
+				url: '/Employees/GetDropDowns',
+				type: 'GET',
+				data: { locationId: $(this).val() },
+				success: function (data) {
+					var deptSelect = $('#DepartmentId');
+					var desgSelect = $('#DesignationId');
+					var empCatSelect = $('#EmployeeCategoryId');
+					var salCatSelect = $('#SalaryCategoryId');
+					var gradeSelect = $('#GradeId');
+					var managerSelect = $('#ReportingManagerId');
+					var hodSelect = $('#HODId');
+					deptSelect.empty();
+					desgSelect.empty();
+					empCatSelect.empty();
+					salCatSelect.empty();
+					gradeSelect.empty();
+					managerSelect.empty();
+					hodSelect.empty();
+					deptSelect.append($('<option selected disabled value="">Select Department</option>'));
+					desgSelect.append($('<option selected disabled value="">Select Designation</option>'));
+					empCatSelect.append($('<option selected disabled value="">Select Employee Category</option>'));
+					salCatSelect.append($('<option selected disabled value="">Select Salary Category</option>'));
+					gradeSelect.append($('<option selected disabled value="">Select Grade</option>'));
+					managerSelect.append($('<option selected disabled value="">Select Reporting Manager</option>'));
+					hodSelect.append($('<option selected disabled value="">Select HOD</option>'));
+					$.each(data.dept, function (index, value) {
+						deptSelect.append($('<option></option>').val(value.value).text(value.text));
+					});
+					$.each(data.desg, function (index, value) {
+						desgSelect.append($('<option></option>').val(value.value).text(value.text));
+					});
+					$.each(data.empCat, function (index, value) {
+						empCatSelect.append($('<option></option>').val(value.value).text(value.text));
+					});
+					$.each(data.salCat, function (index, value) {
+						salCatSelect.append($('<option></option>').val(value.value).text(value.text));
+					});
+					$.each(data.grade, function (index, value) {
+						gradeSelect.append($('<option></option>').val(value.value).text(value.text));
+					});
+					$.each(data.empList, function (index, value) {
+						managerSelect.append($('<option></option>').val(value.id).text(value.text));
+						hodSelect.append($('<option></option>').val(value.id).text(value.text));
+					});
+
+				},
+				error: function (xhr, status, error) {
+					console.error("Error fetching departments: " + error);
+				}
+			});
+		});
+	</script>
+
+
+	<partial name="_ValidationScriptsPartial" />
+}

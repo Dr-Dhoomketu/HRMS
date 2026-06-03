@@ -1,0 +1,267 @@
+﻿@* 
+@model HRMS2.Models.RolePagePermissionView
+@{
+    ViewData["Title"] = "Set Permissions";
+
+    var successMessage = TempData["SuccessMessage"] as string;
+    var errorMessage = TempData["ErrorMessage"] as string;
+}
+
+<h2>Set Permissions</h2>
+
+@if (!string.IsNullOrEmpty(successMessage))
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<form method="post" asp-controller="SavePermission" asp-action="SavePermissions">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label for="RoleID">Select Role</label>
+                <select asp-for="RoleID" asp-items="ViewBag.Roles" class="form-control">
+                    <option value="0">--Select Role--</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="form-group">
+                <label for="ModuleID">Select Module</label>
+                <select id="ModuleID" asp-for="ModuleID" asp-items="ViewBag.Modules" class="form-control">
+                    <option value="">--Select Module--</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="form-group">
+                <label for="SubModuleID">Select SubModule</label>
+                <select id="SubModuleID" asp-for="SubModuleID" asp-items="ViewBag.SubModules" class="form-control">
+                    <option value="">--Select SubModule--</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <table class="table table-bordered mt-3">
+        <thead>
+            <tr>
+                <th>Module</th>
+                <th>SubModule</th>
+                <th>Page</th>
+                @foreach (var perm in Model.AllPermissions)
+                {
+                    <th>@perm.PermissionName</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            <!-- rows will be filled dynamically -->
+        </tbody>
+    </table>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+</form>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+        $(document).ready(function () {
+
+        // Load SubModules when Module changes
+        $("#ModuleID").change(function () {
+            var moduleId = $(this).val();
+
+            // Populate SubModule dropdown
+            if (moduleId) {
+                $.getJSON('/SavePermission/GetSubModulesByModule', { moduleId: moduleId }, function (subModules) {
+                    var subModuleDropdown = $("#SubModuleID");
+                    subModuleDropdown.empty();
+                    subModuleDropdown.append('<option value="">--Select SubModule--</option>');
+                    $.each(subModules, function (i, sm) {
+                        subModuleDropdown.append('<option value="' + sm.subModuleID + '">' + sm.subModuleName + '</option>');
+                    });
+                });
+
+                // Populate table by Module
+                $.getJSON('/SavePermission/GetPagesByModule', { moduleId: moduleId }, function (data) {
+                    renderTable(data);
+                });
+            } else {
+                clearTable();
+                $("#SubModuleID").empty().append('<option value="">--Select SubModule--</option>');
+            }
+        });
+
+        // Load table when SubModule changes
+        $("#SubModuleID").change(function () {
+            var subModuleId = $(this).val();
+            if (subModuleId) {
+                $.getJSON('/SavePermission/GetPagesBySubModule', { subModuleId: subModuleId }, function (data) {
+                    renderTable(data);
+                });
+            } else {
+                clearTable();
+            }
+        });
+
+        // Render table
+        function renderTable(pages) {
+            var tbody = $("table tbody");
+            tbody.empty();
+            $.each(pages, function (index, pg) {
+                var row = "<tr>" +
+                    "<td>" + pg.moduleName + "</td>" +
+                    "<td>" + pg.subModuleName + "</td>" +
+                    "<td>" + pg.pageName + "</td>";
+    @foreach (var perm in Model.AllPermissions)
+    {
+            <text>
+                        row += "<td><input type='checkbox' name='Permissions[" + pg.pageID + "]-@perm.PermissionID' value='true' /></td>";
+            </text>
+    }
+                row += "</tr>";
+                tbody.append(row);
+            });
+        }
+
+        // Clear table
+        function clearTable() {
+            $("table tbody").empty();
+        }
+
+    });
+
+</script>
+ *@
+
+
+@model HRMS2.Models.RolePagePermissionView
+@{
+    ViewData["Title"] = "Set Permissions";
+    var successMessage = TempData["SuccessMessage"] as string;
+    var errorMessage = TempData["ErrorMessage"] as string;
+}
+
+<h2>Set Permissions</h2>
+
+@if (!string.IsNullOrEmpty(successMessage))
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+@if (!string.IsNullOrEmpty(errorMessage))
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<form method="post" asp-controller="SavePermission" asp-action="SavePermissions">
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <label>Select Role</label>
+            <select asp-for="RoleID" asp-items="Model.RolesList" class="form-control" id="RoleID">
+                <option value="">--Select Role--</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label>Select Module</label>
+            <select asp-for="ModuleID" asp-items="Model.ModulesList" class="form-control" id="ModuleID">
+                <option value="">--Select Module--</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label>Select SubModule</label>
+            <select asp-for="SubModuleID" asp-items="Model.SubModulesList" class="form-control" id="SubModuleID">
+                <option value="">--Select SubModule--</option>
+            </select>
+        </div>
+    </div>
+
+    <table class="table table-bordered mt-3">
+        <thead>
+            <tr>
+                <th>Module</th>
+                <th>SubModule</th>
+                <th>Page</th>
+                @foreach (var perm in Model.AllPermissions)
+                {
+                    <th>@perm.PermissionName</th>
+                }
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    @* <button type="submit" class="btn btn-primary mt-2">Save</button> *@
+</form>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    function renderTable(pages) {
+        var tbody = $("table tbody");
+        tbody.empty();
+
+        $.each(pages, function (_, pg) {
+            var row = "<tr>" +
+                "<td>" + pg.moduleName + "</td>" +
+                "<td>" + pg.subModuleName + "</td>" +
+                "<td>" + pg.pageName + "</td>";
+
+    @foreach (var perm in Model.AllPermissions)
+    {
+            <text>
+                            var checked = pg.existingPermissions.includes(@perm.PermissionID) ? "checked" : "";
+                            var disabled = pg.existingPermissions.includes(@perm.PermissionID) ? "disabled" : "";
+                            row += "<td><input type='checkbox' name='Permissions[" + pg.pageID + "]-@perm.PermissionID' value='true' " + checked + " " + disabled + "/></td>";
+            </text>
+    }
+
+            row += "</tr>";
+            tbody.append(row);
+        });
+    }
+
+    function clearTable() {
+        $("table tbody").empty();
+    }
+
+    $("#ModuleID").change(function () {
+        var moduleId = $(this).val();
+        var roleId = $("#RoleID").val();
+
+        if (moduleId && roleId) {
+            $.getJSON('/SavePermission/GetSubModulesByModule', { moduleId: moduleId }, function (subModules) {
+                var subModuleDropdown = $("#SubModuleID");
+                subModuleDropdown.empty();
+                subModuleDropdown.append('<option value="">--Select SubModule--</option>');
+                $.each(subModules, function (_, sm) {
+                    subModuleDropdown.append('<option value="' + sm.subModuleID + '">' + sm.subModuleName + '</option>');
+                });
+            });
+
+            $.getJSON('/SavePermission/GetPages', { moduleId: moduleId, roleId: roleId }, renderTable);
+        } else {
+            clearTable();
+        }
+    });
+
+    $("#SubModuleID").change(function () {
+        var subModuleId = $(this).val();
+        var roleId = $("#RoleID").val();
+
+        if (subModuleId && roleId) {
+            $.getJSON('/SavePermission/GetPages', { subModuleId: subModuleId, roleId: roleId }, renderTable);
+        } else {
+            clearTable();
+        }
+    });
+
+    $("#RoleID").change(function () {
+        // Trigger module change to reload table for new role
+        $("#ModuleID").trigger("change");
+    });
+</script>

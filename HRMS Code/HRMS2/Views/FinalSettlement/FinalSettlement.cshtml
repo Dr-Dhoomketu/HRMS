@@ -1,0 +1,131 @@
+﻿@model FinalSettlementVM
+@{
+    Layout = null;
+}
+
+<style>
+    body {
+        background: #eaeaea;
+        font-family: "Times New Roman", serif;
+    }
+
+    .letter {
+        background: #fff;
+        width: 8.5in;
+        min-height: 11in;
+        margin: 20px auto;
+        padding: 60px;
+        box-sizing: border-box;
+    }
+
+    .date {
+        text-align: right;
+        margin-bottom: 40px;
+    }
+
+    h2 {
+        text-align: center;
+        font-size: 30px;
+        margin-bottom: 30px;
+    }
+
+    p, li {
+        font-size: 20px;
+        line-height: 1.6;
+    }
+
+    ul {
+        margin-left: 20px;
+    }
+
+    .line {
+        display: inline-block;
+        border-bottom: 1px solid #ccc;
+        height: 20px;
+        vertical-align: baseline;
+    }
+
+        .line.small {
+            width: 120px;
+        }
+
+        .line.name {
+            width: 180px;
+        }
+
+        .line.company {
+            width: 220px;
+        }
+
+        .line.long {
+            width: 150px;
+        }
+
+    .footer {
+        margin-top: 50px;
+    }
+
+    .signature {
+        margin-top: 40px;
+    }
+
+    .witness {
+        margin-top: 30px;
+    }
+</style>
+
+<div class="letter">
+
+    <div class="date">
+        Date: <span class="line long">@Model.LetterDate?.ToString("yyyy-MM-dd")</span>
+    </div>
+
+    <h2>Final Settlement Letter</h2>
+
+    <p>
+        This is to certify that Mr.
+        <span class="line name">@Model.EmployeeName</span>
+        (Employee ID: <span class="line small">@Model.EmployeeCode</span>)
+        has received his full and final settlement of end-of-service benefits from
+        <span class="line company">@Model.CompanyName</span>.
+        As of his last working day on
+        <span class="line small">@Model.LastWorkingDay?.ToString("yyyy-MM-dd")</span>,
+        Mr. <span class="line name">@Model.EmployeeName</span> has been paid:
+    </p>
+
+    <ul>
+        <li>All accrued salaries through his final month of employment.</li>
+        <li>All statutory end-of-service gratuity and related entitlements.</li>
+        <li>Any outstanding allowances and benefits.</li>
+    </ul>
+
+    <p>
+        In addition, <span class="line company">@Model.CompanyName</span> has returned to Mr.
+        <span class="line name">@Model.EmployeeName</span> his original passport and Iqama, and he has acknowledged receipt of these documents.
+    </p>
+
+    <p>
+        With these payments and the return of his personal documents, Mr.
+        <span class="line name">@Model.EmployeeName</span> confirms that he has no outstanding claims or liabilities against
+        <span class="line company">@Model.CompanyName</span>.
+        Conversely, <span class="line company">@Model.CompanyName</span> has fulfilled all of its obligations toward Mr.
+        <span class="line name">@Model.EmployeeName</span> and bears no further responsibility, financial or otherwise, toward him.
+    </p>
+
+    <p>
+        Please consider this letter as full and final discharge of any and all obligations
+        between Mr. <span class="line name">@Model.EmployeeName</span> and
+        <span class="line company">@Model.CompanyName</span>.
+    </p>
+
+    <div class="footer">
+        <p>Employee Name: <span class="line name">@Model.EmployeeName</span></p>
+        <p>ID: <span class="line small">@Model.EmployeeCode</span></p>
+        <p class="signature">Signature: <span class="line name">@Model.EmployeeSignature</span></p>
+        <div class="witness">
+            <p>Witness 1: <span class="line name">@Model.Witness1</span></p>
+            <p>Witness 2: <span class="line name">@Model.Witness2</span></p>
+        </div>
+    </div>
+
+</div>

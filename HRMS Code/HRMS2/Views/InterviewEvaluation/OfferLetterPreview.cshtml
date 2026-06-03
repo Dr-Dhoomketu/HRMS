@@ -1,0 +1,294 @@
+﻿@model HRMS2.ViewModels.OfferLetterVM
+
+<!-- BUTTONS -->
+<div style="width:850px;margin:auto;margin-bottom:15px;text-align:right">
+    <button id="btnPrint" class="btn btn-primary">Print</button>
+    <button id="btnPdf" class="btn btn-success">Download PDF</button>
+</div>
+
+<div id="offerLetter"
+     style="width:800px;
+            margin:auto;
+            background:white;
+            padding:40px 60px;
+            font-family:Calibri;
+            font-size:15px;
+            line-height:1.6;
+            color:#000;">
+
+    <!-- COMPANY HEADER -->
+    <div style="border-bottom:1px solid #000;padding-bottom:8px;">
+
+        <div style="display:flex;align-items:center;">
+
+            <!-- LOGO LEFT -->
+            <div style="width:120px;">
+                <img src="@Url.Content(Model.CompanyLogo)" style="height:70px" />
+            </div>
+
+            <!-- HEADER CENTER -->
+            <div style="flex:1;text-align:center;">
+                @{
+                    var header = (Model.CompanyHeader ?? "").Split('\n');
+                }
+
+                <div style="font-weight:600">
+                    @header.FirstOrDefault()
+                </div>
+
+                @for (int i = 1; i < header.Length; i++)
+                {
+                    <div>@header[i]</div>
+                }
+            </div>
+
+            <div style="width:120px;"></div>
+
+        </div>
+
+    </div>
+
+    <br />
+
+    <!-- TITLE -->
+    <div style="text-align:center;font-size:18px;font-weight:600">
+        @Model.Title
+    </div>
+
+    <br />
+
+    <!-- DATE -->
+    <div style="text-align:right">
+        Date : @Model.Date
+    </div>
+
+    <br />
+
+    <!-- CANDIDATE BLOCK -->
+   @*  <div style="margin-bottom:20px;">
+        @Html.Raw((Model.CandidateBlock ?? "").Replace("\n", "<br/>"))
+    </div> *@
+
+    @Html.Raw(
+            (Model.CandidateBlock ?? "")
+            .Replace("{CandidateName}", Model.CandidateName ?? "")
+            .Replace("{FatherName}", Model.FatherName ?? "")
+            .Replace("{Address}", Model.Address ?? "")
+            .Replace("{City}", Model.City ?? "")
+            .Replace("{State}", Model.State ?? "")
+            .Replace("{PinCode}", Model.PinCode ?? "")
+            .Replace("\n", "<br/>")
+            )
+
+    <br />
+  @*   <div style="text-align:justify;">
+        @Html.Raw(
+                 Model.Content?
+                 .Replace("\n\n", "</p><p>")
+                 .Replace("\n", "<br/>")
+                 .Replace("{Position}", Model.Position ?? "")
+                 .Replace("{JoiningDate}", Model.JoiningDate ?? "")
+                 )
+    </div> *@
+    @Html.Raw(
+            (Model.Content ?? "")
+            .Replace("{FirstName}", Model.FirstName ?? "")
+            .Replace("{Position}", Model.Position ?? "")
+            //.Replace("{Grade}", Model.Grade ?? "")
+            .Replace("{JoiningDate}", Model.JoiningDate ?? "")
+            .Replace("{Date}", Model.Date ?? "")
+            .Replace("\n", "<br/>")
+            )
+    <br />
+
+    <!-- DOCUMENT LIST -->
+    <div>
+        @{
+            var docs = (Model.DocumentList ?? "")
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        }
+
+        <ul>
+            @foreach (var d in docs)
+            {
+                <li>@d</li>
+            }
+        </ul>
+    </div>
+
+    <br />
+
+    <!-- FOOTER -->
+    <div>
+        @Html.Raw((Model.FooterText ?? "").Replace("\n", "<br/>"))
+    </div>
+
+    <br /><br />
+
+    <!-- SIGNATURE -->
+    <div>
+        With Best Wishes,<br />
+        Yours Sincerely<br /><br />
+        @Html.Raw((Model.SignatureBlock ?? "").Replace("\n", "<br/>"))
+    </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="~/js/offerletter.js"></script>
+
+@* <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+    function printDiv() {
+
+        var printContents = document.getElementById("printArea").innerHTML;
+        var originalContents = document.body.innerHTML;
+
+        document.body.innerHTML = printContents;
+        window.print();
+        document.body.innerHTML = originalContents;
+        location.reload();
+    }
+
+
+
+    async function downloadPdf() {
+
+        const { jsPDF } = window.jspdf;
+
+        var element = document.getElementById("printArea");
+
+        html2canvas(element).then(function (canvas) {
+
+            var imgData = canvas.toDataURL("image/png");
+
+            var pdf = new jsPDF('p', 'mm', 'a4');
+
+            var width = pdf.internal.pageSize.getWidth();
+            var height = (canvas.height * width) / canvas.width;
+
+            pdf.addImage(imgData, 'PNG', 0, 0, width, height);
+            pdf.save("OfferLetter.pdf");
+        });
+
+    }
+</script>
+ *@
+
+
+
+@* @model HRMS2.ViewModels.OfferLetterVM
+
+<div style="width:850px;margin:auto;background:white;padding:50px;
+            font-family:Calibri;font-size:15px;line-height:1.7;color:#000">
+    <!-- COMPANY HEADER -->
+    <div style="border-bottom:1px solid #000;padding-bottom:8px;">
+
+        <div style="display:flex;align-items:center;">
+
+            <!-- LOGO LEFT -->
+            <div style="width:120px;">
+                <img src="@Url.Content(Model.CompanyLogo)" style="height:70px" />
+            </div>
+
+            <!-- HEADER CENTER -->
+            <div style="flex:1;text-align:center;">
+                @{
+                    var header = (Model.CompanyHeader ?? "").Split('\n');
+                }
+
+                <div style="font-weight:600">
+                    @header.FirstOrDefault()
+                </div>
+
+                @for (int i = 1; i < header.Length; i++)
+                {
+                    <div>@header[i]</div>
+                }
+            </div>
+
+            <!-- EMPTY RIGHT SPACE -->
+            <div style="width:120px;"></div>
+
+        </div>
+
+    </div>
+
+    <br />
+
+    <!-- TITLE -->
+    <div style="text-align:center;font-size:18px;font-weight:600">
+        @Model.Title
+    </div>
+
+    <br />
+
+    <!-- DATE -->
+    <div style="text-align:right">
+        Date : @Model.Date
+    </div>
+
+    <br />
+
+    <!-- CANDIDATE BLOCK -->
+    <div>
+        @Html.Raw((Model.CandidateBlock ?? "").Replace("\n", "<br/>"))
+    </div>
+
+    <br />
+
+    <!-- SALUTATION -->
+  
+    <br />
+
+    <!-- CONTENT -->
+    <div style="text-align:justify">
+        @Html.Raw(
+                 Model.Content?
+                 .Replace("\n", "<br/>")
+                 .Replace("{Position}", Model.Position ?? "")
+                 .Replace("{JoiningDate}", Model.JoiningDate ?? "")
+                 )
+    </div>
+
+    <br />
+
+    <!-- DOCUMENT LIST -->
+    <div>
+        @{
+            var docs = (Model.DocumentList ?? "")
+            .Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        }
+
+        <ul>
+            @foreach (var d in docs)
+            {
+                <li>@d</li>
+            }
+        </ul>
+    </div>
+
+    <br />
+
+    <!-- FOOTER -->
+    <div>
+        @Html.Raw(Model.FooterText)
+    </div>
+
+    <br /><br />
+
+    <!-- SIGNATURE -->
+    <div>
+        With Best Wishes,<br />
+        Yours Sincerely<br /><br />
+
+        @Html.Raw((Model.SignatureBlock ?? "").Replace("\n", "<br/>"))
+    </div>
+
+</div>
+
+
+ *@

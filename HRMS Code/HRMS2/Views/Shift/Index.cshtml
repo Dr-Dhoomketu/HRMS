@@ -1,0 +1,141 @@
+﻿@* @model IEnumerable<ShiftMaster>
+
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="container">
+    <h2>Shift Master List</h2>
+    @if (ViewBag.CanAdd)
+    {
+        <a asp-action="CreateShift" class="btn btn-success">+ Add Shift</a>
+    }
+    <table class="table table-hover table-striped align-middle shadow-sm rounded-3 dataTableEnable">
+        <thead class="table-dark">
+            <tr>
+                <th>Shift Code</th>
+                <th>Shift Name</th>
+                <th>Start Time</th>
+                <th>End Time</th>
+                <th>Night Shift</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.ShiftCode</td>
+                    <td>@item.ShiftName</td>
+                    <td>@item.StartTime</td>
+                    <td>@item.EndTime</td>
+                    <td>@(item.IsNightShift ? "Yes" : "No")</td>
+                    <td>@(item.IsActive ? "Active" : "Inactive")</td>
+                    <td>
+                        @if (ViewBag.CanEdit)
+                        {
+                            <a asp-action="EditShift" asp-route-id="@item.ShiftId" class="btn btn-sm btn-warning">Edit</a>
+                        }
+                        @if (ViewBag.CanDelete)
+                        {
+                            <a asp-action="Delete" asp-route-id="@item.ShiftId" class="btn btn-sm btn-danger">Delete</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+ *@
+
+
+@model IEnumerable<ShiftMaster>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<nav class="shr-breadcrumb">
+    <a href="/Home/Index"><i class="ti ti-home" style="font-size:.8rem"></i></a>
+    <span class="sep"><i class="ti ti-chevron-right"></i></span>
+    <span class="cur">Shift Master</span>
+</nav>
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="page-container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <h2>Shift Master</h2>
+        @if (ViewBag.CanAdd)
+        {
+            <a asp-action="CreateShift" class="btn-add">+ Add Shift</a>
+        }
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+        <table class="custom-table dataTableEnable">
+            <thead>
+                <tr>
+                    <th>Shift Code</th>
+                    <th>Shift Name</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                    <th>Night Shift</th>
+                    <th>Company</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.ShiftCode</td>
+                        <td>@item.ShiftName</td>
+                        <td>@item.StartTime</td>
+                        <td>@item.EndTime</td>
+                        <td>@(item.IsNightShift ? "Yes" : "No")</td>
+                        <td>@item.Company?.CompanyName</td>
+                        <td class="@(item.IsActive ? "status-active" : "status-inactive")">
+                            @(item.IsActive ? "Active" : "Inactive")
+                        </td>
+                        <td class="table-actions">
+                            @if (ViewBag.CanEdit)
+                            {
+                                <a asp-action="EditShift" asp-route-id="@item.ShiftId">
+                                    <i data-feather="edit"></i>
+                                </a>
+                            }
+                            @if (ViewBag.CanDelete)
+                            {
+                                <a asp-action="Delete" asp-route-id="@item.ShiftId" class="delete-btn"
+                                   onclick="return confirm('Are you sure you want to delete this Shift?');">
+                                    <i data-feather="trash-2"></i>
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/feather-icons"></script>
+<script>
+    feather.replace();
+</script>

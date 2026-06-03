@@ -1,0 +1,328 @@
+﻿@* @model IEnumerable<dynamic>
+
+@{
+    ViewData["Title"] = "ECR Sheet";
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<!-- DataTables CSS -->
+<link rel="stylesheet"
+      href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+
+<div class="container mt-4">
+
+    <h3 class="mb-3">ECR Sheet</h3>
+
+    <!-- FILTER -->
+    <form method="get" class="row g-3 mb-4">
+
+        <div class="col-md-2">
+            <label>Month</label>
+            <select name="month" class="form-control">
+                @foreach (var r in ViewBag.Months)
+                {
+                    <option value="@r.MonthNo"
+                            selected="@(Context.Request.Query["month"] == r.MonthNo.ToString())">
+                        @r.MonthName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label>Year</label>
+            <select name="year" class="form-control">
+                @foreach (var r in ViewBag.Years)
+                {
+                    <option value="@r.Year"
+                            selected="@(Context.Request.Query["year"] == r.Year.ToString())">
+                        @r.Year
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label>Employee</label>
+            <select name="empCode" class="form-control">
+                <option value="">--- Select ---</option>
+                @foreach (var r in ViewBag.Employees)
+                {
+                    <option value="@r.EmployeeCode"
+                            selected="@(Context.Request.Query["empCode"] == r.EmployeeCode)">
+                        @r.Name
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4 d-flex align-items-end">
+            <button class="btn btn-primary me-2">Search</button>
+
+            <a asp-action="ExportExcel"
+               asp-route-month="@Context.Request.Query["month"]"
+               asp-route-year="@Context.Request.Query["year"]"
+               asp-route-empCode="@Context.Request.Query["empCode"]"
+               class="btn btn-success">
+                Export Excel
+            </a>
+        </div>
+    </form>
+
+    <!-- GRID -->
+    <div class="table-responsive">
+        <table id="ecrTable" class="table table-bordered table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>Sr No</th>
+                    <th>UAN Number</th>
+                    <th>Name</th>
+                    <th>Age</th>
+                    <th>Gross Payable</th>
+                    <th>EPF</th>
+                    <th>EPS</th>
+                    <th>EDLI</th>
+                    <th>EPF Contribution</th>
+                    <th>EPS Contribution</th>
+                    <th>EPF-EPS Difference</th>
+                    <th>NCP Days</th>
+                    <th>Refund</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var row in Model)
+                    {
+                        <tr>
+                            <td>@row.SrNo</td>
+                            <td></td> 
+                            <td>@row.Name</td>
+                            <td>@row.Age</td>
+                            <td>@row.GrossPayable</td>
+                            <td>@row.EPF</td>
+                            <td>@row.EPS</td>
+                            <td>@row.EDLI</td>
+                            <td>@row.EPF_Contribution_Remitted</td>
+                            <td>@row.EPS_Contribution_Remitted</td>
+                            <td>@row.EPF_EPS_Difference</td>
+                            <td>@row.NCP_Days</td>
+                            <td>@row.Refund</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="13" class="text-center text-danger">
+                            No records found
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- jQuery (ONLY ONCE) -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<!-- DataTables JS -->
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $('#ecrTable').DataTable({
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            ordering: true,
+            searching: true,
+            paging: true,
+            info: true,
+            language: {
+                search: "Search:",
+                lengthMenu: "Show _MENU_ entries",
+                info: "Showing _START_ to _END_ of _TOTAL_ entries",
+                paginate: {
+                    previous: "Prev",
+                    next: "Next"
+                }
+            }
+        });
+    });
+</script>
+
+
+
+ *@
+@model IEnumerable<dynamic>
+
+@{
+    ViewData["Title"] = "ECR Sheet";
+}
+
+<!-- Custom Styles for a modern look -->
+<style>
+    .filter-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+        background-color: #f8f9fa;
+    }
+    .table-card {
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid #e9ecef;
+    }
+    .table thead {
+        background-color: #f1f4f9;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.05em;
+    }
+    .btn-search {
+        padding-left: 2rem;
+        padding-right: 2rem;
+    }
+    .page-header {
+        border-left: 5px solid #0d6efd;
+        padding-left: 15px;
+        margin-bottom: 25px;
+    }
+</style>
+
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+
+<div class="container-fluid py-4">
+    
+    <div class="page-header">
+        <h2 class="fw-bold text-dark">ECR</h2>
+        <p class="text-muted">Manage and export employee contribution records</p>
+    </div>
+
+    <!-- FILTER SECTION -->
+    <div class="card filter-card mb-4">
+        <div class="card-body p-4">
+            <form method="get" class="row g-3">
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold">Month</label>
+                    <select name="month" class="form-select select2">
+                        @foreach (var r in ViewBag.Months)
+                        {
+                            <option value="@r.MonthNo" selected="@(Context.Request.Query["month"] == r.MonthNo.ToString())">
+                                @r.MonthName
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label fw-semibold">Year</label>
+                    <select name="year" class="form-select">
+                        @foreach (var r in ViewBag.Years)
+                        {
+                            <option value="@r.Year" selected="@(Context.Request.Query["year"] == r.Year.ToString())">
+                                @r.Year
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Employee</label>
+                    <select name="empCode" class="form-select">
+                        <option value="">All Employees</option>
+                        @foreach (var r in ViewBag.Employees)
+                        {
+                            <option value="@r.EmployeeCode" selected="@(Context.Request.Query["empCode"] == r.EmployeeCode)">
+                                @r.Name (@r.EmployeeCode)
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary btn-search me-2 shadow-sm">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                    <a asp-action="ExportExcel" 
+                       asp-route-month="@Context.Request.Query["month"]"
+                       asp-route-year="@Context.Request.Query["year"]"
+                       asp-route-empCode="@Context.Request.Query["empCode"]"
+                       class="btn btn-outline-success shadow-sm">
+                        <i class="bi bi-file-earmark-excel"></i> Export Excel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TABLE SECTION -->
+    <div class="card table-card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table id="ecrTable" class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-3">Sr.</th>
+                            <th>UAN Number</th>
+                            <th>Employee Name</th>
+                            <th>Age</th>
+                            <th>Gross Payable</th>
+                            <th>EPF</th>
+                            <th>EPS</th>
+                            <th>EDLI</th>
+                            <th>EPF Cont.</th>
+                            <th>EPS Cont.</th>
+                            <th>Diff.</th>
+                            <th>NCP</th>
+                            <th>Refund</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var row in Model)
+                            {
+                                <tr>
+                                    <td class="ps-3 text-muted">@row.SrNo</td>
+                                    <td class="fw-bold">@row.UAN</td> <!-- Make sure UAN is in your dynamic model -->
+                                    <td>@row.Name</td>
+                                    <td>@row.Age</td>
+                                    <td class="text-end fw-semibold">@string.Format("{0:N2}", row.GrossPayable)</td>
+                                    <td class="text-end">@row.EPF</td>
+                                    <td class="text-end">@row.EPS</td>
+                                    <td class="text-end">@row.EDLI</td>
+                                    <td class="text-end">@row.EPF_Contribution_Remitted</td>
+                                    <td class="text-end">@row.EPS_Contribution_Remitted</td>
+                                    <td class="text-end text-danger">@row.EPF_EPS_Difference</td>
+                                    <td class="text-center">@row.NCP_Days</td>
+                                    <td class="text-end">@row.Refund</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+    $(document).ready(function () {
+        $('#ecrTable').DataTable({
+            pageLength: 15,
+            responsive: true,
+            dom: '<"d-flex justify-content-between align-items-center p-3"lf>rt<"d-flex justify-content-between align-items-center p-3"ip>',
+            language: {
+                search: "_INPUT_",
+                searchPlaceholder: "Search records..."
+            }
+        });
+    });
+</script>

@@ -1,0 +1,91 @@
+﻿@* @model List<HRMS2.Models.RolePagePermission>
+
+<h2>Permission List</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Role Name</th>
+            <th>Module</th>
+            <th>SubModule</th>
+            <th>Page</th>
+            <th>Permissions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var roleGroup in Model.GroupBy(rp => rp.Role.RoleName))
+        {
+            foreach (var moduleGroup in roleGroup.GroupBy(rp => rp.Page.SubModule.Module.ModuleName))
+            {
+                foreach (var subModuleGroup in moduleGroup.GroupBy(rp => rp.Page.SubModule.SubModuleName))
+                {
+                    foreach (var pageGroup in subModuleGroup.GroupBy(rp => rp.Page.PageName))
+                    {
+                        <tr>
+                            <td>@roleGroup.Key</td>
+                            <td>@moduleGroup.Key</td>
+                            <td>@subModuleGroup.Key</td>
+                            <td>@pageGroup.Key</td>
+                            <td>
+                                @foreach (var perm in pageGroup)
+                                {
+                                    <label style="margin-right:10px;">
+                                        <input type="checkbox" disabled="disabled" checked="checked" />
+                                        @perm.PermissionName.PermissionName
+                                    </label>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            }
+        }
+    </tbody>
+</table>
+ *@
+
+
+@model List<HRMS2.Models.RolePagePermission>
+
+<h2>Permission List</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Role Name</th>
+            <th>Module</th>
+            <th>SubModule</th>
+            <th>Page</th>
+            <th>Permissions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var roleGroup in Model.GroupBy(rp => rp.Role.RoleName))
+        {
+            foreach (var moduleGroup in roleGroup.GroupBy(rp => rp.Page.SubModule.Module.ModuleName))
+            {
+                foreach (var subModuleGroup in moduleGroup.GroupBy(rp => rp.Page.SubModule.SubModuleName))
+                {
+                    foreach (var pageGroup in subModuleGroup.GroupBy(rp => rp.Page.PageName))
+                    {
+                        <tr>
+                            <td>@roleGroup.Key</td>
+                            <td>@moduleGroup.Key</td>
+                            <td>@subModuleGroup.Key</td>
+                            <td>@pageGroup.Key</td>
+                            <td>
+                                @foreach (var perm in pageGroup)
+                                {
+                                    <label style="margin-right:10px;">
+                                        <input type="checkbox" disabled="disabled" checked="checked" />
+                                        @perm.PermissionName.PermissionName
+                                    </label>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            }
+        }
+    </tbody>
+</table>

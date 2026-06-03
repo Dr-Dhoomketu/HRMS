@@ -1,0 +1,137 @@
+﻿<div class="container">
+	<h2 class="fw-bold mb-4">Import Payroll Data</h2>
+	<form method="post" enctype="multipart/form-data" asp-action="ImportData">
+		<div class="row row-cols-md-2 row-cols-1">
+			<div class="col mb-3">
+				<label for="CompanyId" class="form-label">Company</label>
+				<select name="CompanyId" id="CompanyId" class="form-select" asp-items="ViewBag.Companies">
+					<option selected disabled value="">Select Company</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label for="LocationId" class="form-label">Location</label>
+				<select name="LocationId" id="LocationId" class="form-select" asp-items="ViewBag.Locations">
+					<option selected disabled value="">Select Location</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label for="file_input" class="form-label">Employee Data</label>
+				<input type="file" name="file_input" class="form-control" />
+			</div>
+			<div class="col-md-12 mb-3 d-flex justify-content-between">
+				<div>
+					<button type="button" onclick="history.back()" class="btn btn-secondary">Back</button>
+					<button type="button" class="btn btn-outline-primary" onclick="download()">Download Excel Template</button>
+				</div>
+				<input type="submit" value="Submit" class="btn btn-primary" />
+			</div>
+		</div>
+	</form>
+</div>
+@section Scripts {
+	<script>
+		function download() {
+			var companyId = document.getElementById("CompanyId").value;
+			var locationId = document.getElementById("LocationId").value;
+
+			if (!companyId || !locationId) {
+				Swal.fire("Error", "Please select Company and Location first", "error");
+				return;
+			}
+
+			// 🔄 Show loader
+			Swal.fire({
+				title: "Downloading...",
+				text: "Please wait while we prepare your file",
+				allowOutsideClick: false,
+				didOpen: () => {
+					Swal.showLoading();
+				}
+			});
+			let nativeXhr;
+			$.ajax({
+				url: `/PayrollBreakup/DownloadTemplate?CompanyId=${companyId}&LocationId=${locationId}`,
+				method: "GET",
+				xhrFields: {
+					responseType: 'blob'
+				},
+				xhr: function () {
+					nativeXhr = $.ajaxSettings.xhr();
+					return nativeXhr;
+				},
+				success: function (data, status, xhr) {
+
+					Swal.close(); // ✅ close loader
+					
+					var fileName = "Salary_Template.xlsx";
+					var disposition = xhr.getResponseHeader('Content-Disposition');
+
+					if (disposition) {
+						var utf8Match = disposition.match(/filename\*=UTF-8''([^;]+)/);
+						if (utf8Match && utf8Match[1]) {
+							fileName = decodeURIComponent(utf8Match[1]);
+						} else {
+							var match = disposition.match(/filename="?([^"]+)"?/);
+							if (match && match[1]) {
+								fileName = match[1];
+							}
+						}
+					}
+					// Create blob and download
+					var blob = new Blob([data], { type: xhr.getResponseHeader('Content-Type') });
+					var link = document.createElement('a');
+					link.href = window.URL.createObjectURL(blob);
+					link.download = fileName;
+					link.click();
+
+					// ✅ Success alert
+					Swal.fire("Success", "Template downloaded successfully", "success");
+				},
+				error: function (xhr) {
+					Swal.close();
+					let defaultMessage = "Something went wrong";
+
+					// 3. Use nativeXhr.response instead of xhr.response
+					let errorBlob = nativeXhr.response;
+
+					if (errorBlob instanceof Blob) {
+						const reader = new FileReader();
+						reader.onload = function () {
+							try {
+								// Try to parse the JSON message from the backend
+								const errorObj = JSON.parse(this.result);
+								Swal.fire("Error", errorObj.message || defaultMessage, "error");
+							} catch (e) {
+								// If not JSON, show the raw text
+								Swal.fire("Error", this.result || defaultMessage, "error");
+							}
+						};
+						reader.readAsText(errorBlob);
+					} else {
+						// Fallback for network errors where there is no body
+						Swal.fire("Error", xhr.statusText || defaultMessage, "error");
+					}
+				}
+			});
+		}
+		$("#CompanyId").on("change", function () {
+			$.ajax({
+				url: '/api/Values/GetLocationSelectList',
+				type: 'GET',
+				data: { companyId: $(this).val() },
+				success: function (data) {
+					var locSelect = $('#LocationId');
+					locSelect.empty();
+					locSelect.append($('<option selected disabled value="">Select Location</option>'));
+					$.each(data, function (index, value) {
+						locSelect.append($('<option></option>').val(value.value).text(value.text));
+					});
+					locSelect.trigger('change');
+				},
+				error: function (xhr, status, error) {
+					console.error("Error fetching locations: " + error);
+				}
+			});
+		});
+	</script>
+}

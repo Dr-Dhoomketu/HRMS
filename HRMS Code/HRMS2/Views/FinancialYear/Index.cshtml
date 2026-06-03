@@ -1,0 +1,94 @@
+﻿@model IEnumerable<HRMS2.ViewModels.FinancialYearDto>
+
+@{
+    ViewData["Title"] = "Financial Year List";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="page-container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <h2>Financial Years</h2>
+        @if (ViewBag.CanAdd)
+        {
+            <a asp-action="Create" class="btn-add">+ Add Financial Year</a>
+        }
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+        <table class="custom-table dataTableEnable">
+            <thead>
+                <tr>
+                    <th>Financial Year</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Calendar Year Start</th>
+                    <th>Calendar Year End</th>
+                    <th>Company</th>
+                    <th>Location</th>
+                    <th>Country</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.FinancialYearName</td>
+                        <td>@item.StartDate.ToString("dd-MMM-yyyy")</td>
+                        <td>@item.EndDate.ToString("dd-MMM-yyyy")</td>
+                        <td>
+                            @(item.CalendarYearStart.HasValue
+                                                    ? item.CalendarYearStart.Value.ToString("dd-MMM-yyyy")
+                                                    : "-")
+                                                      </td>
+                                                      <td>
+                            @(item.CalendarYearEnd.HasValue
+                                                    ? item.CalendarYearEnd.Value.ToString("dd-MMM-yyyy")
+                                                    : "-")
+                    </td>
+                        <td>@item.CompanyName</td>
+                        <td>@item.LocationName</td>
+                        <td>@item.CountryName</td>
+                        <td class="@(item.IsActive ? "status-active" : "status-inactive")">
+                            @(item.IsActive ? "Active" : "Inactive")
+                        </td>
+                        <td class="table-actions">
+                            @if (ViewBag.CanEdit)
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.FinId">
+                                    <i data-feather="edit"></i>
+                                </a>
+                            }
+                            @if (ViewBag.CanDelete)
+                            {
+                                <a asp-action="Delete" asp-route-id="@item.FinId" class="delete-btn"
+                                   onclick="return confirm('Are you sure you want to delete this FinancialYear?');">
+                                    <i data-feather="trash-2"></i>
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/feather-icons"></script>
+<script>
+    feather.replace();
+</script>

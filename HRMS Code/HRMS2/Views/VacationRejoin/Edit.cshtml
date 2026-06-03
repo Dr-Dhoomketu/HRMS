@@ -1,0 +1,96 @@
+﻿@model HRMS2.Models.VacationRejoin
+
+<div class="container">
+    <h2>Edit Vacation Rejoining</h2>
+
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Employee</label>
+                <select name="EmpCode" id="EmpCode" class="form-control">
+                    @foreach (var emp in (IEnumerable<SelectListItem>)ViewBag.Employees)
+                    {
+                        <option value="@emp.Value" selected="@(emp.Value == Model.EmpCode)">
+                            @emp.Text
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Name</label>
+                <input asp-for="EmpName" class="form-control" />
+            </div>
+        </div>
+
+        <input type="hidden" asp-for="CompanyId" />
+        <input type="hidden" asp-for="LocationId" />
+        <input type="hidden" asp-for="CategoryId" />
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Rejoining Date</label>
+                <input asp-for="RejoinDate" type="date" class="form-control" />
+            </div>
+        </div>
+
+        <button class="save-btn">Update</button>
+        <a asp-action="List" class="save-btn" style="margin-left:10px; background-color:#EC4899;">Back</a>
+    </form>
+</div>
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const ddlEmp = document.getElementById("EmpCode");
+            const txtName = document.getElementById("EmpName");
+            const txtRejoin = document.getElementById("RejoinDate");
+            const hidCompany = document.getElementById("CompanyId");
+            const hidLocation = document.getElementById("LocationId");
+            const hidCategory = document.getElementById("CategoryId");
+
+            ddlEmp.addEventListener("change", function () {
+                const code = this.value;
+                if (!code) {
+                    txtName.value = "";
+                    txtRejoin.value = "";
+                    hidCompany.value = "";
+                    hidLocation.value = "";
+                    hidCategory.value = "";
+                    return;
+                }
+
+                const url = '@Url.Action("GetEmployee", "VacationRejoin")' + '?empCode=' + encodeURIComponent(code);
+                console.log("Calling:", url);
+
+                fetch(url)
+                    .then(r => r.json())
+                    .then(data => {
+                        console.log("Response:", data);
+                        if (!data) {
+                            alert("Employee not found");
+                            return;
+                        }
+
+                        txtName.value = data.name || "";
+                        txtRejoin.value = data.doj || "";
+                        hidCompany.value = data.company || 0;
+                        hidLocation.value = data.location || 0;
+                        hidCategory.value = data.category || 0;
+                    })
+                    .catch(err => {
+                        console.error("Fetch error", err);
+                        alert("Error while fetching employee details");
+                    });
+            });
+        });
+    </script>
+
+   
+    @if (TempData["Error"] != null)
+    {
+        <script>alert("@TempData["Error"]");</script>
+    }
+}

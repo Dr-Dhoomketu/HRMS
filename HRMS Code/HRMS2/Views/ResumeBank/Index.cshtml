@@ -1,0 +1,124 @@
+﻿@model List<ResumeBank>
+
+@{
+    var companies = ViewBag.CompanyList as Dictionary<int, string>;
+    var locations = ViewBag.LocationList as Dictionary<int, string>;
+}
+
+<div class="container mt-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold">📁 Resume Bank</h3>
+        <a href="/ResumeBank/Create" class="btn btn-success">+ Add Resume</a>
+    </div>
+
+    <!-- 🔍 Search -->
+    <form method="get" class="row g-2 mb-3">
+        <div class="col-md-5">
+            <input type="text" name="search" class="form-control"
+                   placeholder="Search by candidate name..." />
+        </div>
+        <div class="col-md-5">
+            <input type="text" name="skill" class="form-control"
+                   placeholder="Search by skill (.NET, SQL...)" />
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100">Search</button>
+        </div>
+    </form>
+
+    <!-- 📊 Table -->
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover shadow-sm align-middle">
+
+            <!-- Header -->
+            <thead class="table-dark text-center">
+                <tr>
+                    <th>Seq No</th>
+                    <th>Name</th>
+                    <th>Company</th>
+                    <th>Location</th>
+                  
+                    <th>Skills</th>
+                    <th>Total Exp</th>
+                    <th>Relevant Exp</th>
+                    <th>CTC</th>
+                    <th>Expected</th>
+                    <th style="width:250px;">Action</th>
+                </tr>
+            </thead>
+
+            <!-- Body -->
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="text-center">@item.Seq_No</td>
+
+                            <td>@item.CandidateName</td>
+
+                            <!-- Company Name -->
+                            <td>
+                                @(item.CompanyId.HasValue && companies != null && companies.ContainsKey(item.CompanyId.Value)
+                                    ? companies[item.CompanyId.Value]
+                                    : "")
+                            </td>
+
+                            <!-- Location Name -->
+                            <td>
+                                @(item.LocationId.HasValue && locations != null && locations.ContainsKey(item.LocationId.Value)
+                                    ? locations[item.LocationId.Value]
+                                    : "")
+                            </td>
+
+
+                            <td>@item.Skills</td>
+
+                            <td class="text-center">@item.TotalExperience</td>
+
+                            <td class="text-center">@item.RelevantExperience</td>
+
+                            <td>@item.CurrentCTC</td>
+
+                            <td>@item.ExpectedCTC</td>
+
+                            <!-- Actions -->
+                            <td class="text-center">
+                                <a href="@Url.Action("Download", new { path = item.ResumePath })"
+                                   class="btn btn-sm btn-info">
+                                    Download
+                                </a>
+
+                                <a href="@Url.Action("Edit", new { id = item.Id })"
+                                   class="btn btn-sm btn-warning">
+                                    Edit
+                                </a>
+
+                                <a href="@Url.Action("Delete", new { id = item.Id })"
+                                   class="btn btn-sm btn-danger"
+                                   onclick="return confirm('Are you sure you want to delete this resume?');">
+                                    Delete
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="10" class="text-center text-muted">
+                            No resumes found
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+    </div>
+</div>
+
+
+

@@ -1,0 +1,400 @@
+﻿@* @model IEnumerable<dynamic>
+
+@{
+    ViewData["Title"] = "PF Statement Report";
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<!-- DataTables CSS -->
+<link rel="stylesheet"
+      href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+
+<div class="container mt-4">
+
+    <h3 class="mb-3">PF Statement Report</h3>
+
+    <!-- FILTER -->
+    <form method="get" class="row g-3 mb-4">
+
+        <div class="col-md-2">
+            <label>Year</label>
+            <select name="year" class="form-control">
+                <option value="">All</option>
+                @foreach (var r in ViewBag.Years)
+                {
+                    <option value="@r.Year"
+                            selected="@(Context.Request.Query["year"] == r.Year.ToString())">
+                        @r.Year
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label>Month</label>
+            <select name="month" class="form-control">
+                <option value="">All</option>
+                @foreach (var r in ViewBag.Months)
+                {
+                    <option value="@r.MonthNo"
+                            selected="@(Context.Request.Query["month"] == r.MonthNo.ToString())">
+                        @r.MonthName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label>Employee</label>
+            <select name="empCode" class="form-control">
+                <option value="">--- Select ---</option>
+                @foreach (var r in ViewBag.Employees)
+                {
+                    <option value="@r.EmployeeCode"
+                            selected="@(Context.Request.Query["empCode"] == r.EmployeeCode)">
+                        @r.Name
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4 d-flex align-items-end">
+            <button class="btn btn-primary me-2">Search</button>
+
+            <a asp-action="ExportExcel"
+               asp-route-year="@Context.Request.Query["year"]"
+               asp-route-month="@Context.Request.Query["month"]"
+               asp-route-empCode="@Context.Request.Query["empCode"]"
+               class="btn btn-success">
+                Export Excel
+            </a>
+        </div>
+    </form>
+
+    <!-- GRID -->
+    <div class="table-responsive">
+        <table id="pfTable" class="table table-bordered table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>Sr.No</th>
+                    <th>UAN No</th>
+                    <th>Emp Code</th>
+                    <th>Employee Name</th>
+                    <th>Designation</th>
+                    <th>PF Number</th>
+                    <th>Payable Days</th>
+                    <th>NCP Days</th>
+                    <th>Gross Salary</th>
+                    <th>Earn Gross</th>
+                    <th>PF Wages</th>
+                    <th>PF Payable Wages</th>
+                    <th>EMPLOYEE</th>
+                    <th>EMPLOYER</th>
+                </tr>
+            </thead>
+          <tbody>
+    @foreach (var row in Model.Where(x => x.Employee_Name != "Total Amount"))
+    {
+        <tr>
+            <td>@row.SrNo</td>
+            <td></td>
+            <td>@row.EmployeeCode</td>
+            <td>@row.Employee_Name</td>
+            <td>@row.DesignationName</td>
+            <td></td>
+            <td>@row.PayableDays</td>
+            <td>@row.NCP_Days</td>
+            <td>@row.Gross_Salary</td>
+            <td>@row.Earn_Gross</td>
+            <td>@row.PF_Wages</td>
+            <td>@row.PF_Payable_Wages</td>
+            <td>@row.EMPLOYEE</td>
+            <td>@row.EMPLOYER</td>
+        </tr>
+    }
+</tbody>
+
+        </table>
+    </div>
+
+</div>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<!-- DataTables JS -->
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $('#pfTable').DataTable({
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            ordering: true,
+            searching: true,
+            paging: true,
+            info: true,
+            language: {
+                search: "Search:",
+                lengthMenu: "Show _MENU_ entries",
+                info: "Showing _START_ to _END_ of _TOTAL_ entries",
+                paginate: {
+                    previous: "Prev",
+                    next: "Next"
+                }
+            }
+        });
+    });
+</script>
+
+ *@
+
+@model IEnumerable<dynamic>
+
+@{
+    ViewData["Title"] = "PF Statement Report";
+    
+    // Calculate Totals for the Summary Row
+    var totalGross = Model?.Where(x => x.Employee_Name != "Total Amount").Sum(x => (decimal)x.Earn_Gross) ?? 0;
+    var totalPFWages = Model?.Where(x => x.Employee_Name != "Total Amount").Sum(x => (decimal)x.PF_Payable_Wages) ?? 0;
+    var totalEmpCont = Model?.Where(x => x.Employee_Name != "Total Amount").Sum(x => (decimal)x.EMPLOYEE) ?? 0;
+}
+
+<!-- External Styles -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" />
+
+<style>
+    :root {
+        --pf-primary: #0d6efd; /* PF Blue */
+        --pf-accent: #055160;
+        --card-radius: 12px;
+    }
+
+    .page-header {
+        border-left: 5px solid var(--pf-primary);
+        padding-left: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .filter-card {
+        border: none;
+        border-radius: var(--card-radius);
+        background-color: #f8f9fa;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.05);
+    }
+
+    .stats-card {
+        border: none;
+        border-radius: var(--card-radius);
+        transition: transform 0.2s ease;
+    }
+
+        .stats-card:hover {
+            transform: translateY(-3px);
+        }
+
+    .table-card {
+        border-radius: var(--card-radius);
+        overflow: hidden;
+        border: 1px solid #eef0f3;
+    }
+
+    .table thead {
+        background-color: #f1f4f9;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+    }
+
+    .amount-cell {
+        font-weight: 600;
+        text-align: right;
+    }
+
+    /* DataTable search box style consistency */
+    .dataTables_filter input {
+        border-radius: 20px;
+        padding: 5px 15px;
+        border: 1px solid #dee2e6;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    
+    <!-- Title Section -->
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="fw-bold mb-0 text-dark">PF Statement Report</h2>
+            <small class="text-muted">Provident Fund monthly contribution statement</small>
+        </div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="#">Reports</a></li>
+                <li class="breadcrumb-item active">PF Statement</li>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- Summary Stats Row (Matches ESIC/ECR layout) -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card stats-card shadow-sm border-start border-info border-4">
+                <div class="card-body">
+                    <div class="text-muted small fw-bold mb-1">TOTAL EARNED GROSS</div>
+                    <h3 class="fw-bold mb-0">₹ @totalGross.ToString("N2")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stats-card shadow-sm border-start border-primary border-4">
+                <div class="card-body">
+                    <div class="text-muted small fw-bold mb-1">TOTAL PF WAGES</div>
+                    <h3 class="fw-bold mb-0 text-primary">₹ @totalPFWages.ToString("N2")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stats-card shadow-sm border-start border-success border-4">
+                <div class="card-body">
+                    <div class="text-muted small fw-bold mb-1">TOTAL EMP. CONTRIBUTION</div>
+                    <h3 class="fw-bold mb-0 text-success">₹ @totalEmpCont.ToString("N2")</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="card filter-card mb-4 shadow-sm">
+        <div class="card-body p-4">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold">Year</label>
+                    <select name="year" class="form-select border-0 shadow-sm">
+                        <option value="">All Years</option>
+                        @foreach (var r in ViewBag.Years)
+                        {
+                            <option value="@r.Year" selected="@(Context.Request.Query["year"] == r.Year.ToString())">@r.Year</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold">Month</label>
+                    <select name="month" class="form-select border-0 shadow-sm">
+                        <option value="">All Months</option>
+                        @foreach (var r in ViewBag.Months)
+                        {
+                            <option value="@r.MonthNo" selected="@(Context.Request.Query["month"] == r.MonthNo.ToString())">@r.MonthName</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold">Employee</label>
+                    <select name="empCode" class="form-select select2 shadow-sm">
+                        <option value="">--- All Employees ---</option>
+                        @foreach (var r in ViewBag.Employees)
+                        {
+                            <option value="@r.EmployeeCode" selected="@(Context.Request.Query["empCode"] == r.EmployeeCode)">@r.Name (@r.EmployeeCode)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4 w-100 shadow-sm">
+                            <i class="bi bi-search"></i> Search
+                        </button>
+                        <a asp-action="ExportExcel"
+                               asp-route-year="@Context.Request.Query["year"]"
+                               asp-route-month="@Context.Request.Query["month"]"
+                               asp-route-empCode="@Context.Request.Query["empCode"]"
+                               class="btn btn-success px-4 w-100 shadow-sm">
+                            <i class="bi bi-file-earmark-excel"></i> Excel
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="card table-card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table id="pfTable" class="table table-hover align-middle mb-0" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Sr.</th>
+                            <th>Employee Details</th>
+                            <th>Designation</th>
+                            <th class="text-center">Days (P/N)</th>
+                            <th class="amount-cell">Earn Gross</th>
+                            <th class="amount-cell">PF Wages</th>
+                            <th class="amount-cell text-primary">Employee (12%)</th>
+                            <th class="amount-cell text-success pe-4">Employer</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null)
+                        {
+                            foreach (var row in Model.Where(x => x.Employee_Name != "Total Amount"))
+                            {
+                                <tr>
+                                    <td class="ps-4 text-muted small">@row.SrNo</td>
+                                    <td>
+                                        <div class="fw-bold text-dark">@row.Employee_Name</div>
+                                        <div class="text-muted small" style="font-size: 0.7rem;">CODE: @row.EmployeeCode | UAN: @(row.UANNo ?? "---")</div>
+                                    </td>
+                                    <td><span class="badge bg-light text-dark border">@row.DesignationName</span></td>
+                                    <td class="text-center">
+                                        <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle">@row.PayableDays P</span>
+                                        <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle">@row.NCP_Days N</span>
+                                    </td>
+                                    <td class="amount-cell">@row.Earn_Gross.ToString("N2")</td>
+                                    <td class="amount-cell">@row.PF_Payable_Wages.ToString("N2")</td>
+                                    <td class="amount-cell text-primary">@row.EMPLOYEE.ToString("N2")</td>
+                                    <td class="amount-cell text-success pe-4">@row.EMPLOYER.ToString("N2")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+    // Initialize Select2
+    $('.select2').select2({
+    width: '100%'
+    });
+
+    // Initialize DataTable
+    $('#pfTable').DataTable({
+    pageLength: 25,
+    lengthMenu: [10, 25, 50, 100],
+    order: [[0, 'asc']],
+    language: {
+    search: "",
+    searchPlaceholder: "Search report...",
+    paginate: {
+    previous: "<i class='bi bi-chevron-left'></i>",
+    next: "<i class='bi bi-chevron-right'></i>"
+    }
+    },
+    dom: "<'row mb-3'<'col-sm-12 col-md-6'l><'col-sm-12 col-md-6'f>>" +
+    "<'row'<'col-sm-12'tr>>" +
+    "<'row mt-3'<'col-sm-12 col-md-5'i><'col-sm-12 col-md-7'p>>",
+    });
+    });
+</script>

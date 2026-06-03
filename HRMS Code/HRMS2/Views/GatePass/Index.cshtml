@@ -1,0 +1,290 @@
+﻿@model IEnumerable<HRMS2.Models.GatePass>
+
+@if (TempData["SuccessMessage"] != null)
+{
+	<div class="alert alert-success alert-dismissible fade show" role="alert">
+		@TempData["SuccessMessage"]
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+	</div>
+}
+
+<nav class="shr-breadcrumb">
+    <a href="/Home/Index"><i class="ti ti-home" style="font-size:.8rem"></i></a>
+    <span class="sep"><i class="ti ti-chevron-right"></i></span>
+    <span class="cur">Gate Pass</span>
+</nav>
+
+<style>
+	#gatePassApproveModal .modal-body *::before,
+	#gatePassApproveModal .modal-body *::after {
+		content: none !important;
+		display: none !important;
+	}
+
+	#gatePassApproveModal .form-check {
+		margin: 0;
+		padding: 0;
+		display: flex;
+		align-items: center;
+	}
+
+	#gatePassApproveModal .modal-body * {
+		position: static !important;
+	}
+
+	#gatePassApproveModal .form-check-input {
+		margin-top: 0.1rem !important;
+		margin-left: 2px;
+	}
+
+</style>
+
+<div class="page-container">
+
+	<!-- Header -->
+	<div class="page-header">
+		<h2>Gate Pass</h2>
+		@if (ViewBag.CanAdd)
+		{
+			<a asp-action="Create" class="btn-add">+ Add Gate Pass</a>
+		}
+	</div>
+
+	<div class="filter-wrapper d-flex flex-wrap justify-content-end align-items-center mb-2 gap-2">
+		<a href="?status=All" class="btn btn-outline-secondary btn-sm @(Context.Request.Query["status"] == "All" ? "active" : "")">All</a>
+		<a href="?status=Pending" class="btn btn-outline-warning btn-sm @(Context.Request.Query["status"] == "Pending" ? "active" : "")">Pending</a>
+		<a href="?status=Approved" class="btn btn-outline-success btn-sm @(Context.Request.Query["status"] == "Approved" ? "active" : "")">Approved</a>
+		<a href="?status=Rejected" class="btn btn-outline-danger btn-sm @(Context.Request.Query["status"] == "Rejected" ? "active" : "")">Rejected</a>
+	</div>
+
+	<!-- Table -->
+	<div class="table-wrapper">
+		<table class="custom-table dataTableEnable">
+			<thead>
+				<tr>
+					<th>Gate Pass No</th>
+					@* <th>Date</th> *@
+					<th>Employee</th>
+					<th>From DateTime</th>
+					<th>To DateTime</th>
+					<th>Purpose</th>
+					<th>Remarks</th>
+					<th>Status</th>
+					<th>Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				@foreach (var item in Model)
+				{
+					<tr>
+						<td>@item.GatePassNo</td>
+						@* <td>@item.GatePassDate?.ToString("dd-MMM-yyyy")</td> *@
+						<td>@item.Employee?.GetFullName()</td>
+						<td>@item.FromDate</td>
+						<td>@item.ToDate</td>
+						<td>@item.Purpose</td>
+						<td>@item.Remarks</td>
+
+						<td class="
+	                                @(item.Status == "HRApproved" ? "status-active" :
+															  		 item.Status == "HODApproved" ? "status-pending" :
+															  		 item.Status == "Rejected" ? "status-inactive" : "status-pending")">
+							@item.Status
+						</td>
+
+
+						<td class="table-actions">
+
+							@* ---------- PENDING ---------- *@
+							@if (item.Status == "Pending")
+							{
+								if (ViewBag.CanEdit)
+								{
+									<a asp-controller="GatePass" asp-action="Edit" asp-route-id="@item.Id" title="Edit">
+										<i data-feather="edit"></i>
+									</a>
+								}
+
+								if (ViewBag.CanDelete)
+								{
+									<a asp-controller="GatePass" asp-action="Delete" asp-route-id="@item.Id" title="Delete"
+									   onclick="return confirm('Are you sure you want to delete this Gate Pass?');">
+										<i data-feather="trash-2"></i>
+									</a>
+								}
+
+								if (@item.CanApprove)
+								{
+									<button class="btn btn-sm btn-primary"
+											data-bs-toggle="modal"
+											data-bs-target="#gatePassApproveModal"
+											data-gatepassid="@item.Id"
+											data-empname="@($"{item.Employee?.FirstName} {item.Employee?.LastName}")">
+										Approve / Reject
+									</button>
+								}
+							}
+
+							@* ---------- APPROVED ---------- *@
+							else if (item.Status == "Approved")
+							{
+								if (ViewBag.CanDelete)
+								{
+									<a asp-controller="GatePass" asp-action="Delete" asp-route-id="@item.Id" title="Delete"
+									   onclick="return confirm('Are you sure you want to delete this approved Gate Pass?');">
+										<i data-feather="trash-2"></i>
+									</a>
+								}
+							}
+
+							@* ---------- REJECTED ---------- *@
+							else if (item.Status == "Rejected")
+							{
+								<span style="color:gray; font-size:12px;">No Actions</span>
+							}
+
+						</td>
+
+
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+
+</div>
+
+@section Modals {
+	<div class="modal fade" id="gatePassApproveModal" tabindex="-1">
+		<div class="modal-dialog modal-dialog-centered modal-md">
+			<div class="modal-content border-0 shadow-sm">
+
+				<form id="gatePassApprovalForm" class="needs-validation" novalidate>
+
+					<div class="modal-header">
+						<h5 class="modal-title fw-bold">Gate Pass Approval</h5>
+						<button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+					</div>
+
+					<div class="modal-body">
+
+						<input type="hidden" id="GatePassId" />
+
+						<div class="mb-3">
+							<label class="form-label fw-semibold">Employee:</label>
+							<p class="mb-0" id="GatePassEmployeeName" style="font-weight:500"></p>
+						</div>
+
+						<div class="mb-3">
+							<label class="form-label fw-semibold">Action:</label>
+
+							<div class="row">
+								<div class="col-auto">
+									<div class="form-check">
+										<input class="form-check-input" type="radio" name="gpStatus" id="gpApprove" value="Approved" required>
+										<label class="form-check-label" for="gpApprove">Approve</label>
+									</div>
+								</div>
+
+								<div class="col-auto">
+									<div class="form-check">
+										<input class="form-check-input" type="radio" name="gpStatus" id="gpReject" value="Rejected">
+										<label class="form-check-label" for="gpReject">Reject</label>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<div class="mb-3">
+							<label class="form-label fw-semibold">Remarks (optional):</label>
+							<textarea class="form-control" id="GatePassRemarks" rows="3"></textarea>
+						</div>
+
+					</div>
+
+					<div class="modal-footer border-0">
+						<button type="submit" class="btn btn-success px-4">Submit</button>
+						<button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
+					</div>
+
+				</form>
+
+			</div>
+		</div>
+	</div>
+
+}
+
+@section Scripts {
+	@{
+		await Html.RenderPartialAsync("_ValidationScriptsPartial");
+	}
+	<script src="https://unpkg.com/feather-icons"></script>
+	<script>
+		feather.replace();
+	</script>
+	<script>
+		const gpApprove = document.getElementById("gpApprove");
+		const gpReject = document.getElementById("gpReject");
+		const gpRemarks = document.getElementById("GatePassRemarks");
+
+		function toggleGatePassRemarks() {
+			gpRemarks.required = gpReject.checked;
+		}
+
+		gpApprove.addEventListener("change", toggleGatePassRemarks);
+		gpReject.addEventListener("change", toggleGatePassRemarks);
+
+		// Fill data when modal opens
+		const gatePassModal = document.getElementById('gatePassApproveModal');
+
+		gatePassModal.addEventListener('show.bs.modal', function (event) {
+			const button = event.relatedTarget;
+
+			document.getElementById("GatePassId").value = button.getAttribute("data-gatepassid");
+			document.getElementById("GatePassEmployeeName").textContent = button.getAttribute("data-empname");
+
+			document.querySelectorAll('input[name="gpStatus"]').forEach(r => r.checked = false);
+			document.getElementById("GatePassRemarks").value = "";
+		});
+
+		// Submit approve/reject
+		document.getElementById("gatePassApprovalForm").addEventListener("submit", function (e) {
+			e.preventDefault();
+
+			const id = document.getElementById("GatePassId").value;
+			const checked = document.querySelector('input[name="gpStatus"]:checked');
+
+			if (!checked) {
+				alert("Select Approve or Reject");
+				return;
+			}
+
+			fetch("/GatePass/ApproveReject", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					id: parseInt(id),
+					status: checked.value,
+					remarks: document.getElementById("GatePassRemarks").value
+				})
+			})
+			.then(r => r.json())
+					.then(result => {
+					if (result.success) {
+
+						alert(result.message);   // 🔥 MESSAGE SHOW HERE
+
+						bootstrap.Modal.getInstance(gatePassModal).hide();
+
+						setTimeout(() => {
+							location.reload();
+						}, 500);   // thoda delay taaki user message dekh sake
+
+					} else {
+						alert(result.message);
+					}
+				});
+		});
+	</script>
+}

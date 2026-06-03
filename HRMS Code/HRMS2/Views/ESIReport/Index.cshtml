@@ -1,0 +1,178 @@
+﻿
+ @model IEnumerable<dynamic>
+
+@{
+    ViewData["Title"] = "ESI Compliance Report";
+    
+    // Dynamic Totals for the Summary Cards
+    var totalWages = Model?.Sum(x => (decimal)x.TotalMonthlyWages) ?? 0;
+    // ESI Employee Rate is 0.75%, Employer is 3.25%
+    var totalESI_Emp = Model?.Sum(x => Math.Ceiling((decimal)x.TotalMonthlyWages * 0.0075m)) ?? 0;
+    var totalESI_Comp = Model?.Sum(x => Math.Ceiling((decimal)x.TotalMonthlyWages * 0.0325m)) ?? 0;
+}
+
+
+
+<div class="container-fluid report-container">
+    
+    <!-- HEADER SECTION -->
+    <div class="page-header d-flex justify-content-between align-items-center mx-2">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">ESI Compliance Report</h2>
+            <p class="text-muted small mb-0">Monthly Employee State Insurance contribution details</p>
+        </div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item"><a href="#" class="text-decoration-none">Reports</a></li>
+                <li class="breadcrumb-item active">ESI Statement</li>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- SUMMARY STATS ROW -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card stats-card shadow-sm">
+                <div class="card-body">
+                    <small class="text-uppercase text-muted fw-bold">Gross Wages</small>
+                    <h3 class="mb-0 fw-bold">₹ @totalWages.ToString("N2")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stats-card shadow-sm" style="border-left-color: #ef4444;">
+                <div class="card-body">
+                    <small class="text-uppercase text-muted fw-bold">Employee Share (0.75%)</small>
+                    <h3 class="mb-0 fw-bold text-danger">₹ @totalESI_Emp.ToString("N2")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stats-card shadow-sm" style="border-left-color: #10b981;">
+                <div class="card-body">
+                    <small class="text-uppercase text-muted fw-bold">Employer Share (3.25%)</small>
+                    <h3 class="mb-0 fw-bold text-success">₹ @totalESI_Comp.ToString("N2")</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILTER CARD -->
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <form method="get" class="row g-3">
+                <div class="col-md-2">
+                    <label class="form-label">Fiscal Year</label>
+                    <select name="year" class="form-select border-light-subtle shadow-sm">
+                        @foreach (var r in ViewBag.Years)
+                        {
+                            <option value="@r.Year" selected="@(Context.Request.Query["year"] == r.Year.ToString())">@r.Year</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Month</label>
+                    <select name="month" class="form-select border-light-subtle shadow-sm">
+                        @foreach (var r in ViewBag.Months)
+                        {
+                            <option value="@r.MonthNo" selected="@(Context.Request.Query["month"] == r.MonthNo.ToString())">@r.MonthName</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Search Employee</label>
+                    <select name="empCode" class="form-control select2 border-light-subtle">
+                        <option value="">--- All Employees ---</option>
+                        @foreach (var r in ViewBag.Employees)
+                        {
+                            <option value="@r.EmployeeCode" selected="@(Context.Request.Query["empCode"] == r.EmployeeCode)">@r.Name (@r.EmployeeCode)</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-search px-4 me-2 shadow-sm w-100">
+                        <i class="bi bi-funnel-fill me-2"></i>Apply
+                    </button>
+                    <a asp-action="ExportExcel"
+                       asp-route-year="@Context.Request.Query["year"]"
+                       asp-route-month="@Context.Request.Query["month"]"
+                       asp-route-empCode="@Context.Request.Query["empCode"]"
+                       class="btn btn-outline-success px-4 shadow-sm w-100">
+                        <i class="bi bi-file-earmark-excel me-2"></i>Excel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- DATA GRID CARD -->
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table id="esiReportTable" class="table table-hover align-middle mb-0" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Sr No</th>
+                            <th>ESI Number</th>
+                            <th>Employee Name</th>
+                            <th class="amount-column">Monthly Wages</th>
+                            <th class="text-center">Days Paid</th>
+                            <th class="text-center">Reason</th>
+                            <th class="text-center pe-4">Exit Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var row in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4 text-muted small">@row.SrNo</td>
+                                    <td><span class="badge bg-light text-dark border">@(string.IsNullOrEmpty(row.ESINo) ? "N/A" : row.ESINo)</span></td>
+                                    <td>
+                                        <div class="fw-bold text-primary">@row.EmpName</div>
+                                    </td>
+                                    <td class="amount-column num-font">@string.Format("{0:N2}", row.TotalMonthlyWages)</td>
+                                    <td class="text-center">
+                                        <span class="badge rounded-pill bg-info-subtle text-info-emphasis px-3 border border-info-subtle">@row.PayableDays Days</span>
+                                    </td>
+                                    <td class="text-center small">@(row.ReasonCode ?? "-")</td>
+                                    <td class="text-center text-muted pe-4">@row.LastWorkingDay?.ToString("dd MMM yyyy")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $('.select2').select2({
+            placeholder: "Select Employee",
+            allowClear: true,
+            width: '100%'
+        });
+
+        $('#esiReportTable').DataTable({
+            pageLength: 15,
+            dom: '<"p-3 d-flex justify-content-between align-items-center"lf>rt<"p-3 d-flex justify-content-between align-items-center"ip>',
+            language: {
+                search: "_INPUT_",
+                searchPlaceholder: "Search report...",
+                lengthMenu: "Show _MENU_ rows"
+            }
+        });
+    });
+</script>

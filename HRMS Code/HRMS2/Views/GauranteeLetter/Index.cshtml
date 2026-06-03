@@ -1,0 +1,192 @@
+@model GuaranteeLetterVM
+@{
+    ViewData["Title"] = "Guarantee Letter";
+}
+
+@section Styles {
+    <style>
+        .preview-wrapper {
+            background: #E2E8F0;
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            overflow-x: auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        .letter {
+            background: #fff;
+            width: 8.5in;
+            min-height: 11in;
+            padding: 60px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            font-family: "Times New Roman", serif;
+            color: #000;
+        }
+
+        .date {
+            text-align: right;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 30px;
+            margin-bottom: 25px;
+        }
+
+        p {
+            font-size: 20px;
+            line-height: 1.7;
+            text-align: justify;
+        }
+
+        .line {
+            border: none;
+            border-bottom: 1px solid #000;
+            background: transparent;
+            font-size: 20px;
+            color: inherit;
+            font-family: inherit;
+        }
+
+        .name {
+            width: 280px;
+        }
+
+        .small {
+            width: 150px;
+        }
+
+        .long {
+            width: 300px;
+        }
+    </style>
+}
+
+<div class="page-container">
+    <div class="page-header">
+        <h2>Guarantee Letter</h2>
+    </div>
+
+    <form asp-action="GenerateGuaranteeLetter" method="post" class="card">
+        <div class="card-body">
+            <!-- Controls -->
+            <div class="row align-items-end mb-4">
+                <div class="col-lg-4">
+                    <label class="form-label">Select Employee</label>
+                    <select asp-for="EmployeeId"
+                            asp-items="ViewBag.Employees"
+                            id="employeeDropdown"
+                            class="form-control"
+                            onchange="loadEmployee(this.value)">
+                        <option value="">-- Select Employee --</option>
+                    </select>
+                </div>
+                <div class="col-lg-8">
+                    <button type="submit" class="btn btn-primary-ds">
+                        <i class="ti ti-file-text"></i> Generate PDF
+                    </button>
+                    <a asp-action="Index" asp-controller="Home" class="btn btn-secondary ms-2">
+                        <i class="ti ti-arrow-left"></i> Back
+                    </a>
+                </div>
+            </div>
+
+            <!-- Preview -->
+            <div class="preview-wrapper">
+
+
+
+    <div class="letter">
+
+        <div class="date">
+            Date:
+            <input asp-for="DateOfIssue" type="date" class="line small" />
+        </div>
+
+        <h2>Guarantee Letter</h2>
+
+        <p>
+            <strong>Employee Name:</strong>
+            <input asp-for="EmployeeName" class="line name empName" /><br />
+            <strong>ID:</strong>
+            <input asp-for="EmployeeCode" class="line small empCode" /><br />
+            <strong>Date of Issue:</strong>
+            <input asp-for="DateOfIssue" type="date" class="line small" />
+        </p>
+
+        <br />
+
+        <p>
+            I agree that Mr.
+            <input asp-for="GuarantorName" class="line name" />
+            (ID:
+            <input asp-for="GuarantorId" class="line small" />)
+            working in
+            <input asp-for="CompanyName" class="line long compName" />
+            as
+            <input asp-for="Designation" class="line long" />,
+            And I confirming to taking care of his responsibility up to his sponsorship change
+            to company, if he do any illegal activity to employer, as he did not submit the 
+            original passport.
+        </p>
+
+        <br />
+
+        <p><strong>Acknowledgment</strong></p>
+
+        <p>
+            Name:
+            <input asp-for="AcknowledgmentName" class="line name" /><br /><br />
+            Signature:
+            <input asp-for="SignatureName" class="line name" /><br /><br />
+            Date:
+            <input asp-for="AcknowledgementDate" type="date" class="line small" />
+        </p>
+
+        <br /><br />
+
+        <p>
+            Regards,<br /><br />
+            <input asp-for="ManagingDirector" class="line name" /><br />
+            Managing Director
+        </p>
+
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+
+<script>
+    $(document).ready(function () {
+        $('#employeeDropdown').select2({
+            placeholder: "-- Select Employee --",
+            width: '100%',
+            allowClear: true
+        });
+    });
+
+    function setAll(cls, val) {
+        document.querySelectorAll("." + cls).forEach(x => x.value = val);
+    }
+
+    function loadEmployee(id) {
+        if (!id) return;
+
+        fetch('/GauranteeLetter/GetEmployee?id=' + id)
+            .then(r => r.json())
+            .then(d => {
+                setAll("empName", d.employeeName);
+                setAll("empCode", d.employeeCode);
+                setAll("compName", d.companyName);
+
+                document.getElementById("AcknowledgmentName").value = d.employeeName;
+                document.getElementById("SignatureName").value = d.employeeName;
+            });
+    }
+</script>
+}

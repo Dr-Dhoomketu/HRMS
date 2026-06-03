@@ -1,0 +1,198 @@
+﻿
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Type Master</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lato&display=swap" rel="stylesheet">
+    
+    <style>
+        .checkbox-row {
+          display: flex;
+          gap: 30px;
+          flex-wrap: wrap;
+          margin-top: 15px;
+        }
+        .checkbox-group {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+
+        @model HRMS2.ViewModels.ExpenseTypeViewModel
+        @{
+            ViewData["Title"] = "Expense Type Master";
+        }
+
+        <h2>Expense Type Master</h2>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">@TempData["Success"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Error"]</div>
+        }
+
+        <form asp-action="Index" method="post" class="job-form">
+            <input type="hidden" asp-for="ExpenseId" />
+
+           <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="CompanyId">Company <span>*</span></label>
+                    <select asp-for="CompanyId" asp-items="Model.Companies" class="form-control">
+                        <option value="">-- Select Company --</option>
+                    </select>
+                    <span asp-validation-for="CompanyId" class="text-danger"></span>
+
+                </div>
+                <div class="form-group">
+                    <label asp-for="LocationId">Location<span>*</span></label>
+                    <select asp-for="LocationId" asp-items="Model.Locations" class="form-control">
+                        <option value="">-- Select Location --</option>
+                    </select>
+                    <span asp-validation-for="LocationId" class="text-danger"></span>
+
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Expense Code <span>*</span></label>
+                    <input asp-for="ExpenseCode" readonly class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label>Expense Name <span>*</span></label>
+                    <input asp-for="ExpenseName" class="form-control" placeholder="Enter Expense Name" />
+                    <span asp-validation-for="ExpenseName" class="text-danger"></span>
+
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <textarea asp-for="Description" class="form-control" rows="4" placeholder="Enter Description"></textarea>
+            </div>
+
+            <div class="checkbox-row">
+                
+                <label>Reimbursable</label><br />
+                <label class="toggle-switch">
+                    <input asp-for="IsReimbursable" type="checkbox" />
+                    <span class="toggle-slider"></span>
+                </label>
+                    <label>Active</label><br />
+                    <label class="toggle-switch">
+                        <input asp-for="IsActive" type="checkbox" />
+                        <span class="toggle-slider"></span>
+                    </label>
+              
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>From Date</label>
+                    <input asp-for="FromDate" type="date" class="form-control" />
+                    <span asp-validation-for="FromDate" class="text-danger"></span>
+
+                </div>
+                <div class="form-group">
+                    <label>To Date</label>
+                    <input asp-for="ToDate" type="date" class="form-control"
+                           max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                </div>
+            </div>
+
+            <button type="submit" class="save-btn btn btn-primary">Save</button>
+        </form>
+
+        <style>
+            .checkbox-row {
+                display: flex;
+                gap: 30px;
+                flex-wrap: wrap;
+                margin-top: 15px;
+            }
+
+            .checkbox-group {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+            }
+        </style>
+
+
+        </div>
+
+   
+</body>
+</html>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<script>
+      $(document).ready(function () {
+
+          $("#CompanyId").on("change", function () {
+              var companyId = $(this).val();
+              var ddl = $("#LocationId");
+
+              ddl.empty();
+              ddl.append('<option value="">-- Select Location --</option>');
+
+              if (!companyId) return;
+
+              $.ajax({
+                  url: '/ExpenseType/GetLocations',
+                  type: 'GET',
+                  data: { companyId: companyId },
+                  success: function (data) {
+                      $.each(data, function (i, loc) {
+                          ddl.append('<option value="' + loc.value + '">' + loc.text + '</option>');
+                      });
+                  },
+                  error: function () {
+                      alert("Failed to load locations");
+                  }
+              });
+          });
+
+      });
+
+
+        function applyDateRule() {
+            const fromVal = $("#FromDate").val();
+            const toVal = $("#ToDate").val();
+            const toggle = $("#IsActive");
+
+            const today = new Date();
+            today.setHours(0,0,0,0);
+
+            // default inactive
+            toggle.prop("checked", false);
+
+            if (!fromVal) return;
+
+            const fromDate = new Date(fromVal + "T00:00:00");
+
+            // FromDate <= today → ACTIVE
+            if (fromDate <= today) {
+                toggle.prop("checked", true);
+            }
+
+            // If ToDate entered → INACTIVE
+            if (toVal) {
+                toggle.prop("checked", false);
+            }
+        }
+
+        $(document).on("change", "#FromDate, #ToDate", applyDateRule);
+        $(document).ready(applyDateRule);
+
+
+</script>

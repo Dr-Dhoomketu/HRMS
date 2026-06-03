@@ -1,0 +1,186 @@
+﻿@model Asset
+<title>Asset Master</title>
+<style>
+	/* Toggle Switch */
+	.toggle-switch {
+		position: relative;
+		display: inline-block;
+		width: 52px;
+		height: 26px;
+	}
+
+		.toggle-switch input {
+			opacity: 0;
+			width: 0;
+			height: 0;
+		}
+
+	.toggle-slider {
+		position: absolute;
+		cursor: pointer;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		background-color: #ef4444; /* RED when OFF */
+		transition: .4s;
+		border-radius: 34px;
+	}
+
+		.toggle-slider:before {
+			position: absolute;
+			content: "";
+			height: 20px;
+			width: 20px;
+			left: 3px;
+			bottom: 3px;
+			background-color: white;
+			transition: .4s;
+			border-radius: 50%;
+		}
+
+	/* ON state */
+	.toggle-switch input:checked + .toggle-slider {
+		background-color: #22c55e; /* GREEN when ON */
+	}
+
+		.toggle-switch input:checked + .toggle-slider:before {
+			transform: translateX(26px);
+		}
+
+</style>
+<div class="container">
+	<h2 class="fw-bold mb-4">Asset Master<span class="status"></span></h2>
+	<form asp-action="Upsert" method="post">
+		<input id="NumberSeriesId" name="NumberSeriesId" type="number" hidden />
+		@if (Model != null && Model.Id != 0)
+		{
+			<input asp-for="Id" type="hidden" />
+		}
+		<div class="row row-cols-md-2 row-cols-sm-1">
+			<div class="col mb-3">
+				<label class="form-label" asp-for="CompanyId">Company <span class="text-danger">*</span></label>
+				<select class="form-select" type="text" asp-for="CompanyId" asp-items="ViewBag.Companies" required>
+					<option selected disabled value="">-- Select Company --</option>
+				</select>
+				<span asp-validation-for="CompanyId" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label class="form-label" asp-for="LocationId">Location <span class="text-danger">*</span></label>
+				<select class="form-select" type="text" asp-for="LocationId" asp-items="ViewBag.Locations" required>
+					<option selected disabled value="">-- Select Location --</option>
+				</select>
+				<span asp-validation-for="LocationId" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label class="form-label" asp-for="AssetCode">Asset Code <span class="text-danger">*</span></label>
+				<input type="text" asp-for="AssetCode" class="form-control" placeholder="Asset Code" readonly />
+				<span asp-validation-for="AssetCode" class="sequenceCodeError text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label class="form-label" asp-for="AssetName">Asset Name <span class="text-danger">*</span></label>
+				<input class="form-control bg-white" type="text" placeholder="Enter Asset Name" asp-for="AssetName" required>
+				</div>
+				<div class="col mb-3">
+					<label class="form-label" asp-for="AssetType">Asset Type</label>
+					<select class="form-select" asp-for="AssetType" asp-items="ViewBag.AssetTypes">
+						<option selected value="">-- Choose Asset Type --</option>
+					</select>
+					<span asp-validation-for="AssetType" class="text-danger"></span>
+				</div>
+				<div class="col mb-3">
+					<label asp-for="IsActive" class="form-label">Status</label>
+					<div>
+						<label class="toggle-switch">
+							<input asp-for="IsActive" type="checkbox" />
+							<span class="toggle-slider"></span>
+						</label>
+					</div>
+				</div>
+				<div class="col-md-12 mb-3">
+					<label class="form-label" asp-for="Description"></label>
+					<textarea class="form-control" rows=" 4" placeholder="Enter Description" asp-for="Description"></textarea>
+					<span asp-validation-for="Description" class="text-danger"></span>
+				</div>
+
+				<div class="col mb-3">
+					<label class="form-label" asp-for="FromDate">From Date <span class="text-danger">*</span></label>
+					<input type="date" asp-for="FromDate" required class="form-control">
+						<span asp-validation-for="FromDate" class="text-danger"></span>
+					</div>
+					<div class="col mb-3">
+						<label class="form-label" asp-for="ToDate">To Date</label>
+						<input type="date" asp-for="ToDate" class="form-control" max="@DateTime.Today.ToString("yyyy-MM-dd")">
+							<span asp-validation-for="ToDate" class="text-danger"></span>
+						</div>
+						<div class="col-md-12 d-flex justify-content-between">
+							<a asp-action="Index" class="btn btn-secondary">Back</a>
+							<input type="submit" value="Save" class="btn btn-primary" />
+						</div>
+					</div>
+				</form>
+			</div>
+
+			@section Scripts {
+				<script>
+					$("#CompanyId").change(function () {
+						var companyId = $(this).val();
+						$("#LocationId").empty().append('<option selected disabled value="">-- Select Location --</option>');
+						if (companyId) {
+							$.ajax({
+								url: '/api/Values/GetLocationSelectList',
+								type: 'GET',
+								data: { companyId: companyId },
+								dataType: 'json',
+								success: function (data) {
+									$.each(data, function (i, item) {
+										$("#LocationId").append('<option value="' + item.value + '">' + item.text + '</option>');
+									});
+								},
+								error: function (xhr, status, error) {
+									console.error('Error fetching locations:', error);
+								}
+							});
+						}
+					});
+
+					$("#LocationId").change(function () {
+						var companyId = $("#CompanyId").val();
+						var locationId = $(this).val();
+						$("#AssetType").empty().append('<option selected disabled value="">-- Choose Asset Type --</option>');
+						if (companyId && locationId) {
+							$.ajax({
+								url: '/Asset/GetLookups',
+								type: 'GET',
+								data: {
+									companyId: companyId,
+									locationId: locationId
+								},
+								dataType: 'json',
+								success: function (data) {
+									$.each(data.lookups, function (i, item) {
+										$("#AssetType").append('<option value="' + item.value + '">' + item.text + '</option>');
+									});
+									$("#AssetCode").val(data.code);
+									$("#NumberSeriesId").val(data.numberSeriesId);
+								},
+								error: function (xhr, status, error) {
+									Swal.fire('Error', xhr.responseText, 'error');
+								}
+							});
+						}
+					});
+
+					$("#ToDate").change(function () {
+						var toDate = new Date($(this).val());
+						if (toDate != null || toDate!="") {
+							$("#IsActive").prop("checked", false);
+						}else{
+							$("#IsActive").prop("checked", true);
+						}
+					});
+
+				</script>
+				<partial name="_ValidationScriptsPartial" />
+			}
+

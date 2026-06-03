@@ -1,0 +1,197 @@
+﻿@* @model IDPVM
+
+<form asp-action="SaveIDP" method="post">
+
+    <input type="hidden" asp-for="EmployeeId" />
+    <input type="hidden" asp-for="PeriodId" />
+
+    <div class="card mt-3">
+        <div class="card-header bg-primary text-white">
+            Individual Development Plan
+        </div>
+
+        <div class="card-body">
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label>Employee Strength</label>
+                    <textarea asp-for="EmployeeStrength" class="form-control"></textarea>
+                </div>
+
+                <div class="col-md-6">
+                    <label>Development Areas</label>
+                    <textarea asp-for="DevelopmentAreas" class="form-control"></textarea>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <label>Suggested Learning Needs</label>
+                    <textarea asp-for="LearningNeeds" class="form-control"></textarea>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="card-footer text-end">
+            <button type="submit" class="btn btn-success">Save</button>
+        </div>
+    </div>
+
+</form> *@
+
+                    @model IDPVM
+
+<style>
+    :root {
+        --idp-primary: #4361ee;
+        --idp-secondary: #3f37c9;
+        --strength-color: #2ec4b6;
+        --develop-color: #ff9f1c;
+        --learning-bg: #f8f9fe;
+    }
+
+    body { background-color: #f3f4f7; }
+
+    /* Page Header */
+    .idp-header {
+        background: linear-gradient(135deg, var(--idp-primary), var(--idp-secondary));
+        border-radius: 15px;
+        padding: 2rem;
+        color: white;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 20px rgba(67, 97, 238, 0.2);
+    }
+
+    /* Card Styling */
+    .idp-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        background: white;
+        overflow: hidden;
+    }
+
+    /* Label Styling */
+    .idp-label {
+        font-weight: 700;
+        font-size: 0.9rem;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        color: #2d3748;
+    }
+
+    .idp-label i {
+        margin-right: 10px;
+        font-size: 1.1rem;
+    }
+
+    /* Textarea Customization */
+    .form-control-idp {
+        border: 2px solid #edf2f7;
+        border-radius: 12px;
+        padding: 1rem;
+        transition: all 0.3s ease;
+        resize: none;
+        min-height: 120px;
+    }
+
+    .form-control-idp:focus {
+        border-color: var(--idp-primary);
+        box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.1);
+        background-color: #fff;
+    }
+
+    /* Section Highlights */
+    .strength-box { border-top: 5px solid var(--strength-color); }
+    .develop-box { border-top: 5px solid var(--develop-color); }
+    .learning-box { 
+        background-color: var(--learning-bg);
+        border: 1px dashed #cbd5e0;
+        border-radius: 15px;
+    }
+
+    .save-btn {
+        background: var(--idp-primary);
+        border: none;
+        padding: 12px 40px;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+
+    .save-btn:hover {
+        background: var(--idp-secondary);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+</style>
+
+<div class="container py-4">
+    <form asp-action="SaveIDP" method="post">
+        <input type="hidden" asp-for="EmployeeId" />
+        <input type="hidden" asp-for="PeriodId" />
+
+        <div class="idp-header d-flex align-items-center justify-content-between">
+            <div>
+                <h2 class="fw-bold mb-1">Individual Development Plan</h2>
+                <p class="mb-0 opacity-75">Map your growth, sharpen your skills, and track your progress.</p>
+            </div>
+            <div class="d-none d-md-block text-end">
+                <i class="fas fa-seedling fa-3x opacity-50"></i>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card idp-card h-100 strength-box">
+                    <div class="card-body p-4">
+                        <label class="idp-label text-success">
+                            <i class="fas fa-award"></i> Employee Strengths
+                        </label>
+                        <p class="text-muted small">What are you currently excelling at? List your core competencies.</p>
+                        <textarea asp-for="EmployeeStrength" class="form-control form-control-idp" 
+                                  placeholder="e.g. Strong analytical skills, Team leadership, Technical proficiency in C#..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card idp-card h-100 develop-box">
+                    <div class="card-body p-4">
+                        <label class="idp-label text-warning">
+                            <i class="fas fa-chart-line"></i> Development Areas
+                        </label>
+                        <p class="text-muted small">Identify skills or behaviors you want to improve this period.</p>
+                        <textarea asp-for="DevelopmentAreas" class="form-control form-control-idp" 
+                                  placeholder="e.g. Public speaking, Project management, Learning Cloud architecture..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="card idp-card shadow-sm mt-2">
+                    <div class="card-body p-4 learning-box">
+                        <label class="idp-label text-primary">
+                            <i class="fas fa-graduation-cap"></i> Suggested Learning Needs & Resources
+                        </label>
+                        <p class="text-muted small">Specify courses, certifications, or mentorship required to reach your goals.</p>
+                        <textarea asp-for="LearningNeeds" class="form-control form-control-idp" rows="4"
+                                  placeholder="e.g. AWS Certified Solutions Architect course, Leadership Workshop, Monthly 1-on-1 with Senior Architect..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end mt-4">
+<button type="button"
+        class="btn btn-light me-3 px-4 rounded-pill border"
+        onclick="window.location.href='@Url.Action("List","KRA")'">
+    Cancel
+</button>            <button type="submit" class="btn btn-primary save-btn rounded-pill shadow">
+                <i class="fas fa-check-circle me-2"></i> Finalize IDP
+            </button>
+        </div>
+    </form>
+</div>

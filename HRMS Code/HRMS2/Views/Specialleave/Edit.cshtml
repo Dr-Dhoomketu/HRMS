@@ -1,0 +1,135 @@
+﻿@model HRMS2.Models.LeaveApply
+
+@if (TempData["Error"] != null)
+{
+    <script>alert('@TempData["Error"]');</script>
+}
+
+
+
+<div class="container mt-4">
+    <h2 class="mb-4">Edit Special Leave</h2>
+
+    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+        <input type="hidden" asp-for="id" />
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label>Employee ID</label>
+                <input asp-for="EmployeeID" class="form-control" readonly />
+            </div>
+            <div class="col-md-6">
+                <label>Employee Name</label>
+                <input asp-for="EmployeeName" class="form-control" readonly />
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label>Department</label>
+                <input type="text" class="form-control" readonly value="@ViewBag.Department" />
+                <input type="hidden" asp-for="DepartmentID" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="LeaveTypeID">Leave Type</label>
+                <select asp-for="LeaveTypeID" class="form-control" asp-items="@(ViewBag.LeaveTypes)">
+                    <option value="">-- Select Leave Type --</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label asp-for="StartDate">Start Date</label>
+                <input asp-for="StartDate" type="date" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="EndDate">End Date</label>
+                <input asp-for="EndDate" type="date" class="form-control" />
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label asp-for="DayType">Day Type</label>
+                <div>
+                    <input asp-for="DayType" type="radio" value="Full" /> Full Day
+                    <input asp-for="DayType" type="radio" value="Half" /> Half Day
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="HalfDayType">Half Day Type</label>
+                <select asp-for="HalfDayType" class="form-control">
+                    <option value="">-- Select Half Day Type --</option>
+                    <option value="Morning">Morning</option>
+                    <option value="Afternoon">Afternoon</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label>Duration</label>
+                <input id="txtTotalDays" class="form-control" readonly />
+                <input type="hidden" asp-for="Duration" id="Duration" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Reason">Reason</label>
+                <textarea asp-for="Reason" class="form-control"></textarea>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Attachment">Attachment</label>
+
+            @* Show old attachment link if exists *@
+            @if (!string.IsNullOrEmpty(Model.Attachment))
+            {
+                <div class="mb-2">
+                    <a href="@Model.Attachment" target="_blank" class="btn btn-link text-primary">
+                        📎 View Uploaded File
+                    </a>
+                </div>
+            }
+
+            @* Hidden field to keep old value when no new file uploaded *@
+            <input type="hidden" asp-for="Attachment" />
+
+            @* New upload file input *@
+            <input type="file" name="AttachmentFile" class="form-control" />
+            <small class="text-muted">Upload only if you want to replace the existing file.</small>
+        </div>
+
+
+        <button type="submit" class="save-btn">Update</button>
+        <a asp-controller="LeaveApply" asp-action="List" class="save-btn">Cancel</a>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#HalfDayType').prop('disabled', $('input[name="DayType"]:checked').val() !== "Half");
+            $('input[name="DayType"]').change(function () {
+                $('#HalfDayType').prop('disabled', $(this).val() !== "Half");
+                calculateDays();
+            });
+
+            function calculateDays() {
+                var s = new Date($('#StartDate').val());
+                var e = new Date($('#EndDate').val());
+                if (!$('#StartDate').val() || !$('#EndDate').val()) return;
+
+                var total = (e - s) / (1000 * 3600 * 24) + 1;
+                var dayType = $('input[name="DayType"]:checked').val();
+                var duration = (dayType === "Half") ? total * 0.5 : total;
+
+                $('#txtTotalDays').val(duration);
+                $('#Duration').val(duration);
+            }
+
+            $('#StartDate, #EndDate, input[name="DayType"], #HalfDayType').on('change', calculateDays);
+            calculateDays();
+        });
+    </script>
+}

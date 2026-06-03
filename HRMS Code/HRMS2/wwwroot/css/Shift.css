@@ -1,0 +1,181 @@
+﻿body {
+    font-family: 'Lato', sans-serif;
+    background: linear-gradient(to right, #eef2f7, #ffffff);
+    margin: 0;
+    padding: 20px;
+}
+
+h2 {
+    margin-bottom: 20px;
+    font-weight: 700;
+    color: #1C75BC;
+}
+
+h2 {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    text-align: center;
+    position: relative;
+    padding-bottom: 8px; /* space for the underline */
+}
+
+    h2::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px; /* underline length */
+        height: 3px; /* underline thickness */
+        background-color: #0d6efd; /* your theme color */
+        border-radius: 2px;
+    }
+/* Make date inputs look same as text inputs */
+input[type="text"],
+input[type="date"],
+input[type="number"],
+input[type="datetime-local"],
+select,
+textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: 'Lato', sans-serif;
+    box-sizing: border-box;
+    background-color: #fff;
+    color: #333;
+}
+
+    /* Optional: remove default calendar icon for consistent look */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+        /*opacity: 0;*/ 
+        cursor: pointer;
+        position: absolute;
+        right: 10px;
+    }
+
+
+.status {
+    color: #f36b3a;
+    font-size: 14px;
+    margin-left: 10px;
+}
+
+.job-form {
+    width: 100%;
+}
+
+.form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 15px;
+}
+
+.form-group {
+    flex: 1;
+    min-width: 250px;
+    display: flex;
+    flex-direction: column;
+}
+
+    .form-group label {
+        margin-bottom: 5px;
+        font-weight: 600;
+        color: #555;
+        margin-top: 11px;
+    }
+
+    .form-group span {
+        color: red;
+    }
+
+input[type="text"],
+input[type="number"],
+select,
+textarea {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 15px;
+    background: #fafafa;
+}
+
+input[readonly] {
+    background: #e9ecef;
+    color: #555;
+}
+
+textarea {
+    resize: vertical;
+}
+
+.checkbox {
+    flex-direction: row;
+    align-items: center;
+}
+
+    .checkbox label {
+        margin-left: 8px;
+    }
+
+.save-btn {
+    background: #1C75BC;
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+    .save-btn:hover {
+        background: #04142e;
+    }
+
+/* Responsive */
+@media(max-width: 768px) {
+    .form-row {
+        flex-direction: column;
+    }
+}
+
+.salary-section {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #ddd;
+}
+
+    .salary-section h3 {
+        margin-bottom: 15px;
+        color: #1C75BC;
+        font-weight: 600;
+    }
+
+.salary-checkbox {
+    align-self: center;
+    margin-top: 28px;
+}
+
+input[type="date"] {
+    -webkit-appearance: auto;
+    -moz-appearance: auto;
+    appearance: auto;
+}
+
+input[type="date"].form-control {
+    display: block;
+    position: relative;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    display: block;
+    cursor: pointer;
+}

@@ -1,0 +1,149 @@
+﻿@* @model HRMS2.Models.PayrollBreakupVM // Assuming a ViewModel for the input *@
+@{
+	ViewData["Title"] = "Generate Payroll Breakup";
+}
+@using Newtonsoft.Json
+@using Newtonsoft.Json.Serialization
+
+@{
+	var camelSettings = new JsonSerializerSettings
+	{
+		ContractResolver = new CamelCasePropertyNamesContractResolver()
+	};
+
+	string breakupJson = JsonConvert.SerializeObject(
+		ViewBag.EmployeeBreakup,
+		camelSettings
+	);
+}
+
+<div class="container">
+	<h2 class="fw-bold mb-4">💰 Payroll Breakup Generator</h2>
+
+	@if (ViewBag.EmployeeBreakup == null)
+	{
+		<div class="card shadow-sm border-0 mb-4">
+			<div class="card-header">
+				<h5 class="mb-0 fw-semibold">Breakup Inputs</h5>
+			</div>
+			<div class="card-body">
+				<form id="breakup-form" class="row row-cols-md-3 row-cols-sm-1">
+					<div class="col mb-3">
+						<label for="companyId" class="form-label fw-semibold">Company</label>
+						<select id="companyId" name="companyId" class="form-select" required asp-items=@ViewBag.Companies>
+							<option selected disabled value="">Select Company</option>
+						</select>
+					</div>
+					<div class="col mb-3">
+						<label for="locationId" class="form-label fw-semibold">Location</label>
+						<select id="locationId" name="locationId" class="form-select" required>
+							<option selected disabled value="">Select Location</option>
+						</select>
+					</div>
+					<div class="col mb-3">
+						<label for="categoryId" class="form-label fw-semibold">Category</label>
+						<select id="categoryId" name="categoryId" class="form-select" required>
+							<option selected disabled value="">Select Category</option>
+						</select>
+					</div>
+					<div class="col mb-3">
+						<label for="employeeId" class="form-label fw-semibold">Employee</label>
+						<select id="employeeId" class="form-select" required>
+							<option selected disabled value="">Select Employee</option>
+						</select>
+					</div>
+
+					<div class="col mb-3">
+						<label for="grossValue" class="form-label fw-semibold">Enter Monthly Gross</label>
+						<input type="number" step="0.01" id="grossValue" class="form-control only-decimals"
+							   placeholder="e.g., 50000.00" required>
+					</div>
+
+					<div class="col mt-auto mb-3">
+						<button type="submit" id="generate-btn" class="btn btn-primary">
+							<i class="bi bi-calculator me-2"></i>Generate Breakup
+						</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	}
+	<div id="loader" class="text-center my-4 d-none">
+		<div class="spinner-border text-primary" role="status">
+			<span class="visually-hidden">Loading...</span>
+		</div>
+		<div class="mt-2 fw-semibold">Loading payroll data...</div>
+	</div>
+	<div class="d-none breakup-results-area">
+		<div class="card shadow-sm border-0 mb-4">
+			<div class="card-header">
+				<h5 class="mb-0 fw-semibold">Employee Details</h5>
+			</div>
+			<div class="card-body">
+				<dl class="row mb-0">
+					<dt class="col-sm-2 text-muted">Employee Code:</dt>
+					<dd class="col-sm-4 fw-medium" id="emp-code-display"></dd>
+
+					<dt class="col-sm-2 text-muted">Employee Name:</dt>
+					<dd class="col-sm-4 fw-medium" id="emp-name-display"></dd>
+
+					<dt class="col-sm-2 text-muted">Department:</dt>
+					<dd class="col-sm-4 fw-medium" id="emp-department-display"></dd>
+
+					<dt class="col-sm-2 text-muted">Designation:</dt>
+					<dd class="col-sm-4 fw-medium" id="emp-designation-display"></dd>
+
+					<dt class="col-sm-2 text-muted">Comapny:</dt>
+					<dd class="col-sm-4 fw-medium" id="emp-company-display"></dd>
+
+					<dt class="col-sm-2 text-muted">Location:</dt>
+					<dd class="col-sm-4 fw-medium" id="emp-location-display"></dd>
+				</dl>
+			</div>
+		</div>
+
+		<h3 class="fw-semibold mb-3">Salary Components Breakup</h3>
+
+		<div class="card shadow-sm border-0">
+			<div class="card-body p-0">
+				<div class="table-responsive">
+					<table class="table table-bordered mb-0">
+						<thead>
+							<tr>
+								<th style="width: 50%;">Component</th>
+								<th class="text-end" style="width: 25%;">Monthly Amount</th>
+								<th class="text-end" style="width: 25%;">Annual Amount</th>
+							</tr>
+						</thead>
+						<tbody id="breakup-table-body">
+						</tbody>
+						<tfoot id="breakup-table-footer">
+						</tfoot>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="d-flex justify-content-between pt-3">
+		<a href="/PayrollBreakup/Index?return=true" class="btn btn-secondary">
+			<i class="bi bi-arrow-left-square"></i> Back
+		</a>
+		<div class="d-none breakup-results-area">
+			@if (ViewBag.EmployeeBreakup == null)
+			{
+				<button class="btn btn-primary shadow-sm" id="save-btn" type="button"><i class="bi bi-floppy2"></i> Save</button>
+			}
+			else
+			{
+				<button class="btn btn-primary shadow-sm" id="edit-btn" type="button"><i class="bi bi-pencil-square me-2"></i>Edit Breakup</button>
+			}
+		</div>
+	</div>
+</div>
+
+@section Scripts {
+	<script>
+		var employeeBreakup = @Html.Raw(breakupJson);
+	</script>
+	<script src="~/js/Payroll/payrollBreakup.js"></script>
+}

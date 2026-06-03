@@ -1,0 +1,120 @@
+@{
+    ViewData["Title"] = "Page Not Found";
+    
+    var fetchMode = Context.Request.Headers["Sec-Fetch-Mode"].ToString();
+    bool isAjax = Context.Request.Headers["X-Requested-With"] == "XMLHttpRequest" || 
+                  fetchMode == "cors" || 
+                  fetchMode == "same-origin";
+
+    if (isAjax)
+    {
+        Layout = null;
+    }
+    else
+    {
+        Layout = "~/Views/Shared/_Layout.cshtml";
+    }
+}
+
+<style>
+    .not-found-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: calc(100vh - 180px);
+        text-align: center;
+        animation: fadeUp 0.5s ease both;
+    }
+
+    .bot-illustration {
+        position: relative;
+        width: 180px;
+        height: 180px;
+        margin-bottom: 24px;
+        background: linear-gradient(135deg, #E0E7FF 0%, #EEF2FF 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: inset 0 4px 12px rgba(255,255,255,0.8), 0 8px 24px rgba(79, 70, 229, 0.15);
+        animation: floatBot 4s ease-in-out infinite;
+    }
+
+    .bot-illustration i {
+        font-size: 5.5rem;
+        color: var(--primary);
+        filter: drop-shadow(0 4px 6px rgba(59, 130, 246, 0.3));
+    }
+
+    .bot-illustration .gear {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        font-size: 2rem;
+        color: #94A3B8;
+        animation: spinGear 6s linear infinite;
+    }
+
+    @@keyframes floatBot {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-15px); }
+    }
+
+    @@keyframes spinGear {
+        100% { transform: rotate(360deg); }
+    }
+
+    .not-found-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--text-main);
+        margin-bottom: 12px;
+        letter-spacing: -0.5px;
+    }
+
+    .not-found-desc {
+        font-size: 1.05rem;
+        color: var(--text-muted);
+        max-width: 480px;
+        line-height: 1.6;
+        margin-bottom: 32px;
+    }
+
+    .back-btn {
+        padding: 12px 24px;
+        background: var(--primary);
+        color: #fff;
+        font-weight: 600;
+        border-radius: var(--radius-lg);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3);
+    }
+    
+    .back-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(59, 130, 246, 0.4);
+        color: #fff;
+    }
+</style>
+
+<div class="not-found-container">
+    <div class="bot-illustration">
+        <i class="ti ti-robot"></i>
+        <i class="ti ti-settings gear"></i>
+    </div>
+    
+    <h1 class="not-found-title">Work In Progress!</h1>
+    <p class="not-found-desc">
+        Our maintenance bots are currently building this section. 
+        This module is either under construction or not yet available. Please check back later!
+    </p>
+    
+    <a href="/Home/Index" class="back-btn">
+        <i class="ti ti-arrow-left"></i> Return to Dashboard
+    </a>
+</div>

@@ -1,0 +1,125 @@
+﻿@model IEnumerable<HRMS2.Models.PayrollHead>
+
+@{
+	ViewData["Title"] = "Payroll Heads";
+}
+@if (TempData["SuccessMessage"] != null)
+{
+	<div class="alert alert-success alert-dismissible fade show" role="alert">
+		@TempData["SuccessMessage"]
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+	</div>
+}
+<div class="container-xxl">
+	<div class="page-header">
+		<h2 class="fw-bold">📋 Payroll Heads List</h2>
+		@if (ViewBag.CanAdd)
+		{
+			<a asp-action="Upsert" class="btn btn-primary">+ Add Payroll Head</a>
+		}
+	</div>
+	<div class="table-responsive">
+		<table class="dataTableEnable" style="width:100%">
+			<thead>
+				<tr>
+					<th>
+						@Html.DisplayNameFor(model => model.Company)
+					</th>
+					<th>
+						@Html.DisplayNameFor(model => model.Location)
+					</th>
+					<th>
+						@Html.DisplayNameFor(model => model.HeadCode)
+					</th>
+					<th>
+						@Html.DisplayNameFor(model => model.HeadName)
+					</th>
+					<th>
+						@Html.DisplayNameFor(model => model.FormulaHeadName)
+					</th>
+					<th>
+						@Html.DisplayNameFor(model => model.HeadType)
+					</th>
+					<th>
+						Status
+					</th>
+					<th>Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				@foreach (var item in Model)
+				{
+					<tr>
+						<td>
+							@Html.DisplayFor(modelItem => item.Company.CompanyName)
+						</td>
+						<td>
+							@Html.DisplayFor(modelItem => item.Location.LocationName)
+						</td>
+						<td>
+							@Html.DisplayFor(modelItem => item.HeadCode)
+						</td>
+						<td>
+							@Html.DisplayFor(modelItem => item.HeadName)
+						</td>
+						<td>
+							@Html.DisplayFor(modelItem => item.FormulaHeadName)
+						</td>
+						<td>
+							@Html.DisplayFor(modelItem => item.HeadType)
+						</td>
+						<td class="@(item.IsActive ? "text-success" : "text-danger")">
+							@(item.IsActive ? "Active" : "Inactive")
+						</td>
+						<td>
+							@if (ViewBag.CanEdit)
+							{
+								<a asp-action="Details" asp-route-id="@item.Id"><i data-feather="edit"></i></a>
+							}
+							@if (ViewBag.CanDelete)
+							{
+								<a onclick="deleteHead(@item.Id)"><i data-feather="trash-2"></i></a>
+							}	
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+</div>
+@section Scripts {
+	<script>
+		var error_msg = @Html.Raw(Json.Serialize(TempData["ErrorMessage"]));
+
+		$(document).ready(function () {
+			if(error_msg!=null){
+				Swal.fire({
+					icon: "error",
+					title: "Important!!!",
+					text:error_msg
+				});
+			}
+		});
+		function deleteHead(id) {
+			Swal.fire({
+				title: "Are you sure?",
+				text: "You won't be able to revert this!",
+				icon: "warning",
+				showCancelButton: true,
+				confirmButtonColor: "#3085d6",
+				cancelButtonColor: "#d33",
+				confirmButtonText: "Yes, delete it!"
+			}).then((result) => {
+				if (result.isConfirmed) {
+					$.ajax({
+						url: '/PayrollHead/Delete/' + id,
+						type: 'Post',
+						success: function (result) {
+							window.location.href = "/PayrollHead/Index";
+						}
+					});
+				}
+			});
+		}
+	</script>
+}

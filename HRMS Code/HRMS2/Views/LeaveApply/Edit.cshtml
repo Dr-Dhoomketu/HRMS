@@ -1,0 +1,226 @@
+﻿@model HRMS2.Models.LeaveApply
+
+@if (TempData["Error"] != null)
+{
+    <script>alert('@TempData["Error"]');</script>
+}
+
+
+<div class="container mt-4">
+    <h2 class="mb-4">Edit Leave Application</h2>
+
+    <!-- Leave Balance Cards -->
+    <div class="row mb-4" id="leaveBalanceContainer">
+        @if (ViewBag.LeaveBalances != null && ViewBag.LeaveBalances.Count > 0)
+        {
+            foreach (var item in ViewBag.LeaveBalances)
+            {
+                <div class="col-md-4 mb-2">
+                    <div class="card text-center shadow-sm border-0">
+                        <div class="card-body p-3">
+                            <h6 class="card-title text-muted mb-1">@item.LeaveName</h6>
+                            <h5 class="fw-bold text-primary">@item.LeaveCount</h5>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    <form asp-action="Edit" method="post" enctype="multipart/form-data" class="needs-validation">
+        <input type="hidden" asp-for="id" />
+
+        <!-- Employee ID & Name -->
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label>Employee ID</label>
+                <select asp-for="EmployeeID" class="form-control" id="ddlEmployee" asp-items="@(ViewBag.Employees)" disabled></select>
+                <input type="hidden" asp-for="EmployeeID" />
+            </div>
+            <div class="col-md-6">
+                <label>Employee Name</label>
+                <input asp-for="EmployeeName" id="txtEmployeeName" class="form-control" readonly />
+            </div>
+        </div>
+
+        <!-- Department & Leave Type -->
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label>Department</label>
+                <input type="text" class="form-control" readonly id="txtDepartment" value="@ViewBag.Department" />
+                <input type="hidden" asp-for="DepartmentID" id="hdnDepartmentID" value="@ViewBag.DepartmentId" />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="LeaveTypeID">Leave Type</label>
+                <select asp-for="LeaveTypeID" class="form-control" asp-items="@(ViewBag.LeaveTypes)">
+                    <option value="">-- Select Leave Type --</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Dates -->
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label asp-for="StartDate">Start Date</label>
+                <input asp-for="StartDate" type="date" class="form-control" id="StartDate" />
+                @*     <input asp-for="StartDate" type="date" class="form-control" id="StartDate"
+       value="@Model.StartDate.ToString("yyyy-MM-dd")" /> *@
+
+            </div>
+            <div class="col-md-6">
+                <label asp-for="EndDate">End Date</label>
+                @* <input asp-for="EndDate" type="date" class="form-control" id="EndDate"
+       value="@Model.EndDate.ToString("yyyy-MM-dd")" /> *@
+                <input asp-for="EndDate" type="date" class="form-control" id="EndDate" />
+            </div>
+
+
+
+
+        </div>
+
+        <!-- Day Type & Half Day -->
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label asp-for="DayType">Day Type</label>
+                <div>
+                    <input asp-for="DayType" type="radio" value="Full" class="dayType" /> Full Day
+                    <input asp-for="DayType" type="radio" value="Half" class="dayType" /> Half Day
+
+                </div>
+            </div>
+            <div class="col-md-6" id="halfDayDiv">
+                <label asp-for="HalfDayType">Half Day Type</label>
+                <select asp-for="HalfDayType" class="form-control" id="HalfDayType">
+                    <option value="">-- Select Half Day Type --</option>
+                    <option value="Morning">Morning</option>
+                    <option value="Afternoon">Afternoon</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Duration & Reason -->
+        <div class="row mb-3">
+            <input type="hidden" asp-for="Duration" id="Duration" />
+
+            <div class="col-md-6">
+                <label>Duration</label>
+                <input type="text" id="txtTotalDays" class="form-control" readonly value="@Model.Duration" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Reason">Reason for Leave</label>
+                <textarea asp-for="Reason" class="form-control" rows="3"></textarea>
+            </div>
+        </div>
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <label class="fw-semibold">Attachment</label>
+
+                @* If old file exists, show link *@
+                @if (!string.IsNullOrEmpty(Model.Attachment))
+                {
+                    <div class="mb-2">
+                        <a href="/Uploads/SpecialLeaves/@Model.Attachment" target="_blank" class="btn btn-link text-primary">
+                            📎 View Existing Attachment
+                        </a>
+                    </div>
+                }
+
+                @* Keep old value if no new upload *@
+                <input type="hidden" asp-for="Attachment" />
+
+                @* New upload *@
+                <input asp-for="AttachmentFile" type="file" class="form-control" />
+                <small class="text-muted">Upload only if you want to replace existing file.</small>
+            </div>
+        </div>
+
+
+
+        <div class="mb-3">
+            <button type="submit" class="save-btn">Update</button>
+            <a href="/LeaveApply/List" class="save-btn" style="margin-left:10px; background-color:#EC4899;">Cancel</a>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <script>
+            $(document).ready(function () {
+
+
+            // Auto select logged-in employee (Create + Edit)
+            var selected = '@ViewBag.SelectedEmployee';
+            if (selected) {
+                $('#ddlEmployee').val(selected).trigger('change');
+            }
+
+            // Enable / Disable Half Day
+
+            $('#HalfDayType').prop('disabled', true);
+            $('input[name="DayType"]').change(function () {
+                if ($(this).val() === "Half") {
+                    $('#HalfDayType').prop('disabled', false);
+                } else {
+                    $('#HalfDayType').prop('disabled', true).val('');
+                }
+                calculateDays();
+            });
+
+            // Employee dropdown change → update name, department, balances
+            $('#ddlEmployee').change(function () {
+                var empCode = $(this).val();
+                if (!empCode) return;
+
+                $.get('/LeaveApply/GetEmployeeDetailsByCode', { empCode: empCode }, function (data) {
+                    $('#txtEmployeeName').val(data.fullName);
+                    $('#txtDepartment').val(data.department);
+                    $('#hdnDepartmentID').val(data.departmentId);
+                });
+
+                $.get('/LeaveApply/GetLeaveBalance', { empCode: empCode }, function (balances) {
+                    let html = "";
+                    if (balances.length > 0) {
+                        balances.forEach(b => {
+                            html += `
+                            <div class="col-md-4 mb-2">
+                                <div class="card text-center shadow-sm border-0">
+                                    <div class="card-body p-3">
+                                        <h6 class="card-title text-muted mb-1">${b.leaveName}</h6>
+                                        <h5 class="fw-bold text-primary">${b.leaveCount}</h5>
+                                    </div>
+                                </div>
+                            </div>`;
+                        });
+                    } else {
+                        html = `<div class="col-12 text-danger text-center">No leave balance available.</div>`;
+                    }
+                    $("#leaveBalanceContainer").html(html);
+                });
+            });
+
+            // Duration Calculation
+            function calculateDays() {
+                var start = $('#StartDate').val();
+                var end = $('#EndDate').val();
+                var dayType = $('input[name="DayType"]:checked').val();
+
+                if (!start || !end) return;
+
+                var sDate = new Date(start);
+                var eDate = new Date(end);
+                var totalDays = (eDate - sDate) / (1000 * 60 * 60 * 24) + 1;
+                var duration = (dayType === "Half") ? totalDays * 0.5 : totalDays;
+
+                $('#txtTotalDays').val(duration);
+                $('#Duration').val(duration);
+            }
+
+            $('#StartDate, #EndDate').on('change', calculateDays);
+            $('input[name="DayType"]').on('change', calculateDays);
+            $('#HalfDayType').on('change', calculateDays);
+
+        });
+
+    </script>
+}

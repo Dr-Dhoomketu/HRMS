@@ -1,0 +1,157 @@
+﻿@model HRMS2.ViewModels.DeductionTemplatePageViewModel
+
+<h3 class="fw-bold mb-3">Deduction Excel Template</h3>
+
+@if (TempData["Debug"] != null)
+{
+    <div class="alert alert-info">@TempData["Debug"]</div>
+}
+
+<!-- ================= DOWNLOAD ================= -->
+<form asp-action="DownloadTemplate" method="post" class="mb-4">
+
+    <div class="row">
+        <div class="col-md-4 mb-2">
+            <label>Company</label>
+            <select asp-for="CompanyId"
+                    asp-items="Model.Companies"
+                    class="form-control"
+                    id="CompanyId"
+                    required>
+                <option value="">-- Select Company --</option>
+            </select>
+        </div>
+
+        <div class="col-md-4 mb-2">
+            <label>Location</label>
+            <select asp-for="LocationId"
+                    asp-items="Model.Locations"
+                    class="form-control"
+                    id="LocationId"
+                    required>
+                <option value="">-- Select Location --</option>
+            </select>
+        </div>
+
+        <div class="col-md-4 d-flex align-items-end">
+            <button class="btn btn-success w-100">
+                Download Deduction Template
+            </button>
+        </div>
+    </div>
+</form>
+
+<hr />
+
+<!-- ================= UPLOAD ================= -->
+<form asp-action="UploadDeductionTemplate"
+      method="post"
+      enctype="multipart/form-data">
+
+    <!-- 🔥 SYNC VALUES -->
+    <input type="hidden" asp-for="CompanyId" id="HiddenCompanyId" />
+    <input type="hidden" asp-for="LocationId" id="HiddenLocationId" />
+
+    <div class="row">
+        <div class="col-md-3">
+            <label>Month</label>
+            <select asp-for="Month" class="form-control">
+                @for (int i = 1; i <= 12; i++)
+                {
+                    <option value="@i">@i</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label>Year</label>
+            <select asp-for="Year" class="form-control">
+                @for (int y = DateTime.Now.Year - 1; y <= DateTime.Now.Year + 1; y++)
+                {
+                    <option value="@y">@y</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label>Excel File</label>
+            <input type="file"
+                   asp-for="ExcelFile"
+                   class="form-control"
+                   accept=".xlsx"
+                   required />
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+            <button class="btn btn-primary w-100">
+                Upload & Save
+            </button>
+        </div>
+    </div>
+</form>
+@if (Model.UploadedDeductions.Any())
+{
+    <hr />
+    <h5 class="fw-bold mt-4">Uploaded Deduction Data</h5>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-sm mt-2">
+            <thead class="table-light">
+                <tr>
+                    <th>Employee Code</th>
+                    <th>Employee Name</th>
+                    <th>Deduction Head</th>
+                    <th class="text-end">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var d in Model.UploadedDeductions)
+                {
+                    <tr>
+                        <td>@d.EmployeeId</td>
+                        <td>@d.EmployeeName</td>
+                        <td>@d.HeadName</td>
+                        <td class="text-end">@d.Amount.ToString("0.00")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+
+        // ================= COMPANY → LOCATION (SAME AS PAYROLL) =================
+        $("#CompanyId").on("change", function () {
+
+            let companyId = parseInt($(this).val());
+
+            // sync hidden
+            $("#HiddenCompanyId").val(companyId);
+
+            $("#LocationId")
+                .empty()
+                .append('<option value="">-- Select Location --</option>');
+
+            if (!companyId) return;
+
+            $.get("/PayrollSavior/GetLocations", { companyId: companyId }, function (data) {
+
+                $.each(data, function (i, loc) {
+                    $("#LocationId").append(
+                        `<option value="${loc.value}">${loc.text}</option>`
+                    );
+                });
+            });
+        });
+
+        // ================= LOCATION CHANGE =================
+        $("#LocationId").on("change", function () {
+            $("#HiddenLocationId").val($(this).val());
+        });
+
+    });
+</script>

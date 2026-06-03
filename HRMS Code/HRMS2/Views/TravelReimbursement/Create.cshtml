@@ -1,0 +1,767 @@
+﻿@* @model HRMS2.Models.TravelReimbursement
+<style>
+    :root {
+        --primary: #1a237e;
+        --light-bg: #f8f9fa;
+        --border: #dee2e6;
+    }
+
+    .card-custom {
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        border: none;
+        margin-bottom: 20px;
+    }
+
+    .section-title {
+        background: var(--light-bg);
+        padding: 10px 15px;
+        border-left: 5px solid var(--primary);
+        font-weight: 600;
+        margin-bottom: 15px;
+        border-radius: 6px;
+    }
+
+    .form-control {
+        border-radius: 8px;
+    }
+
+    .highlight-box {
+        background: #eef2ff;
+        padding: 15px;
+        border-radius: 10px;
+    }
+
+    .total-box {
+        background: #e8f5e9;
+        padding: 15px;
+        border-radius: 10px;
+        font-weight: bold;
+    }
+
+    .btn-save {
+        background: var(--primary);
+        color: #fff;
+        border-radius: 25px;
+        padding: 10px 25px;
+    }
+
+        .btn-save:hover {
+            background: #0d144d;
+        }
+</style>
+<div class="container py-4">
+
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div id="policyError" class="alert alert-danger" style="display:none;"></div>
+        <div class="card card-custom p-3">
+            <div class="section-title">Employee Details</div>
+            <input asp-for="Id" type="hidden" />
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label>Employee</label>
+                    <select asp-for="EmployeeId"
+                            class="form-control"
+                            id="ddlEmployee"
+                            asp-items="ViewBag.EmployeeList">
+
+                        <option value="">-- Select Employee --</option>  
+
+                    </select>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>Designation</label>
+                    <input type="hidden" asp-for="DesignationId" id="designationId" />
+                    <input type="text" id="txtDesignation" class="form-control" readonly />
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label>City Category</label>
+                    <select asp-for="CityCategoryId" id="CityCategoryId" class="form-control">
+                        <option value="">-- Select --</option>
+                        <option value="1">Metro</option>
+                        <option value="2">Urban</option>
+                        <option value="3">Rural</option>
+                        <option value="4">Local</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label>From Date</label>
+                    <input asp-for="FromDate" id="FromDate" type="date" class="form-control" />
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label>To Date</label>
+                    <input asp-for="ToDate" id="ToDate" type="date" class="form-control" />
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-custom p-3">
+            <div class="section-title">Food Expenses</div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label>Breakfast</label>
+                    <input asp-for="BreakfastTotalAmount" class="form-control calc" />
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label>Lunch</label>
+                    <input asp-for="LunchTotalAmount" class="form-control calc" />
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label>Dinner</label>
+                    <input asp-for="DinnerTotalAmount" class="form-control calc" />
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-custom p-3">
+            <div class="section-title">Accommodation</div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label>Lodging</label>
+                    <input asp-for="Lodging" class="form-control calc" />
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-custom p-3">
+            <div class="section-title">Travel Details</div>
+
+            <div class="row">
+
+                <div class="col-md-4 mb-3">
+                    <label>Vehicle</label>
+                    <select asp-for="VehicleType" id="VehicleType" class="form-control">
+                        <option value="">-- Select --</option>
+                        <option value="2W">2 Wheeler</option>
+                        <option value="4W">4 Wheeler</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label>KM</label>
+                    <input asp-for="TravelKM" id="TravelKM" class="form-control" />
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label>Local Amount</label>
+                    <input asp-for="TravelTotalAmountLocal" id="TravelTotalAmountLocal"
+                           class="form-control highlight-box" readonly />
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label>Travel Type</label>
+                    <select asp-for="TravelType" id="TravelType" class="form-control">
+                        <option value="">-- Select --</option>
+                        <option value="Train">Train</option>
+                        <option value="Flight">Flight</option>
+                        <option value="Bus">Bus</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label>Travel Amount</label>
+                    <input asp-for="TravelTotalAmount" id="TravelTotalAmount" class="form-control calc" />
+                </div>
+
+            </div>
+        </div>
+
+        <div class="card card-custom p-3">
+            <div class="section-title">Summary</div>
+
+            <div class="row">
+
+                <div class="col-md-4 mb-3">
+                    <label>Advance</label>
+                    <input asp-for="AdvancePaid" class="form-control calc" />
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label>Total</label>
+                    <input asp-for="Total" class="form-control total-box" readonly />
+                </div>
+
+                <div class="col-md-4 mb-3">
+                    <label>Balance</label>
+                    <input asp-for="BalanceAmount" class="form-control total-box" readonly />
+                </div>
+
+            </div>
+        </div>
+
+        <div class="card card-custom p-3">
+            <div class="section-title">Attachments</div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <input asp-for="UploadFile" type="file" class="form-control" />
+
+                    @if (!string.IsNullOrEmpty(Model.FileUpload))
+                    {
+                        <div class="mt-2">
+                            <a href="@Model.FileUpload" target="_blank" class="btn btn-sm btn-info">
+                                View Uploaded File
+                            </a>
+                        </div>
+                    }
+                </div>
+
+                <div class="col-md-6">
+                    <input asp-for="Remarks" class="form-control" placeholder="Remarks..." />
+                </div>
+            </div>
+        </div>
+
+        <div class="text-end">
+            <button type="submit" class="btn btn-save">Save Reimbursement</button>
+        </div>
+
+    </form>
+</div>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/js/select2.min.js"></script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+              $(document).ready(function () {
+                         
+
+        $('#ddlEmployee').select2({ width: '100%' });
+
+        // ✅ AUTO SELECT LOGGED USER EMPLOYEE (FIXED)
+        var selectedEmp = '@ViewBag.SelectedEmployee';
+
+        if (selectedEmp && selectedEmp !== "0" && selectedEmp !== "") {
+            $('#ddlEmployee').val(selectedEmp).trigger('change');
+        }
+
+        // ✅ LOAD DESIGNATION ON PAGE LOAD
+        var empId = $('#ddlEmployee').val();
+        if (empId) {
+            loadEmployeeDetails(empId);
+        }
+
+           
+
+            var rate2W = 0, rate4W = 0;
+            var isTrain = false, isFlight = false, isBus = false;
+            var travelMax = 0;
+
+            function loadEmployeeDetails(empId) {
+                if (!empId) return;
+
+                $.get('/TravelReimbursement/GetEmployeeDetails', { empId: empId }, function (data) {
+                    $('#txtDesignation').val(data.designationName);
+                    $('#designationId').val(data.designationId);
+                });
+            }
+
+            $('#ddlEmployee').on('change', function () {
+                loadEmployeeDetails($(this).val());
+            });
+
+                    function loadRates() {
+
+            var empId = $('#ddlEmployee').val();
+            var city = $('#CityCategoryId').val();
+            var fromDate = $('#FromDate').val();
+            var toDate = $('#ToDate').val();
+
+            if (!empId || !city || !fromDate || !toDate) return;
+
+            $.get('/TravelReimbursement/GetTravelRate', {
+                empId: empId,
+                cityCategoryId: city,
+                fromDate: fromDate,
+                toDate: toDate
+            }, function (res) {
+
+                if (!res) {
+
+                    // ❌ SHOW ERROR ON FORM
+                    $('#policyError').text("No policy defined for selected employee, city, company or date range.");
+                    $('#policyError').show();
+
+                    // ❌ DISABLE SAVE BUTTON
+                    $('.btn-save').prop('disabled', true);
+
+                    // ❌ CLEAR VALUES
+                    $('#TravelTotalAmountLocal').val('');
+                    $('#TravelTotalAmount').val('');
+
+                    return;
+                }
+
+                // ✅ HIDE ERROR
+                $('#policyError').hide();
+                $('.btn-save').prop('disabled', false);
+
+                rate2W = res.twoW || 0;
+                rate4W = res.fourW || 0;
+                isTrain = res.isTrain;
+                isFlight = res.isFlight;
+                isBus = res.isBus;
+                travelMax = res.travelMax || 0;
+
+                calcLocal();
+            });
+        }
+            function loadAdvance() {
+
+                var empId = $('#ddlEmployee').val();
+                var city = $('#CityCategoryId').val();
+                var fromDate = $('#FromDate').val();
+
+                if (!empId || !city || !fromDate) return;
+
+                $.get('/TravelReimbursement/GetAdvance', {
+                    empId: empId,
+                    cityCategoryId: city,
+                    fromDate: fromDate
+                }, function (res) {
+
+                    $('#AdvancePaid').val(res || 0);
+                    calcTotal();
+                });
+            }
+
+               function calcLocal() {
+
+            var km = parseFloat($('#TravelKM').val()) || 0;
+            var type = $('#VehicleType').val();
+
+            if (!type) return;
+
+            var rate = type === "2W" ? rate2W : rate4W;
+
+            var amt = km * 2 * rate;
+
+            $('#TravelTotalAmountLocal').val(amt.toFixed(2));
+            calcTotal();
+        }
+
+            function calcTotal() {
+
+                var total =
+                    (+$('#BreakfastTotalAmount').val() || 0) +
+                    (+$('#LunchTotalAmount').val() || 0) +
+                    (+$('#DinnerTotalAmount').val() || 0) +
+                    (+$('#Lodging').val() || 0) +
+                    (+$('#TravelTotalAmount').val() || 0) +
+                    (+$('#TravelTotalAmountLocal').val() || 0);
+
+                var adv = (+$('#AdvancePaid').val() || 0);
+
+                $('#Total').val(total.toFixed(2));
+                $('#BalanceAmount').val((total - adv).toFixed(2));
+            }
+
+            $('#TravelType').change(function () {
+
+                var val = $(this).val();
+
+                        if (val === "Train" && !isTrain) {
+            $('#policyError').text("Train not allowed").show();
+        }
+                
+                if (val === "Flight" && !isFlight) {
+                    alert("Flight not allowed");
+                    $(this).val('');
+                }
+                if (val === "Bus" && !isBus) {
+                    alert("Bus not allowed");
+                    $(this).val('');
+                }
+            });
+
+                   $('#TravelTotalAmount').on('input', function () {
+
+            if (travelMax > 0 && +this.value > travelMax) {
+
+                $('#policyError').text("Max allowed: " + travelMax).show();
+
+                this.value = travelMax;
+            }
+
+            calcTotal();
+        });
+              
+
+           
+         $('#ddlEmployee, #CityCategoryId, #FromDate, #ToDate').change(function () {
+            loadRates();
+            loadAdvance();
+        });
+
+            $('#VehicleType, #TravelKM').on('keyup change', calcLocal);
+
+            $('.calc').on('input', calcTotal);
+
+        });   </script>
+} *@
+@model HRMS2.Models.TravelReimbursement
+
+<style>
+    :root {
+        --primary-blue: #1a237e;
+        --secondary-slate: #2c3e50;
+        --border-color: #dee2e6;
+        --light-bg: #f8f9fa;
+    }
+
+    .card-custom {
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        border: none;
+        margin-bottom: 2rem;
+    }
+
+    .section-header {
+        background: var(--light-bg);
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        border-left: 5px solid var(--primary-blue);
+        font-weight: 600;
+        color: var(--secondary-slate);
+    }
+
+    .form-label {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: var(--secondary-slate);
+    }
+
+    .highlight-box {
+        background: #eef2ff;
+        border: 1px solid #c7d2fe;
+        font-weight: bold;
+        color: var(--primary-blue);
+    }
+
+    .total-box {
+        background: #e8f5e9;
+        border: 1px solid #c8e6c9;
+        font-weight: bold;
+        color: #2e7d32;
+    }
+
+    .btn-save {
+        background-color: var(--primary-blue);
+        color: white;
+        border-radius: 25px;
+        padding: 10px 30px;
+        transition: all 0.3s;
+        font-weight: 600;
+    }
+
+        .btn-save:hover {
+            background-color: #0d144d;
+            color: white;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary-blue);
+        box-shadow: 0 0 0 0.2rem rgba(26, 35, 126, 0.1);
+    }
+</style>
+
+<div class="container py-4">
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+        <div id="policyError" class="alert alert-danger" style="display:none; border-radius: 10px;"></div>
+
+        <div class="card card-custom">
+            <div class="card-body">
+                <div class="section-header">Employee & Trip Details</div>
+                <input asp-for="Id" type="hidden" />
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Employee</label>
+                        <select asp-for="EmployeeId" class="form-select select2" id="ddlEmployee" asp-items="ViewBag.EmployeeList">
+                            <option value="">-- Select Employee --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Designation</label>
+                        <input type="hidden" asp-for="DesignationId" id="designationId" />
+                        <input type="text" id="txtDesignation" class="form-control" readonly style="background-color: #f1f3f5;" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">From Date</label>
+                        <input asp-for="FromDate" id="FromDate" type="date" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">To Date</label>
+                        <input asp-for="ToDate" id="ToDate" type="date" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">City Category</label>
+                        <select asp-for="CityCategoryId" id="CityCategoryId" class="form-select">
+                            <option value="">-- Select --</option>
+                            <option value="1">Metro</option>
+                            <option value="2">Urban</option>
+                            <option value="3">Rural</option>
+                            <option value="4">Local</option>
+                        </select>
+                    </div>
+                  
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card card-custom h-100">
+                    <div class="card-body">
+                        <div class="section-header">Food Expenses</div>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Breakfast</label>
+                                <input asp-for="BreakfastTotalAmount" class="form-control calc" placeholder="0.00" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Lunch</label>
+                                <input asp-for="LunchTotalAmount" class="form-control calc" placeholder="0.00" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Dinner</label>
+                                <input asp-for="DinnerTotalAmount" class="form-control calc" placeholder="0.00" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card card-custom h-100">
+                    <div class="card-body">
+                        <div class="section-header">Accommodation & Misc</div>
+                        <div class="mb-3">
+                            <label class="form-label">Lodging / Stay Amount</label>
+                            <input asp-for="Lodging" class="form-control calc" placeholder="0.00" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Remarks</label>
+                            <textarea asp-for="Remarks" class="form-control" rows="4" placeholder="Enter trip details..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-custom mt-4">
+            <div class="card-body">
+                <div class="section-header">Travel Details</div>
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">Local Vehicle</label>
+                        <select asp-for="VehicleType" id="VehicleType" class="form-select">
+                            <option value="">-- Select --</option>
+                            <option value="2W">2 Wheeler</option>
+                            <option value="4W">4 Wheeler</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Kilometers (KM)</label>
+                        <input asp-for="TravelKM" id="TravelKM" class="form-control" placeholder="0" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Calculated Local Amount</label>
+                        <input asp-for="TravelTotalAmountLocal" id="TravelTotalAmountLocal" class="form-control highlight-box" readonly />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Main Travel Mode</label>
+                        <select asp-for="TravelType" id="TravelType" class="form-select">
+                            <option value="">-- Select --</option>
+                            <option value="Train">Train</option>
+                            <option value="Flight">Flight</option>
+                            <option value="Bus">Bus</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Travel Ticket Amount</label>
+                        <input asp-for="TravelTotalAmount" id="TravelTotalAmount" class="form-control calc" placeholder="0.00" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Attachment (Receipts)</label>
+                        <input asp-for="UploadFile" type="file" class="form-control" />
+                        @if (!string.IsNullOrEmpty(Model.FileUpload))
+                        {
+                            <div class="mt-2">
+                                <a href="@Model.FileUpload" target="_blank" class="btn btn-sm btn-outline-info">
+                                    <i class="fas fa-eye"></i> View Current Upload
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-custom" style="background-color: #f8f9fa;">
+            <div class="card-body">
+                <div class="section-header">Reimbursement Summary</div>
+                <div class="row g-3 text-center">
+                    <div class="col-md-4">
+                        <label class="form-label">Advance Already Paid</label>
+                        <input asp-for="AdvancePaid" class="form-control calc text-center" style="font-size: 1.1rem;" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Total Expense</label>
+                        <input asp-for="Total" class="form-control total-box text-center" style="font-size: 1.2rem;" readonly />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Net Balance (To Pay)</label>
+                        <input asp-for="BalanceAmount" class="form-control total-box text-center" style="font-size: 1.2rem; background-color: #fff3e0; border-color: #ffe0b2; color: #e65100;" readonly />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mb-5">
+            <button type="submit" class="btn btn-save shadow-sm">
+                <i class="fas fa-check-circle me-2"></i> Submit Reimbursement Claim
+            </button>
+        </div>
+    </form>
+</div>
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/js/select2.min.js"></script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function () {
+        
+
+        calcTotal();
+        //calcLocal();
+
+      //  });
+            $('#ddlEmployee').select2({ width: '100%' });
+
+            var rate2W = 0, rate4W = 0, travelMax = 0;
+            var isTrain = false, isFlight = false, isBus = false;
+
+            // Auto-select logged-in user
+            var selectedEmp = '@ViewBag.SelectedEmployee';
+            if (selectedEmp && selectedEmp !== "0" && selectedEmp !== "") {
+                $('#ddlEmployee').val(selectedEmp).trigger('change');
+            }
+
+            function loadEmployeeDetails(empId) {
+                if (!empId) return;
+                $.get('/TravelReimbursement/GetEmployeeDetails', { empId: empId }, function (data) {
+                    $('#txtDesignation').val(data.designationName);
+                    $('#designationId').val(data.designationId);
+                });
+            }
+
+            function loadRates() {
+                var empId = $('#ddlEmployee').val();
+                var city = $('#CityCategoryId').val();
+                var fromDate = $('#FromDate').val();
+                var toDate = $('#ToDate').val();
+
+                if (!empId || !city || !fromDate || !toDate) return;
+
+                $.get('/TravelReimbursement/GetTravelRate', {
+                    empId: empId, cityCategoryId: city, fromDate: fromDate, toDate: toDate
+                }, function (res) {
+                    if (!res) {
+                        $('#policyError').text("No policy defined for selected parameters.").show();
+                        $('.btn-save').prop('disabled', true);
+                        return;
+                    }
+                    $('#policyError').hide();
+                    $('.btn-save').prop('disabled', false);
+                    rate2W = res.twoW || 0;
+                    rate4W = res.fourW || 0;
+                    isTrain = res.isTrain;
+                    isFlight = res.isFlight;
+                    isBus = res.isBus;
+                    travelMax = res.travelMax || 0;
+                    calcLocal();
+                });
+            }
+
+            function loadAdvance() {
+                var empId = $('#ddlEmployee').val();
+                var city = $('#CityCategoryId').val();
+                var fromDate = $('#FromDate').val();
+                if (!empId || !city || !fromDate) return;
+
+                $.get('/TravelReimbursement/GetAdvance', {
+                    empId: empId, cityCategoryId: city, fromDate: fromDate
+                }, function (res) {
+                    $('#AdvancePaid').val(res || 0);
+                    calcTotal();
+                });
+            }
+
+            function calcLocal() {
+                var km = parseFloat($('#TravelKM').val()) || 0;
+                var type = $('#VehicleType').val();
+                if (!type) { $('#TravelTotalAmountLocal').val('0.00'); return; }
+                var rate = type === "2W" ? rate2W : rate4W;
+                var amt = km * 2 * rate; // Round trip logic
+                $('#TravelTotalAmountLocal').val(amt.toFixed(2));
+                calcTotal();
+            }
+
+            function calcTotal() {
+                var total = (+$('#BreakfastTotalAmount').val() || 0) +
+                            (+$('#LunchTotalAmount').val() || 0) +
+                            (+$('#DinnerTotalAmount').val() || 0) +
+                            (+$('#Lodging').val() || 0) +
+                            (+$('#TravelTotalAmount').val() || 0) +
+                            (+$('#TravelTotalAmountLocal').val() || 0);
+
+                var adv = (+$('#AdvancePaid').val() || 0);
+                $('#Total').val(total.toFixed(2));
+                $('#BalanceAmount').val((total - adv).toFixed(2));
+            }
+
+            // Events
+            $('#ddlEmployee').on('change', function () { loadEmployeeDetails($(this).val()); });
+            $('#ddlEmployee, #CityCategoryId, #FromDate, #ToDate').change(function () {
+                loadRates();
+                loadAdvance();
+            });
+
+            $('#VehicleType, #TravelKM').on('keyup change', calcLocal);
+            $('.calc').on('input', calcTotal);
+
+            $('#TravelType').change(function () {
+                var val = $(this).val();
+                if (val === "Train" && !isTrain) { alert("Train travel not allowed in your policy."); $(this).val(''); }
+                if (val === "Flight" && !isFlight) { alert("Flight travel not allowed in your policy."); $(this).val(''); }
+                if (val === "Bus" && !isBus) { alert("Bus travel not allowed in your policy."); $(this).val(''); }
+            });
+
+            $('#TravelTotalAmount').on('input', function () {
+                if (travelMax > 0 && +this.value > travelMax) {
+                    $('#policyError').text("Maximum travel limit is: " + travelMax).show();
+                    this.value = travelMax;
+                }
+                calcTotal();
+            });
+        });
+    </script>
+}

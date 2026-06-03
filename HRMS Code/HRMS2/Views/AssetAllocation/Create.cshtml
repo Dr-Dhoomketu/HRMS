@@ -1,0 +1,340 @@
+﻿@model HRMS2.ViewModels.AssetAllocationVM
+
+@{
+    ViewData["Title"] = "Asset Allocation";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Lato&display=swap" rel="stylesheet">
+
+
+<style>
+    .card {
+        border-radius: 12px;
+        background: #ffffff;
+    }
+
+        .card h3 {
+            font-weight: 600;
+        }
+
+    .container {
+        max-width: 1200px;
+    }
+</style>
+
+<div class="container mt-4">
+
+        <h3 class="mb-4">Asset Allocation</h3>
+
+        <form asp-action="Create" method="post">
+
+            <div class="row">
+
+                <div class="col-md-3">
+                    <label>Company</label>
+                    <select asp-for="Ref_CompanyId" asp-items="ViewBag.Company" class="form-control">
+                        <option value="">Select</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label>Location</label>
+                    <select asp-for="Ref_LocationId" asp-items="ViewBag.Location" class="form-control">
+                        <option value="">Select</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label>Department</label>
+                    <select asp-for="Ref_DepartmentId" asp-items="ViewBag.Department" class="form-control">
+                        <option value="">Select</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label>Designation</label>
+                    <select asp-for="Ref_DesignationId" asp-items="ViewBag.Designation" class="form-control">
+                        <option value="">Select</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3 mt-3">
+                    <label>Employee</label>
+                    <select id="employee" asp-for="EmployeeId" asp-items="ViewBag.Employee" class="form-control">
+                        <option value="">Select</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <hr />
+
+        <table class="table table-bordered">
+                <thead>                 
+                <tr>
+                    <th>Asset</th>
+                    <th>Allotted On</th>
+                    <th>Returnable</th>
+                    <th>Returned</th>
+                    <th>Date Of Return</th>
+                    <th>Damaged</th>
+                    <th>Remarks</th>
+                    <th>Replace</th>
+                    <th>Delete</th>
+                </tr>
+                </thead>
+
+                <tbody id="assetTable"></tbody>
+            </table>
+
+            <button type="button" class="btn btn-success" onclick="addRow()">Add Row</button>
+
+            <br /><br />
+
+            <button type="submit" class="btn btn-primary">Save</button>
+        <a asp-controller="AssetAllocation" asp-action="Index" class="btn btn-secondary">
+            Back
+        </a>
+        </form>
+
+
+</div>
+
+@section Scripts{
+
+   
+    <script>
+
+            // =============================
+            // GET EMPLOYEE ID
+            // =============================
+            function getEmployeeId() {
+                return $("#employeeId").val() || $("#employee").val();
+            }
+
+            // =============================
+            // LOAD EXISTING DATA
+            // =============================
+            function loadEmployeeAssets(empId) {
+
+                $("#assetTable").empty();
+
+                if (empId) {
+
+                    $.get('/AssetAllocation/GetEmployeeAssets', { employeeId: empId }, function (data) {
+
+                        if (data && data.length > 0) {
+
+                            $.each(data, function (i, item) {
+
+                                let row = `
+                                <tr>
+
+                                    <td>
+                                        <input type="hidden" name="Rows[${i}].AllocationId" value="${item.allocationId}" />
+
+                                        <select name="Rows[${i}].AssetId" class="form-control assetDropdown">
+                                            <option value="">Select</option>
+        @foreach (var a in ViewBag.Asset)
+        {
+                                                    <option value="@a.Value">@a.Text</option>
+        }
+                                        </select>
+                                    </td>
+
+                                    <td>
+                                        <input type="date" name="Rows[${i}].AllottedOn"
+                                               value="${formatDate(item.allottedOn)}" class="form-control"/>
+                                    </td>
+
+                                    <td>
+                                        <input type="hidden" name="Rows[${i}].IsReturnable" value="false" />
+                                        <input type="checkbox" name="Rows[${i}].IsReturnable" value="true"
+                                               ${item.isReturnable ? "checked" : ""} />
+                                    </td>
+
+                                    <td>
+                                        <input type="hidden" name="Rows[${i}].IsReturned" value="false" />
+                                        <input type="checkbox" name="Rows[${i}].IsReturned" value="true"
+                                               ${item.isReturned ? "checked" : ""} />
+                                    </td>
+
+                                    <td>
+                                        <input type="date" name="Rows[${i}].ReturnDate"
+                                               value="${formatDate(item.returnDate)}" class="form-control"/>
+                                    </td>
+
+                                    <td>
+                                        <input type="hidden" name="Rows[${i}].Damaged" value="false" />
+                                        <input type="checkbox" name="Rows[${i}].Damaged" value="true"
+                                               ${item.damaged ? "checked" : ""} />
+                                    </td>
+
+                                    <td>
+                                        <input type="text" name="Rows[${i}].Remarks"
+                                               value="${item.remarks ?? ''}" class="form-control"/>
+                                    </td>
+
+                                    <td>
+                                        <input type="hidden" name="Rows[${i}].Replace" value="false" />
+                                        <input type="checkbox" name="Rows[${i}].Replace" value="true"
+                                               ${item.replace ? "checked" : ""} />
+                                    </td>
+
+                                    <td>
+                                        <button type="button" class="btn btn-danger" onclick="removeRow(this)">X</button>
+                                    </td>
+
+                                </tr>`;
+
+                                $("#assetTable").append(row);
+
+                                $("#assetTable tr:last .assetDropdown").val(item.assetId);
+                            });
+
+                        } else {
+                            addRow();
+                        }
+                    });
+                }
+            }
+
+            // =============================
+            // EMPLOYEE CHANGE
+            // =============================
+            $("#employee").change(function () {
+                let empId = $(this).val();
+                loadEmployeeAssets(empId);
+            });
+
+            // =============================
+            // AUTO LOAD (EDIT)
+            // =============================
+            $(document).ready(function () {
+
+                let empId = getEmployeeId();
+
+                if (empId) {
+                    loadEmployeeAssets(empId);
+                }
+            });
+
+            // =============================
+            // ADD ROW
+            // =============================
+            function addRow() {
+
+                let index = $('#assetTable tr').length;
+
+                let row = `
+                <tr>
+
+                    <td>
+                        <input type="hidden" name="Rows[${index}].AllocationId" value="" />
+
+                        <select name="Rows[${index}].AssetId" class="form-control">
+                            <option value="">Select</option>
+        @foreach (var item in ViewBag.Asset)
+        {
+                                    <option value="@item.Value">@item.Text</option>
+        }
+                        </select>
+                    </td>
+
+                    <td>
+                        <input type="date" name="Rows[${index}].AllottedOn" class="form-control"/>
+                    </td>
+
+                    <td>
+                        <input type="hidden" name="Rows[${index}].IsReturnable" value="false" />
+                        <input type="checkbox" name="Rows[${index}].IsReturnable" value="true" />
+                    </td>
+
+                    <td>
+                        <input type="hidden" name="Rows[${index}].IsReturned" value="false" />
+                        <input type="checkbox" name="Rows[${index}].IsReturned" value="true" />
+                    </td>
+
+                    <td>
+                        <input type="date" name="Rows[${index}].ReturnDate" class="form-control"/>
+                    </td>
+
+                    <td>
+                        <input type="hidden" name="Rows[${index}].Damaged" value="false" />
+                        <input type="checkbox" name="Rows[${index}].Damaged" value="true" />
+                    </td>
+
+                    <td>
+                        <input type="text" name="Rows[${index}].Remarks" class="form-control"/>
+                    </td>
+
+                    <td>
+                        <input type="hidden" name="Rows[${index}].Replace" value="false" />
+                        <input type="checkbox" name="Rows[${index}].Replace" value="true" />
+                    </td>
+
+                    <td>
+                        <button type="button" class="btn btn-danger" onclick="removeRow(this)">X</button>
+                    </td>
+
+                </tr>`;
+
+                $("#assetTable").append(row);
+            }
+
+            // =============================
+            // REMOVE ROW
+            // =============================
+            function removeRow(btn) {
+                $(btn).closest('tr').remove();
+            }
+
+            // =============================
+            // DATE FORMAT
+            // =============================
+            function formatDate(date) {
+                if (!date) return "";
+
+                let d = new Date(date);
+                if (isNaN(d)) return "";
+
+                let month = ('0' + (d.getMonth() + 1)).slice(-2);
+                let day = ('0' + d.getDate()).slice(-2);
+
+                return `${d.getFullYear()}-${month}-${day}`;
+            }
+
+    </script>
+
+<script>
+$(document).ready(function () {
+
+    function removeHash() {
+        if (window.location.hash === "#") {
+            history.replaceState(
+                null,
+                null,
+                window.location.pathname + window.location.search
+            );
+        }
+    }
+
+    // Run on load
+    removeHash();
+
+    // Run after every click
+    $(document).on("click", function () {
+        setTimeout(removeHash, 50);
+    });
+
+    // Run if hash changes
+    $(window).on("hashchange", function () {
+        removeHash();
+    });
+
+});
+</script>
+
+    
+}
+

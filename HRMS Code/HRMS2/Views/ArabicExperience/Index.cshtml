@@ -1,0 +1,230 @@
+@model ArabicExperienceCertificateVM
+@{
+    ViewData["Title"] = "Arabic Experience Certificate";
+}
+
+@section Styles {
+    <style>
+        .preview-wrapper {
+            background: #E2E8F0;
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            overflow-x: auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        .page {
+            width: 210mm;
+            min-height: 297mm;
+            background: #fff;
+            padding: 40px;
+            box-sizing: border-box;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            font-family: "Times New Roman", serif;
+            color: #000;
+        }
+
+        .date-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+
+        .heading-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        .content-row {
+            display: flex;
+            gap: 40px;
+        }
+
+        .content {
+            width: 50%;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .ar {
+            direction: rtl;
+            text-align: right;
+        }
+
+        .line {
+            display: inline-block;
+            border: none;
+            border-bottom: 1px solid #999;
+            min-width: 120px;
+            height: 18px;
+            background: transparent;
+            font-family: inherit;
+            color: inherit;
+        }
+
+        .line.long {
+            min-width: 220px;
+        }
+
+        .signature {
+            margin-top: 60px;
+        }
+    </style>
+}
+
+<div class="page-container">
+    <div class="page-header">
+        <h2>Arabic Experience Certificate</h2>
+    </div>
+
+    <form asp-action="GenerateArabicExperience" method="post" class="card">
+        <div class="card-body">
+            <!-- Controls -->
+            <div class="row align-items-end mb-4">
+                <div class="col-lg-4">
+                    <label class="form-label">Select Employee</label>
+                    <select asp-for="EmployeeId"
+                            asp-items="ViewBag.Employees"
+                            id="employeeDropdown"
+                            class="form-control"
+                            onchange="loadEmployee(this.value)">
+                        <option value="">-- Select Employee --</option>
+                    </select>
+                </div>
+                <div class="col-lg-8">
+                    <button type="submit" class="btn btn-primary-ds">
+                        <i class="ti ti-file-text"></i> Generate PDF
+                    </button>
+                    <a asp-action="Index" asp-controller="Home" class="btn btn-secondary ms-2">
+                        <i class="ti ti-arrow-left"></i> Back
+                    </a>
+                </div>
+            </div>
+
+            <!-- Preview -->
+            <div class="preview-wrapper">
+
+
+
+    <div class="page">
+
+        <div class="date-row">
+            <div>Date: <input asp-for="CertificateDate" type="date" class="line" /></div>
+            <div class="ar">التاريخ: <input asp-for="CertificateDate" type="date" class="line" /></div>
+        </div>
+
+        <div class="heading-row">
+            <h2>Experience Certificate</h2>
+            <h2 class="ar">شهادة خبرة</h2>
+        </div>
+
+        <div class="content-row">
+
+            <div class="content">
+                <p>
+                    This is to certify that Mr.
+                    <input asp-for="EmployeeNameEn" class="line long" />
+                    has been working with us since
+                    <input asp-for="FromDate" type="date" class="line" />
+                    till
+                    <input asp-for="ToDate" type="date" class="line" />.
+                </p>
+
+                <p>
+                    During this period he worked as
+                    <input asp-for="DesignationEn" class="line" />.
+                </p>
+
+                <p>During his working period we assure that he was an excellent employee with good conduct and behavior.</p>
+                <p>
+                    We wish him best in career ahead.
+                </p>
+                <p>
+                    This certificate is being issued upon his request with no responsibility on the company.
+                </p>
+                <div class="signature">
+                    <input asp-for="GeneralManagerEn" class="line long" /><br />
+                    General Manager
+                </div>
+            </div>
+
+            <div class="content ar">
+                <p>
+                    هذا لتأكيد أن السيد
+                    <input asp-for="EmployeeNameAr" class="line long" />
+                    يعمل لدينا منذ
+                    <input asp-for="FromDateAr" type="date" class="line" />
+                    حتى
+                    <input asp-for="ToDateAr" type="date" class="line" />.
+                </p>
+
+                <p>
+                    خلال هذه الفترة عمل بوظيفة
+                    <input asp-for="DesignationAr" class="line" />.
+                </p>
+
+                <p>وخلال فترة عمله كان موظفًا متميزًا حسن السيرة والسلوك.</p>
+                <p>
+                    نتمنى له التوفيق في مسيرته المهنية.
+                </p>
+                <p>
+                    تم إصدار هذه الشهادة بناءً على طلبه دون أي مسؤولية على الشركة.
+                </p>
+                <div class="signature">
+                    <input asp-for="GeneralManagerAr" class="line long" /><br />
+                    المدير العام
+                </div>
+            </div>
+
+        </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+    $(document).ready(function () {
+
+        // Initialize Select2
+        $('#employeeDropdown').select2({
+            placeholder: "-- Select Employee --",
+            width: '100%',
+            allowClear: true
+        });
+
+    });
+
+    // Must be outside $(document).ready()
+    function loadEmployee(id) {
+        if (!id) return;
+
+        fetch('/ArabicExperience/GetEmployee?id=' + id)
+            .then(r => r.json())
+            .then(d => {
+
+                console.log(d.fromDate, d.toDate);
+
+                // Names
+                document.getElementById("EmployeeNameEn").value = d.nameEn || "";
+                document.getElementById("EmployeeNameAr").value = d.nameAr || "";
+
+                // Dates
+                const from = d.fromDate ? d.fromDate.split('T')[0] : "";
+                const to = d.toDate ? d.toDate.split('T')[0] : "";
+
+                document.getElementById("FromDate").value = from;
+                document.getElementById("ToDate").value = to;
+                document.getElementById("FromDateAr").value = from;
+                document.getElementById("ToDateAr").value = to;
+
+                // Designation
+                document.getElementById("DesignationEn").value = d.designationEn || "";
+                document.getElementById("DesignationAr").value = d.designationAr || "";
+            })
+            .catch(err => console.error("Employee load error:", err));
+    }
+</script>
+}

@@ -1,0 +1,63 @@
+﻿@model IEnumerable<HRMS2.Models.DepartmentMaster>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="ti ti-circle-check" style="margin-right:6px;"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<nav class="shr-breadcrumb">
+    <a href="/Home/Index"><i class="ti ti-home" style="font-size:.8rem"></i></a>
+    <span class="sep"><i class="ti ti-chevron-right"></i></span>
+    <span class="cur">Departments</span>
+</nav>
+
+<div class="page-header">
+    <div>
+        <h2>Departments</h2>
+        <p style="font-size:.78rem;color:#6B7280;margin-top:2px;">Manage department master records</p>
+    </div>
+    @if (ViewBag.CanAdd)
+    {
+        <a asp-action="CreateDepartment" class="btn-add"><i class="ti ti-plus"></i> Add Department</a>
+    }
+</div>
+
+<div class="table-wrapper">
+    <table class="table dataTableEnable" style="width:100%">
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Company</th>
+                <th>Location</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td><span style="font-weight:600;color:#111827;">@item.DepartmentCode</span></td>
+                    <td>@item.DepartmentName</td>
+                    <td>@item.Company?.CompanyName</td>
+                    <td>@item.Location?.LocationName</td>
+                    <td style="color:#6B7280;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">@item.Description</td>
+                    <td><span class="@(item.IsActive ? "status-active" : "status-inactive")">@(item.IsActive ? "Active" : "Inactive")</span></td>
+                    <td>
+                        <div class="table-actions">
+                            @if (ViewBag.CanEdit)
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.DepartmentId" title="Edit"><i class="ti ti-edit"></i></a>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

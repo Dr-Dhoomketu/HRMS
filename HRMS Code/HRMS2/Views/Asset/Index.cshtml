@@ -1,0 +1,67 @@
+﻿@model IEnumerable<HRMS2.Models.Asset>
+@{ ViewData["Title"] = "Asset Master"; }
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show"><i class="ti ti-circle-check" style="margin-right:6px;"></i>@TempData["SuccessMessage"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+
+<nav class="shr-breadcrumb">
+    <a href="/Home/Index"><i class="ti ti-home" style="font-size:.8rem"></i></a>
+    <span class="sep"><i class="ti ti-chevron-right"></i></span>
+    <span class="cur">Asset Master</span>
+</nav>
+
+<div class="page-header">
+    <div>
+        <h2>Asset Master</h2>
+        <p style="font-size:.78rem;color:#9CA3AF;margin-top:2px;">Manage company assets and inventory</p>
+    </div>
+    @if (ViewBag.CanAdd) { <a asp-action="Upsert" class="btn-add"><i class="ti ti-plus"></i> Add Asset</a> }
+</div>
+
+<div class="table-wrapper">
+    <table class="table dataTableEnable" style="width:100%">
+        <thead>
+            <tr>
+                <th>Asset Code</th>
+                <th>Asset Name</th>
+                <th>Type</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>From Date</th>
+                <th>To Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td><span style="font-weight:600;color:#111827;">@item.AssetCode</span></td>
+                    <td>@item.AssetName</td>
+                    <td><span style="background:#EFF6FF;color:#1B2850;padding:2px 8px;border-radius:6px;font-size:.72rem;font-weight:600;">@item.AssetCategory?.DetailName</span></td>
+                    <td style="color:#6B7280;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">@item.Description</td>
+                    <td><span class="@(item.IsActive?"status-active":"status-inactive")">@(item.IsActive?"Active":"Inactive")</span></td>
+                    <td style="color:#6B7280;">@item.FromDate.ToString("dd MMM yyyy")</td>
+                    <td style="color:#6B7280;">@item.ToDate?.ToString("dd MMM yyyy")</td>
+                    <td>
+                        <div class="table-actions">
+                            @if (ViewBag.CanEdit) { <a asp-action="Upsert" asp-route-id="@item.Id" title="Edit"><i class="ti ti-edit"></i></a> }
+                            @if (ViewBag.CanDelete) { <a onclick="deleteAsset(@item.Id)" class="delete-btn" title="Delete"><i class="ti ti-trash"></i></a> }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+<script>
+function deleteAsset(id) {
+    Swal.fire({ title:"Are you sure?", text:"This asset will be deleted.", icon:"warning", showCancelButton:true, confirmButtonColor:"#FF902F", cancelButtonColor:"#6B7280", confirmButtonText:"Yes, delete!" })
+    .then(r => { if(r.isConfirmed) $.ajax({ url:'/Asset/Delete/'+id, type:'POST', success:()=>window.location.href="/Asset/Index" }); });
+}
+</script>
+}

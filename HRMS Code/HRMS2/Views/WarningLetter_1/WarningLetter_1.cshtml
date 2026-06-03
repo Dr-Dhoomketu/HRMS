@@ -1,0 +1,126 @@
+﻿@model WarningLetterVM
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            font-family: "Times New Roman", serif;
+        }
+
+        .letter {
+            width: 8.5in;
+            height: 11in;
+            padding: 60px;
+        }
+
+        .date {
+            text-align: right;
+            font-size: 18px;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 28px;
+            margin: 30px 0;
+        }
+
+        p {
+            font-size: 20px;
+            line-height: 1.7;
+            text-align: justify;
+        }
+
+        .line {
+            display: inline-block;
+            min-width: 200px;
+            border-bottom: 1px solid black;
+            padding: 0 5px;
+        }
+
+        .small {
+            min-width: 120px;
+        }
+
+        .name {
+            min-width: 300px;
+        }
+
+        .long {
+            min-width: 280px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="letter">
+
+        <div class="date">
+            Date: @Model.LetterDate
+        </div>
+
+        <h2>Warning Letter</h2>
+
+        <p>
+            <strong>Warning Letter:</strong> 1<br />
+            <strong>Employee Name:</strong>
+            <span class="line name">@Model.EmployeeName</span><br />
+            <strong>ID:</strong>
+            <span class="line small">@Model.EmployeeCode</span><br />
+            <strong>Date of Issue:</strong>
+            <span class="line small">@Model.LetterDate</span>
+        </p>
+
+        <br />
+
+        <p>
+            We have received complaint from client against you regarding the disrespect while
+            delivering your work and not cooperating with the client. You have verbally warned
+            for the same point. This is negligence in the performance of professional duty.
+            The last case was reported on
+            <span class="line small">@Model.IncidentDate?.ToString("dd-MM-yyyy")</span>.
+        </p>
+
+        <p>
+            This is the final warning for you to correct yourself. If any such case is reported
+            and proved in future, necessary disciplinary action will be taken.
+        </p>
+
+        <br />
+
+        <p><strong>Witness & Guarantee by:</strong></p>
+
+        <p>
+            Name: <span class="line name">@Model.Witness1Name</span><br />
+            Designation: <span class="line long">@Model.Witness1Designation</span><br />
+            Signature: ____________________________
+        </p>
+
+        <p>
+            Name: <span class="line name">@Model.Witness2Name</span><br />
+            Designation: <span class="line long">@Model.Witness2Designation</span><br />
+            Signature: ____________________________
+        </p>
+
+        <p>
+            Name: <span class="line name">@Model.Witness3Name</span><br />
+            Designation: <span class="line long">@Model.Witness3Designation</span>
+        </p>
+
+        <br />
+
+        <p><strong>Employee Acknowledgment</strong></p>
+
+        <p>
+            Name: <span class="line name">@Model.EmployeeName</span><br /><br />
+            Signature: ____________________________<br /><br />
+            Date: ____________________________
+        </p>
+
+    </div>
+
+</body>
+</html>

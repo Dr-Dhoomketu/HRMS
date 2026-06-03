@@ -1,0 +1,143 @@
+﻿@model HRMS2.ViewModels.MusterRollVM
+
+<style>
+   
+    .muster-wrapper {
+        max-height: 70vh;
+        overflow-y: auto;
+        overflow-x: auto;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+    }
+
+ 
+    .muster-table {
+        white-space: nowrap;
+        font-size: 13px;
+    }
+     
+        .muster-table thead th {
+            position: sticky;
+            top: 0;
+            background-color: #6f42c1;
+            color: #ffffff;
+            z-index: 20;
+            font-weight: 600;
+            border-color: #5a34a3;
+        }
+
+      
+        .muster-table tbody td.sticky-empcode,
+        .muster-table tbody td.sticky-empname,
+        .muster-table tbody td.sticky-total {
+            position: sticky;
+            background-color: #ffffff !important; 
+            color: #000000;
+            z-index: 15; 
+            background-clip: padding-box; 
+        }
+
+   
+    .sticky-empcode {
+        left: 0;
+        min-width: 90px;
+        border-right: 1px solid #dee2e6;
+    }
+
+    .sticky-empname {
+        left: 90px;
+        min-width: 220px;
+        text-align: left;
+        border-right: 1px solid #dee2e6;
+    }
+
+    .sticky-total {
+        right: 0;
+        min-width: 110px;
+        font-weight: bold;
+        border-left: 1px solid #dee2e6;
+    }
+
+  
+    .status-cell {
+        min-width: 38px;
+        text-align: center;
+        font-weight: 600;
+    }
+
+
+    .muster-table tbody tr:nth-child(even) td:not(.sticky-empcode):not(.sticky-empname):not(.sticky-total) {
+        background-color: #fcfcfc;
+    }
+
+</style>
+
+<form method="get" class="row mb-3 align-items-end">
+    <div class="col-md-3">
+        <label class="form-label">Month</label>
+        <select name="Month" class="form-control">
+            @for (int m = 1; m <= 12; m++)
+            {
+                <option value="@m" selected="@(m == Model.Month)">
+                    @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)
+                </option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label class="fw-semibold">Year</label>
+        <select name="year" class="form-control">
+            @for (int y = DateTime.Now.Year - 3; y <= DateTime.Now.Year + 1; y++)
+            {
+                <option value="@y" selected="@(Model.Year == y)">
+                    @y
+                </option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-2">
+        <button class="btn btn-success w-100" style=" background-color: #6f42c1 !important;">
+            🔍 Generate
+        </button>
+    </div>
+</form>
+
+
+<div class="muster-wrapper">
+    <table class="table table-bordered table-sm muster-table">
+        <thead>
+            <tr>
+                <th class="sticky-empcode">Emp Code</th>
+                <th class="sticky-empname">Employee Name</th>
+
+                @for (int d = 1; d <= Model.DaysInMonth; d++)
+                {
+                    <th class="status-cell">@d.ToString("00")</th>
+                }
+
+                <th class="sticky-total">Pay Days</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var row in Model.Rows)
+            {
+                <tr>
+                    <td class="sticky-empcode">@row.EmpCode</td>
+                    <td class="sticky-empname">@row.EmpName</td>
+
+                    @for (int d = 1; d <= Model.DaysInMonth; d++)
+                    {
+                        <td class="status-cell">
+                            @row.DayStatus[d]
+                        </td>
+                    }
+
+                    <td class="sticky-total">@row.TotalPayDays</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

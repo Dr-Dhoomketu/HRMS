@@ -1,0 +1,292 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Designation Master</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lato&display=swap" rel="stylesheet">
+    
+
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.js"></script>
+
+    <style>
+        .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 6px; /* space between checkbox and label */
+        }
+        /* Toggle Switch */
+        .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 52px;
+        height: 26px;
+        }
+
+        .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+        }
+
+        .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ef4444; /* RED when OFF */
+        transition: .4s;
+        border-radius: 34px;
+        }
+
+        .toggle-slider:before {
+        position: absolute;
+        content: "";
+        height: 20px;
+        width: 20px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        transition: .4s;
+        border-radius: 50%;
+        }
+
+        /* ON state */
+        .toggle-switch input:checked + .toggle-slider {
+        background-color: #22c55e; /* GREEN when ON */
+        }
+
+        .toggle-switch input:checked + .toggle-slider:before {
+        transform: translateX(26px);
+        }
+
+
+    </style>
+
+</head>
+<body>
+    @model HRMS2.ViewModels.DesignationViewModel
+
+    <div class="container">
+        <h2>Designation Master</h2>
+
+        <form asp-action="Index" asp-controller="Designation" method="post">
+            <div class="text-danger">
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+            </div>
+
+            <input type="hidden" asp-for="DesigId" />
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="CompanyId">Company <span>*</span></label>
+                    <select asp-for="CompanyId" asp-items="Model.Companies" class="form-control">
+                        <option value="">-- Select Company --</option>
+                    </select>
+                    <span asp-validation-for="CompanyId" class="text-danger"></span>
+
+                </div>
+                <div class="form-group">
+                    <label asp-for="LocationId">Location<span>*</span></label>
+                    <select asp-for="LocationId" asp-items="Model.Locations" class="form-control">
+                        <option value="">-- Select Location --</option>
+                    </select>
+                    <span asp-validation-for="LocationId" class="text-danger"></span>
+
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="DesignationCode">Designation Code <span>*</span></label>
+                    <input asp-for="DesignationCode" class="form-control" readonly />
+
+                </div>
+
+                <div class="form-group">
+                    <label for="designationName">Designation Name <span>*</span></label>
+                    <input asp-for="DesignationName" placeholder="Enter Designation Name">
+                        <span asp-validation-for="DesignationName" class="text-danger"></span>
+
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label asp-for="Level">Level <span>*</span></label>
+                        <input asp-for="Level" class="form-control" placeholder="Enter Level" required />
+                        <span asp-validation-for="Level" class="text-danger"></span>
+                    </div>
+                    <div class="form-group">
+                        <label>Is Active</label>
+                        <label class="toggle-switch">
+                            <input asp-for="IsActive" type="checkbox" />
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+            
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Description">Description</label>
+                    <textarea asp-for="Description" rows="4" class="form-control"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label asp-for="FromDate">From Date<span>*</span></label>
+                        <input asp-for="FromDate" type="date" class="form-control" />
+                        <span asp-validation-for="FromDate" class="text-danger"></span>
+
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="ToDate">To Date</label>
+                        <input asp-for="ToDate" type="date" class="form-control" />
+                    </div>
+                </div>
+
+                <button type="submit" class="save-btn">
+                    @(Model.DesigId > 0 ? "Update" : "Save")
+                </button>
+                <button type="submit" name="actionType" value="save_more"
+                        class="save-btn"
+                        style="margin-left:10px;background:#EC4899;">
+                    Save & More
+                </button>
+
+                <button type="button"
+                        class="save-btn"
+                        onclick="window.location.href='@Url.Action("List", "Designation")'">
+                    Back
+                </button>
+
+
+            </form>
+
+        </div>
+
+    </body>
+</html>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/4.0.0/jquery.validate.unobtrusive.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+    $(document).ready(function () {
+
+    var companyId = $("#CompanyId").val();
+
+    if (companyId) {
+
+    //Store selected value BEFORE reload
+    var selectedLocation = '@Model.LocationId';
+
+    $.get("/Designation/GetLocations", { companyId: companyId }, function (data) {
+
+    var ddl = $("#LocationId");
+    ddl.empty();
+    ddl.append('<option value="">-- Select Location --</option>');
+
+    $.each(data, function (i, loc) {
+
+    if (loc.value == selectedLocation) {
+    ddl.append('<option value="' + loc.value + '" selected>' + loc.text + '</option>');
+    } else {
+    ddl.append('<option value="' + loc.value + '">' + loc.text + '</option>');
+    }
+
+    });
+    });
+    }
+    });
+
+ 
+    function applyDesignationRules() {
+
+    const fromVal = $("#FromDate").val();
+    const toVal = $("#ToDate").val();
+
+    const fromDate = fromVal ? new Date(fromVal + "T00:00:00") : null;
+    const toDate = toVal ? new Date(toVal + "T00:00:00") : null;
+
+    // INVALID RANGE
+    if (fromDate && toDate && toDate < fromDate) {
+    Swal.fire({
+    icon: 'warning',
+    title: 'Invalid Date',
+    text: 'To Date must be greater than or equal to From Date.',
+    confirmButtonColor: '#3085d6'
+    }).then(() => {
+    $("#ToDate").val("").focus();
+    });
+
+    // STOP FORM SUBMIT
+    return false;
+    }
+
+    // Today (00:00)
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    // EXPIRED INACTIVE
+    if (toDate && toDate < today) {
+    $("#IsActive").prop("checked", false);
+    }
+    else if (fromDate) {
+    $("#IsActive").prop("checked", true);
+    }
+
+    return true;
+    }
+
+    // Run on date change
+    $(document).on("change", "#FromDate, #ToDate", function () {
+    applyDesignationRules();
+    });
+
+    //  CRITICAL: BLOCK SUBMIT ON INVALID DATES
+    $("form").on("submit", function (e) {
+    if (applyDesignationRules() === false) {
+    e.preventDefault();
+    return false;
+    }
+    });
+
+    //  Edit page load
+    $(document).ready(function () {
+    applyDesignationRules();
+    });
+    $("form").on("submit", function (e) {
+
+    if (!$(this).valid()) {
+    e.preventDefault();
+
+    // Get first MVC validation error
+    var firstError = $(".field-validation-error:first");
+
+    if (firstError.length > 0) {
+    Swal.fire({
+    icon: "error",
+    title: "Required Field Missing",
+    text: firstError.text(),
+    confirmButtonColor: "#6366f1"
+    });
+
+    var fieldName = firstError.attr("data-valmsg-for");
+    if (fieldName) {
+    $("[name='" + fieldName + "']").focus();
+    }
+    }
+    return false;
+    }
+    });
+
+</script>
+
+
+
+

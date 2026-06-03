@@ -1,0 +1,348 @@
+﻿@model HRMS2.Models.LeaveMaster
+
+<title>Leave Master</title>
+<div class="container">
+	<h2 class="fw-bold mb-4">Leave Master</h2>
+
+	<form asp-action="Edit" method="post">
+		<input type="hidden" asp-for="LeaveId" />
+
+		<!-- Company / Location -->
+		<div class="row row-cols-md-2 row-cols-sm-1">
+			<div class="col mb-3">
+				<label class="form-label" asp-for="Ref_CompanyId">Company<span class="text-danger">*</span></label>
+				<select asp-for="Ref_CompanyId" id="CompanyDropdown" class="form-control"
+						asp-items="@(new SelectList(ViewBag.Companies ?? new List<object>(), "CompanyId", "CompanyName", Model.Ref_CompanyId))">
+					<option value="">-- Select Company --</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label class="form-label" asp-for="Ref_LocationId">Location<span class="text-danger">*</span></label>
+				<select asp-for="Ref_LocationId" class="form-control" id="LocationDropdown">
+					<option value="">-- Select Location --</option>
+				</select>
+			</div>
+
+			<!-- Category / Leave Name -->
+			<div class="col mb-3">
+				<label class="form-label" asp-for="Ref_CategoryId">Category<span class="text-danger">*</span></label>
+				<select asp-for="Ref_CategoryId" class="form-control"
+						asp-items="@(new SelectList(ViewBag.Categories, "CategoryId", "CategoryName", Model.Ref_CategoryId))">
+					<option value="">-- Select Category --</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label class="form-label" asp-for="LeaveName">Leave Name<span class="text-danger">*</span></label>
+				<select asp-for="LeaveName" id="LeaveName" class="form-control"
+						asp-items="@(new SelectList(ViewBag.LeaveNames, "Value", "Text", Model.LeaveName))">
+					<option value="">-- Select Leave --</option>
+				</select>
+			</div>
+
+			<!-- Leave Cycle -->
+			@* Pre-check based on Model.LeaveCycle *@
+			@{
+				var selectedCycles = (Model.LeaveCycle ?? "").Split(',');
+			}
+			<div class="col-md-2 mb-3">
+				<div class="checkbox-group">
+					<input class="form-check-input" type="checkbox" name="LeaveCycle" value="Monthly" @(selectedCycles.Contains("Monthly") ? "checked" : "") />
+					<label class="form-check-label">Monthly</label>
+				</div>
+			</div>
+			<div class="col-md-2 mb-3">
+				<div class="checkbox-group">
+					<input class="form-check-input" type="checkbox" name="LeaveCycle" value="Quarterly" @(selectedCycles.Contains("Quarterly") ? "checked" : "") />
+					<label class="form-check-label">Quarterly</label>
+				</div>
+			</div>
+			<div class="col-md-2 mb-3">
+				<div class="checkbox-group">
+					<input class="form-check-input" type="checkbox" name="LeaveCycle" value="Yearly" @(selectedCycles.Contains("Yearly") ? "checked" : "") />
+					<label class="form-check-label">Yearly</label>
+				</div>
+			</div>
+			<div class="col-md-2 mb-3">
+				<div class="checkbox-group">
+					<input class="form-check-input" type="checkbox" name="LeaveCycle" value="Ismanual" @(selectedCycles.Contains("Ismanual") ? "checked" : "") />
+					<label class="form-check-label">Manual</label>
+				</div>
+			</div>
+			<div class="col-md-2 mb-3">
+				<div class="checkbox-group">
+					<input class="form-check-input" type="checkbox" name="LeaveCycle" value="Ismanual" @(selectedCycles.Contains("DOJ") ? "checked" : "") />
+					<label class="form-check-label">Date of Joining</label>
+				</div>
+			</div>
+
+			<!-- Leave Count / Leaves per Application -->
+			<div class="col mb-3">
+				<label class="form-label" asp-for="LeaveCount">Leave Credit Count<span class="text-danger">*</span></label>
+				<input asp-for="LeaveCount"
+					   type="number"
+					   class="form-control"
+					   min="0"
+					   step="0.01" />
+			</div>
+			<div class="col mb-3">
+				<label class="form-label" asp-for="MaxLeavesOneTime">Max Leaves Applied One Time</label>
+				<input asp-for="MaxLeavesOneTime"
+					   type="number"
+					   class="form-control"
+					   min="0"
+					   step="0.01" />
+			</div>
+			<!-- Half Day / Clubbing -->
+			<div class="col-md-4 mb-3">
+				<input asp-for="HalfDayApplicable" type="checkbox" /> <label asp-for="HalfDayApplicable">Half Day Permitted</label>
+			</div>
+			<div class="col-md-4 mb-3">
+				<input asp-for="ClubbingOfLeaves" id="ClubbingOfLeaves" type="checkbox" /> <label asp-for="ClubbingOfLeaves">Clubbing Of Leaves</label>
+			</div>
+			<div class="col-md-4 mb-3">
+				<input asp-for="CarryForward" type="checkbox" /> <label asp-for="CarryForward">Carry Forward</label>
+			</div>
+
+			<!-- Leave Type / Carry Forward -->
+			<div class="col mb-3">
+
+				<label class="form-label" asp-for="LeaveType">Leave Type (Not Club)</label>
+
+				<select id="leaveTypeDropDown" asp-for="SelectedLeaveTypes"
+						class="form-control"
+						multiple="multiple"
+						asp-items="@(new MultiSelectList(ViewBag.LeaveTypes, "Value", "Text", Model.SelectedLeaveTypes))">
+				</select>
+
+
+
+			</div>
+			<div class="col mb-3">
+				<label class="form-label" asp-for="LeaveAccumulationLimit">Leave Accumulation Limit</label>
+				<input asp-for="LeaveAccumulationLimit" class="form-control" placeholder="Enter limit" />
+			</div>
+
+
+
+			<div class="col mb-3">
+				<label class="form-label" asp-for="EncashmentBasedOn">Encashment Based On </label>
+				<select asp-for="EncashmentBasedOn" class="form-control"
+						asp-items="@(new SelectList(ViewBag.EncashmentBasedOn ?? new List<SelectListItem>(), "Value", "Text"))">
+					<option value="">-- Select Encashment Based On --</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label>Leave Cycle (Years)</label>
+				<input asp-for="CycleInYears" type="number" class="form-control" />
+			</div>
+
+			<div class="col mb-3">
+				<label class="form-label" asp-for="LapseDays">Lapse Days</label>
+				<input asp-for="LapseDays" type="number" class="form-control" />
+			</div>
+
+			<!-- Advance Leaves / Lapse Days -->
+
+			<div class="col mb-3">
+				<label class="form-label" asp-for="AdvanceLeavesProbation">Advance Leaves During Probation</label>
+				<input asp-for="AdvanceLeavesProbation" type="number" class="form-control" />
+			</div>
+
+
+			<div class="col-md-3 mb-3">
+				<div class="form-check">
+					<input class="form-check-input" asp-for="LeaveEncashment" type="checkbox" />
+					<label class="form-check-label" asp-for="LeaveEncashment">Leave Encashment</label>
+
+				</div>
+			</div>
+
+			<div class="col-md-3 mb-3">
+				<div class="form-check">
+					<input class="form-check-input" asp-for=" AdvanceLeavesNotice" type="checkbox" />
+					<label class="form-check-label" asp-for="AdvanceLeavesNotice">Leaves Permitted During Notice</label>
+
+				</div>
+			</div>
+
+			<!-- Negative Balance / IsActive -->
+
+			<div class="col-md-3 mb-3">
+				<div class="form-check">
+					<input class="form-check-input" asp-for="NegativeBalanceAllow" type="checkbox" />
+					<label class="form-check-label" asp-for="NegativeBalanceAllow">Negative Balance Allow</label>
+				</div>
+			</div>
+			<div class="col-md-3 mb-3">
+				<div class="form-check">
+					<input class="form-check-input" asp-for="IsActive" id="IsActive" type="checkbox" />
+					<label class="form-check-label" asp-for="IsActive">Active</label>
+				</div>
+			</div>
+
+
+			<!-- From Date / To Date -->
+
+			<div class="col mb-3">
+				<label class="form-label" asp-for="FromDate">From Date<span class="text-danger">*</span></label>
+				<input asp-for="FromDate" type="date" class="form-control" />
+			</div>
+			<div class="col mb-3">
+				<label class="form-label" asp-for="ToDate">To Date</label>
+				<input asp-for="ToDate" type="date" class="form-control" />
+			</div>
+
+
+		</div>
+
+		<button type="submit" class="save-btn">Update</button>
+		<a asp-action="Index" class="save-btn" style="background-color:#EC4899;">Back</a>
+
+	</form>
+</div>
+@section Scripts {
+
+	<script>
+		$(document).ready(function () {
+
+			// --- Company -> Location binding ---
+			function loadLocations(companyId, selectedLocation) {
+				var $loc = $("#LocationDropdown");
+				$loc.empty().append('<option value="">-- Select Location --</option>');
+				if (!companyId) return;
+
+				$.getJSON('@Url.Action("GetLocationsByCompany", "LeaveMaster")', { companyId: companyId }, function (data) {
+					$.each(data, function (i, loc) {
+						var selected = loc.locationId == selectedLocation ? "selected" : "";
+						$loc.append('<option value="' + loc.locationId + '" ' + selected + '>' + loc.locationName + '</option>');
+					});
+				});
+			}
+
+
+					function loadCategories(companyId, locationId, selectedCategory) {
+
+			var $cat = $("#Ref_CategoryId");
+			$cat.empty().append('<option value="">-- Select Category --</option>');
+
+			if (!companyId || !locationId) return;
+
+			$.getJSON('/LeaveMaster/GetCategories',
+				{ companyId: companyId, locationId: locationId },
+				function (data) {
+					$.each(data, function (i, cat) {
+
+						var selected = cat.categoryId == selectedCategory ? "selected" : "";
+
+						$cat.append(
+							'<option value="' + cat.categoryId + '" ' + selected + '>' + cat.categoryName + '</option>'
+						);
+					});
+				});
+		}
+
+			var selectedCompanyId = $("#CompanyDropdown").val();
+			var selectedLocationId = "@Model.Ref_LocationId";
+			loadLocations(selectedCompanyId, selectedLocationId);
+
+			$("#CompanyDropdown").change(function () {
+				loadLocations($(this).val(), null);
+			});
+
+			// --- Only one LeaveCycle ---
+			$("input[name='LeaveCycle']").change(function () {
+				$("input[name='LeaveCycle']").not(this).prop("checked", false);
+			});
+
+			// --- Clubbing / LeaveType / LapseDays ---
+			var $clubbingCheckbox = $("#ClubbingOfLeaves");
+			var $leaveType = $("#leaveTypeDropDown");
+			var $leaveName = $("#LeaveName");
+			var $lapseDays = $("#LapseDays");
+
+			// Backup all leave type options
+			var allLeaveTypeOptions = $leaveType.find("option").clone();
+			var previousSelectedLeaveTypes = $leaveType.val() || []; // remember selected leave types
+
+			// --- Filter leave types (remove same as LeaveName) ---
+			function filterLeaveType(selectedLeaveName) {
+				selectedLeaveName = (selectedLeaveName || "").trim().toLowerCase();
+
+				$leaveType.empty().append(allLeaveTypeOptions.clone());
+
+				if (selectedLeaveName !== "") {
+					$leaveType.find("option").filter(function () {
+						return $(this).text().trim().toLowerCase() === selectedLeaveName;
+					}).remove();
+				}
+
+				// restore previous selections (if any)
+				if (previousSelectedLeaveTypes && previousSelectedLeaveTypes.length > 0) {
+					$leaveType.val(previousSelectedLeaveTypes).trigger('change');
+				}
+			}
+
+			// --- Enable/disable lapse days for COF ---
+			function toggleLapseDays(selectedText) {
+				selectedText = (selectedText || "").trim().toUpperCase();
+				if (selectedText === "COF") {
+					$lapseDays.prop("disabled", false);
+				} else {
+					$lapseDays.prop("disabled", true).val("");
+				}
+			}
+
+			// --- Enable/disable leave type multi-select ---
+			function toggleLeaveType() {
+				if ($clubbingCheckbox.is(":checked")) {
+					$leaveType.prop("disabled", false);
+					filterLeaveType($leaveName.find("option:selected").text());
+				} else {
+					// save current selected values before disabling
+					previousSelectedLeaveTypes = $leaveType.val();
+					$leaveType.prop("disabled", true);
+				}
+			}
+
+			// --- Initial state on page load ---
+			toggleLeaveType();
+			toggleLapseDays($leaveName.find("option:selected").text());
+
+			// --- Events ---
+			$clubbingCheckbox.change(function () {
+				toggleLeaveType();
+			});
+
+			$leaveName.change(function () {
+				toggleLapseDays($(this).find("option:selected").text());
+
+				// Reset leave types when leave name changes
+				previousSelectedLeaveTypes = [];
+				if ($clubbingCheckbox.is(":checked")) {
+					filterLeaveType($(this).find("option:selected").text());
+				}
+			});
+					// --- Disable "Is Active" when To Date is entered ---
+			$("#ToDate").on("change", function () {
+				var toDateVal = $(this).val();
+				var $isActive = $("#IsActive");
+
+				if (toDateVal) {
+					$isActive.prop("checked", false);  // uncheck
+					$isActive.prop("disabled", true);  // disable
+				} else {
+					$isActive.prop("disabled", false); // re-enable if ToDate cleared
+				}
+			});
+
+			// Trigger on page load if already has ToDate (e.g., edit existing)
+			if ($("#ToDate").val()) {
+				$("#IsActive").prop("checked", false).prop("disabled", true);
+			}
+			$("#leaveTypeDropDown").select2({
+				placeholder: "Select leave types",
+				theme: 'bootstrap-5'
+			});
+		});
+	</script>
+}

@@ -1,0 +1,80 @@
+﻿@model IEnumerable<HRMS2.Models.CompanyMaster>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="ti ti-circle-check" style="margin-right:6px;"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<nav class="shr-breadcrumb">
+    <a href="/Home/Index"><i class="ti ti-home" style="font-size:.8rem"></i></a>
+    <span class="sep"><i class="ti ti-chevron-right"></i></span>
+    <span class="cur">Companies</span>
+</nav>
+
+<div class="page-header">
+    <div>
+        <h2>Companies</h2>
+        <p style="font-size:.78rem;color:#6B7280;margin-top:2px;">Manage company master records</p>
+    </div>
+    @if (ViewBag.CanAdd)
+    {
+        if (ViewBag.IsCompanyLimitExceeded == true)
+        {
+            <button class="btn-add" disabled style="opacity:.5;cursor:not-allowed;">
+                <i class="ti ti-lock"></i> License Limit Reached
+            </button>
+        }
+        else
+        {
+            <a asp-action="CreateCompany" class="btn-add"><i class="ti ti-plus"></i> Add Company</a>
+        }
+    }
+</div>
+
+<div class="table-wrapper">
+    <table class="table dataTableEnable" style="width:100%">
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Country</th>
+                <th>State</th>
+                <th>City</th>
+                <th>From Date</th>
+                <th>To Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td><span style="font-weight:600;color:#111827;">@item.CompanyCode</span></td>
+                    <td>@item.CompanyName</td>
+                    <td style="color:#6B7280;">@item.Email</td>
+                    <td style="color:#6B7280;">@item.PhoneNumber</td>
+                    <td>@item.Country?.Name</td>
+                    <td>@item.State?.Name</td>
+                    <td>@item.City?.Name</td>
+                    <td style="color:#6B7280;">@item.FromDate?.ToString("dd MMM yyyy")</td>
+                    <td style="color:#6B7280;">@item.ToDate?.ToString("dd MMM yyyy")</td>
+                    <td><span class="@(item.IsActive ? "status-active" : "status-inactive")">@(item.IsActive ? "Active" : "Inactive")</span></td>
+                    <td>
+                        <div class="table-actions">
+                            @if (ViewBag.CanEdit && !(ViewBag.RestrictedCompanyEditIds as List<int>).Contains(item.CompanyId))
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.CompanyId" title="Edit"><i class="ti ti-edit"></i></a>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

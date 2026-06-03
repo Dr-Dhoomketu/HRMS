@@ -1,0 +1,50 @@
+﻿@model PayrollConditionVM
+@{
+	var setIndex = ViewBag.SetIndex;
+}
+<tr class="condition-row align-middle">
+	<td>
+		<select class="form-select form-select-sm condition-scope" asp-for="CriteriaScope">
+			<option selected disabled value="">--Select--</option>
+			<option value="Employee">Employee</option>
+			<option value="Payroll">Payroll</option>
+		</select>
+		<span asp-validation-for="CriteriaScope" class="text-danger"></span>
+	</td>
+
+	<td>
+		<select class="form-select form-select-sm condition-field" asp-for="Field" data-current="@Model.Field">
+			<option selected disabled value="">--Select--</option>
+		</select>
+		<span asp-validation-for="Field" class="text-danger"></span>
+	</td>
+
+	<td>
+		<select class="form-select form-select-sm condition-type" asp-for="ConditionType">
+			<option value="==">=</option>
+			<option value="!=">!=</option>
+			<option value="&gt;">&gt;</option>
+			<option value="&lt;">&lt;</option>
+			<option value="&gt;=">&gt;=</option>
+			<option value="&lt;=">&lt;=</option>
+			<option value="Between">Between</option>
+		</select>
+		<span asp-validation-for="ConditionType" class="text-danger"></span>
+	</td>
+
+	<td>
+		<input class="form-control form-control-sm cond-from" asp-for="FromValue" />
+		<span asp-validation-for="FromValue" class="text-danger"></span>
+	</td>
+
+	<td>
+		<input class="form-control form-control-sm cond-to" asp-for="ToValue" style="display:none" />
+		<span asp-validation-for="ToValue" class="text-danger"></span>
+	</td>
+
+	<td class="text-center">
+		<button type="button" class="btn btn-sm btn-outline-danger remove-condition-btn" onclick="removeCondition(this)" title="Remove Condition">
+			<i class="bi bi-x-lg"></i>
+		</button>
+	</td>
+</tr>

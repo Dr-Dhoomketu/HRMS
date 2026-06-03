@@ -1,0 +1,59 @@
+﻿@model IEnumerable<HRMS2.Models.HolidayMaster>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show"><i class="ti ti-circle-check" style="margin-right:6px;"></i>@TempData["SuccessMessage"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+
+<nav class="shr-breadcrumb">
+    <a href="/Home/Index"><i class="ti ti-home" style="font-size:.8rem"></i></a>
+    <span class="sep"><i class="ti ti-chevron-right"></i></span>
+    <span class="cur">Holidays</span>
+</nav>
+
+<div class="page-header">
+    <div>
+        <h2>Holidays</h2>
+        <p style="font-size:.78rem;color:#9CA3AF;margin-top:2px;">Manage company holidays and calendar</p>
+    </div>
+    @if (ViewBag.CanAdd) { <a asp-action="Create" class="btn-add"><i class="ti ti-plus"></i> Add Holiday</a> }
+</div>
+
+<div class="table-wrapper">
+    <table class="table dataTableEnable" style="width:100%">
+        <thead>
+            <tr>
+                <th>Holiday Title</th>
+                <th>Company</th>
+                <th>Location</th>
+                <th>From Date</th>
+                <th>To Date</th>
+                <th>Year</th>
+                <th>Optional</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td style="font-weight:600;color:#111827;">@item.HolidayTitle</td>
+                    <td>@item.Company?.CompanyName</td>
+                    <td>@item.Location?.LocationName</td>
+                    <td style="color:#6B7280;">@item.HolidayFromDate.ToString("dd MMM yyyy")</td>
+                    <td style="color:#6B7280;">@item.HolidayToDate.ToString("dd MMM yyyy")</td>
+                    <td><span style="background:#EFF6FF;color:#1B2850;padding:2px 8px;border-radius:6px;font-size:.72rem;font-weight:600;">@item.CalenderYear</span></td>
+                    <td><span style="color:@(item.IsOptional?"#FF902F":"#9CA3AF");font-weight:600;">@(item.IsOptional?"Yes":"No")</span></td>
+                    <td><span class="@(item.IsActive?"status-active":"status-inactive")">@(item.IsActive?"Active":"Inactive")</span></td>
+                    <td>
+                        <div class="table-actions">
+                            @if (ViewBag.CanEdit) { <a asp-action="Edit" asp-route-id="@item.HolidayId" title="Edit"><i class="ti ti-edit"></i></a> }
+                            @if (ViewBag.CanDelete) { <a asp-action="Delete" asp-route-id="@item.HolidayId" class="delete-btn" onclick="return confirm('Delete this holiday?');" title="Delete"><i class="ti ti-trash"></i></a> }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

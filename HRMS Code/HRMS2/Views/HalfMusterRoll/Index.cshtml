@@ -1,0 +1,279 @@
+﻿@* @model HRMS2.ViewModels.HalfMusterRollVM
+
+<h3>Half Day Muster Roll</h3>
+
+<form method="get" class="row mb-3">
+    <div class="col-md-3">
+        <label>Month</label>
+        <select name="month" class="form-control">
+            @for (int m = 1; m <= 12; m++)
+            {
+                <option value="@m" selected="@(m == Model.Month)">
+                    @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)
+                </option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label>Year</label>
+        <select name="year" class="form-control">
+            @for (int y = DateTime.Now.Year - 3; y <= DateTime.Now.Year + 1; y++)
+            {
+                <option value="@y" selected="@(y == Model.Year)">
+                    @y
+                </option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-2">
+        <button class="btn btn-primary">Generate</button>
+    </div>
+</form>
+
+<div style="overflow-x:auto;">
+    <table class="table table-bordered table-sm">
+        <thead>
+            <tr>
+                <th>Emp Code</th>
+                <th>Employee Name</th>
+
+                @for (int d = 1; d <= Model.DaysInMonth; d++)
+                {
+                    <th>@d</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Model.Rows)
+            {
+                <tr>
+                    <td>@row.EmpCode</td>
+                    <td>@row.EmpName</td>
+
+                    @for (int d = 1; d <= Model.DaysInMonth; d++)
+                    {
+                        <td style="text-align:center;font-weight:600;">
+                            @row.DayStatus[d]
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div> *@
+@model HRMS2.ViewModels.HalfMusterRollVM
+
+<style>
+    :root {
+        --primary: #4f46e5;
+        --bg-main: #f8fafc;
+        --text-main: #1e293b;
+        --present-bg: #ecfdf5;
+        --present-text: #059669;
+        --absent-bg: #fef2f2;
+        --absent-text: #dc2626;
+        --header-bg: #ffffff;
+    }
+
+    body {
+        background-color: var(--bg-main);
+        color: var(--text-main);
+        font-family: 'Inter', sans-serif;
+    }
+
+    /* Glassmorphism Container */
+    .muster-wrapper {
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.04), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+        margin: 20px;
+    }
+
+    .header-section {
+        padding: 24px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    /* Modern Select Inputs */
+    .custom-filter {
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+        background: #fff;
+    }
+
+        .custom-filter:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+    /* The Table Engine */
+    .table-container {
+        overflow: auto;
+        max-height: 650px;
+        position: relative;
+    }
+
+    .premium-table {
+        border-collapse: separate;
+        border-spacing: 0;
+        width: 100%;
+    }
+
+        /* Sticky Headers with Backdrop Blur */
+        .premium-table thead th {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(8px);
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.025em;
+            padding: 16px 12px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+    /* Fixed Columns */
+    .col-sticky-1 {
+        position: sticky;
+        left: 0;
+        z-index: 21 !important;
+        background: white !important;
+        min-width: 100px;
+    }
+
+    .col-sticky-2 {
+        position: sticky;
+        left: 100px;
+        z-index: 21 !important;
+        background: white !important;
+        min-width: 180px;
+        border-right: 2px solid #f1f5f9 !important;
+    }
+
+    /* Status Badges */
+    .status-pill {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        min-width: 45px;
+        text-align: center;
+    }
+
+    .status-p {
+        background: var(--present-bg);
+        color: var(--present-text);
+    }
+
+    .status-a {
+        background: var(--absent-bg);
+        color: var(--absent-text);
+    }
+
+    /* Row Hover Effect */
+    .premium-table tbody tr {
+        transition: background 0.2s;
+    }
+
+        .premium-table tbody tr:hover td {
+            background-color: #f8fafc !important;
+        }
+
+    .premium-table td {
+        padding: 12px 8px;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 0.85rem;
+    }
+
+    .btn-generate {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: transform 0.1s;
+    }
+
+        .btn-generate:active {
+            transform: scale(0.98);
+        }
+</style>
+
+<div class="muster-wrapper">
+    <div class="header-section d-flex justify-content-between align-items-center">
+        <div>
+            <h4 class="m-0 fw-bold" style="letter-spacing: -0.5px;">Muster Roll Report</h4>
+            <span class="text-muted small">Daily attendance breakdown for the team</span>
+        </div>
+
+        <form method="get" class="d-flex gap-3 align-items-end">
+            <div>
+                <label class="text-muted small fw-bold d-block mb-1">MONTH</label>
+                <select name="month" class="custom-filter">
+                    @for (int m = 1; m <= 12; m++)
+                    {
+                        <option value="@m" selected="@(m == Model.Month)">
+                            @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)
+                        </option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label class="text-muted small fw-bold d-block mb-1">YEAR</label>
+                <select name="year" class="custom-filter">
+                    @for (int y = DateTime.Now.Year - 2; y <= DateTime.Now.Year + 1; y++)
+                    {
+                        <option value="@y" selected="@(y == Model.Year)">@y</option>
+                    }
+                </select>
+            </div>
+            <button class="btn-generate shadow-sm">Generate</button>
+        </form>
+    </div>
+
+    <div class="table-container">
+        <table class="premium-table">
+            <thead>
+                <tr>
+                    <th class="col-sticky-1">ID</th>
+                    <th class="col-sticky-2">Employee</th>
+                    @for (int d = 1; d <= Model.DaysInMonth; d++)
+                    {
+                        <th class="text-center">@d.ToString("D2")</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        <td class="col-sticky-1 text-muted">#@row.EmpCode.Split('-').Last()</td>
+                        <td class="col-sticky-2 fw-semibold">@row.EmpName</td>
+
+                        @for (int d = 1; d <= Model.DaysInMonth; d++)
+                        {
+                            var status = row.DayStatus[d];
+                            var cssClass = status.Contains("A") ? "status-a" : "status-p";
+                            <td class="text-center">
+                                <span class="status-pill @cssClass">@status</span>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

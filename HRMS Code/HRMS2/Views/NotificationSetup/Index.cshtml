@@ -1,0 +1,99 @@
+﻿@model IEnumerable<HRMS2.Models.NotificationRule>
+
+@{
+    ViewData["Title"] = "Notification Setup";
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+@if (TempData["msg"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["msg"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="page-container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <h2>Notification Setup</h2>
+
+        <a asp-action="Create" class="btn-add">
+            + Add New Rule
+        </a>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+
+        <table class="custom-table dataTableEnable">
+
+            <thead>
+                <tr>
+                    <th>Rule ID</th>
+                    <th>Rule Name</th>
+                    <th>Document</th>
+                    <th>Statuses</th>
+                    <th>Frequency</th>
+                    <th>Channels</th>
+                    <th>Status</th>
+                    <th width="240">Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>@item.RuleId</td>
+                        <td>@item.RuleName</td>
+                        @* <td>@item.DocumentType</td> *@
+                        <td>@item.DocumentName</td>
+                        <td>@item.Statuses</td>
+                        <td>@item.FrequencyType</td>
+                        <td>@item.Channels</td>
+
+                        <td class="@(item.IsActive ? "status-active" : "status-inactive")">
+                            @(item.IsActive ? "Active" : "Inactive")
+                        </td>
+
+                        <td class="table-actions">
+
+                            <!-- Edit -->
+                            <a asp-action="Edit"
+                               asp-route-id="@item.Id"
+                               class="btn btn-sm btn-warning">
+                                Edit
+                            </a>
+
+                            <!-- Delete -->
+                            <a asp-action="Delete"
+                               asp-route-id="@item.Id"
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('Delete this rule?')">
+                                Delete
+                            </a>
+
+                            <!-- Toggle -->
+                            <a asp-action="ToggleStatus"
+                               asp-route-id="@item.Id"
+                               class="btn btn-sm btn-info">
+                                @(item.IsActive ? "Disable" : "Enable")
+                            </a>
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

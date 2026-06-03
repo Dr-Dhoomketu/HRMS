@@ -1,0 +1,161 @@
+﻿@* @model HRMS2.Models.ApplicationLicense
+
+@{
+    ViewData["Title"] = "Application License";
+    bool isEdit = Model.LicenseID > 0;
+}
+<div class="container">
+    <h2>@(isEdit ? "Edit Application License" : "Create Application License")</h2>
+    
+    
+    <form asp-action="Create" method="post" class="license-form">
+        <div class="form-row">
+    <div class="form-group">
+        <label asp-for="CorporateCode"></label>
+        <input asp-for="CorporateCode" class="form-control" readonly/>
+    </div>
+
+            <div class="form-group">
+                <label asp-for="LicenseCode"></label>
+                <input asp-for="LicenseCode" class="form-control" readonly />
+            </div>
+    </div>
+        <div class="form-row">
+   
+    <div class="form-group">
+        <label asp-for="NumberOfUsers"></label>
+        <input asp-for="NumberOfUsers" class="form-control" />
+    </div>
+
+        
+    <div class="form-group">
+        <label asp-for="AnnualRenewalDate"></label>
+        <input asp-for="AnnualRenewalDate" type="date" class="form-control" />
+    </div>
+    </div>
+        <div class="form-row">
+    <div class="form-group">
+        <label asp-for="IssueDate"></label>
+        <input asp-for="IssueDate" type="date" class="form-control" />
+    </div>
+    
+    <div class="form-group">
+        <label asp-for="ExpiryDate"></label>
+        <input asp-for="ExpiryDate" type="date" class="form-control" />
+    </div>
+    </div>
+            <div class="form-row">
+    <div class="form-group">
+        <label asp-for="NumberOfLicenseDays">Number Of New License  </label>
+        <input asp-for="NumberOfLicenseDays" class="form-control" />
+    </div>
+       
+    <div class="form-group">
+        <label asp-for="IsActive"></label>
+        <select asp-for="IsActive" class="form-control">
+            <option value="true">Active</option>
+            <option value="false">Inactive</option>
+        </select>
+    </div>
+    </div><br />
+
+        <div class="form-row">
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">
+                    @(isEdit ? "Update" : "Save")
+                </button>
+            </div>
+            <div class="form-group">
+                <a asp-action="List" class="btn btn-secondary">Cancel</a>
+            </div>
+        </div>
+</form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+ *@
+
+
+
+@model HRMS2.Models.ApplicationLicense
+
+@{
+    ViewData["Title"] = "Application License";
+    bool isEdit = Model.LicenseID > 0;
+}
+<div class="container">
+    <h2>@(isEdit ? "Edit Application License" : "Create Application License")</h2>
+    
+    
+    <form asp-action="Create" method="post" class="license-form">
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="CorporateCode"> Corporate Code</label>
+                <input asp-for="CorporateCode" class="form-control" readonly />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="LicenseCode">License Code</label>
+                <input asp-for="LicenseCode" class="form-control" readonly />
+            </div>
+        </div>
+        <div class="form-row">
+
+            <div class="form-group">
+                <label asp-for="NumberOfUsers">Number Of License</label>
+                <input asp-for="NumberOfUsers" class="form-control" />
+            </div>
+
+
+            <div class="form-group">
+                <label asp-for="AnnualRenewalDate"> Annual Renewal Date</label>
+                <input asp-for="AnnualRenewalDate" type="date" class="form-control" />
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="IssueDate">Issue Date</label>
+                <input asp-for="IssueDate" type="date" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ExpiryDate"> Expiry Date</label>
+                <input asp-for="ExpiryDate" type="date" class="form-control" />
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="NumberOfLicenseDays">Number Of New License  </label>
+                <input asp-for="NumberOfLicenseDays" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="No_Of_Company">No Of Company</label>
+                <input asp-for="No_Of_Company" class="form-control" type="number" maxlength="3" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="IsActive">Active</label>
+                <select asp-for="IsActive" class="form-control">
+                    <option value="true">Active</option>
+                    <option value="false">Inactive</option>
+                </select>
+            </div>
+        </div><br />
+
+        <div class="form-row">
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">
+                    @(isEdit ? "Update" : "Save")
+                </button>
+            </div>
+            <div class="form-group">
+                <a asp-action="List" class="btn btn-secondary">Cancel</a>
+            </div>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

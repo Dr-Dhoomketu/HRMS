@@ -1,0 +1,412 @@
+﻿
+
+            @model AttendanceRuleVM
+
+@{
+    ViewData["Title"] = "Attendance Rules";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+    body {
+        background-color: #f8f9fa;
+        font-family: 'Inter', sans-serif;
+        color: #334155;
+    }
+
+    .form-container {
+        max-width: 1300px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .page-header {
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .page-header h3 {
+        font-weight: 600;
+        margin: 0;
+        color: #1e293b;
+    }
+
+    .card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        margin-bottom: 1.5rem;
+        background-color: #ffffff;
+        overflow: hidden;
+    }
+
+    .card-header {
+        background-color: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 1rem 1.5rem;
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .card-header.bg-primary {
+        background-color: #2f4f8f !important;
+        color: #ffffff !important;
+    }
+
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        padding: 0.5rem 0.7rem;
+        font-size: 0.875rem;
+        transition: all 0.2s;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #6366f1;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        outline: none;
+    }
+
+    .form-check-input {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        border: 1px solid #d1d5db;
+        border-radius: 4px;
+        transition: all 0.2s;
+    }
+
+    .form-check-input:checked {
+        background-color: #4f46e5;
+        border-color: #4f46e5;
+    }
+
+    .table {
+        margin-bottom: 0;
+        vertical-align: middle;
+    }
+
+    .table thead th {
+        background-color: #f8fafc;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        font-weight: 600;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 1rem 0.5rem;
+    }
+
+    .table tbody td {
+        padding: 0.75rem 0.5rem;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .btn {
+        border-radius: 8px;
+        padding: 0.5rem 1rem;
+        font-weight: 500;
+        font-size: 0.875rem;
+        transition: all 0.2s;
+    }
+
+    .btn-sm {
+        padding: 0.35rem 0.7rem;
+        font-size: 0.8rem;
+    }
+
+    .btn-primary-theme {
+        background-color: #4f46e5;
+        color: #ffffff;
+        border: none;
+    }
+
+    .btn-primary-theme:hover {
+        background-color: #4338ca;
+        color: #ffffff;
+    }
+
+    .btn-outline-theme {
+        border: 1px solid #4f46e5;
+        color: #4f46e5;
+        background-color: transparent;
+    }
+
+    .btn-outline-theme:hover {
+        background-color: #eeebff;
+        color: #4338ca;
+    }
+
+    .validation-callout {
+        background-color: #f8fafc;
+        border-left: 4px solid #64748b;
+        padding: 0.75rem 1rem;
+        margin-bottom: 1.5rem;
+        border-radius: 4px;
+        font-size: 0.875rem;
+        color: #475569;
+    }
+</style>
+
+<div class="form-container">
+    
+    <!-- Application Global Messages Notifications System -->
+    @if (TempData["success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm rounded-3 mb-3" role="alert">
+            @Html.Raw(TempData["success"])
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    
+    @if (TempData["error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm rounded-3 mb-3" role="alert">
+            @Html.Raw(TempData["error"])
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    
+    @if (TempData["info"] != null)
+    {
+        <div class="alert alert-info alert-dismissible fade show border-0 shadow-sm rounded-3 mb-3" role="alert">
+            @Html.Raw(TempData["info"])
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="page-header">
+        <div class="rounded-3 d-flex align-items-center gap-2">
+            <h3>Attendance Rules Matrix</h3>
+        </div>
+    </div>
+
+    <form method="post" id="attendanceForm">
+        @Html.AntiForgeryToken()
+
+        <div class="card">
+            <div class="card-header bg-primary">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-sliders me-1"></i>
+                    <h5 class="mb-0 fw-semibold text-white">Attendance Rules Configuration</h5>
+                </div>
+            </div>
+            
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="text-center">
+                            <tr>
+                                <th>IN</th>
+                                <th>OUT</th>
+                                <th>Holiday</th>
+                                <th>WeekOff</th>
+                                <th>ShiftOff</th>
+                                <th>Penalty</th>
+                                <th>OD</th>
+                                <th>Leave</th>
+                                <th>GatePass</th>
+                                <th style="min-width: 160px;">Status*</th>
+                                <th style="max-width: 100px;">Min Hours</th>
+
+                                <th style="max-width: 100px;">Max Hours</th>
+                                <th>Active</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="ruleBody">
+                            @for (int i = 0; i < Model.Rows.Count; i++)
+                            {
+                                <tr id="row-@i" class="@(Model.Rows[i].MarkDelete ? "table-danger d-none" : "")">
+                                    @Html.HiddenFor(m => m.Rows[i].Id)
+                                    @Html.HiddenFor(m => m.Rows[i].MarkDelete, new { @class = "mark-delete" })
+                                    
+                                    <td class="text-center">
+                                        @Html.CheckBoxFor(m => m.Rows[i].IsIn, new { @class = "form-check-input" })
+                                    </td>
+                                    
+                                    <td class="text-center">
+                                        @Html.CheckBoxFor(m => m.Rows[i].IsOut, new { @class = "form-check-input" })
+                                    </td>
+                                    
+                                    <td class="text-center">
+                                        @Html.CheckBoxFor(m => m.Rows[i].IsHoliday, new { @class = "form-check-input" })
+                                    </td>
+                                    
+                                    <td class="text-center">
+                                        @Html.CheckBoxFor(m => m.Rows[i].IsWeekOff, new { @class = "form-check-input" })
+                                    </td>
+                                    
+                                    <td class="text-center">
+                                        @Html.CheckBoxFor(m => m.Rows[i].IsShiftOff, new { @class = "form-check-input" })
+                                    </td>
+                                    <td class="text-center">
+                                        @Html.CheckBoxFor(m => m.Rows[i].IsAbsent, new { @class = "form-check-input" })
+                                    </td>
+                                    <td class="text-center">
+                                        @Html.CheckBoxFor(m => m.Rows[i].IsOD, new { @class = "form-check-input" })
+                                    </td>
+                                    <td class="text-center">
+                                        @Html.CheckBoxFor(m => m.Rows[i].IsLeave, new { @class = "form-check-input" })
+                                    </td>
+                                    <td class="text-center">
+                                        @Html.CheckBoxFor(m => m.Rows[i].IsGatePass, new { @class = "form-check-input" })
+                                    </td>
+                                    <td>
+                                        @Html.TextBoxFor(m => m.Rows[i].Status, 
+                                            new { @class = "form-control form-control-sm", 
+                                                  required = "required",
+                                                  placeholder = "Enter status" })
+                                        @Html.ValidationMessageFor(m => m.Rows[i].Status, "", new { @class = "text-danger small" })
+                                    </td>
+                                  
+                                    <td>
+                                        @Html.TextBoxFor(m => m.Rows[i].MinHours, 
+                                            new { @class = "form-control form-control-sm", 
+                                                  type = "number", 
+                                                  step = "0.01",
+                                                  min = "0",
+                                                  max = "24",
+                                                  placeholder = "0-24" })
+                                    </td>
+                                      <td>
+                                        @Html.TextBoxFor(m => m.Rows[i].MaxHours, 
+                                            new { @class = "form-control form-control-sm", 
+                                                  type = "number", 
+                                                  step = "0.01",
+                                                  min = "0",
+                                                  max = "24",
+                                                  placeholder = "0-24" })
+                                    </td>
+                                    <td class="text-center">
+                                        @Html.CheckBoxFor(m => m.Rows[i].IsActive, new { @class = "form-check-input" })
+                                    </td>
+                                    <td class="text-center">
+                                        @if (Model.Rows[i].Id > 0)
+                                        {
+                                            <button type="button" 
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    data-row-id="@Model.Rows[i].Id"
+                                                    onclick="markRowForDelete(this)">
+                                                <i class="fas fa-trash-can"></i>
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" 
+                                                    class="btn btn-sm btn-outline-secondary"
+                                                    onclick="removeNewRow(this)">
+                                                <i class="fas fa-xmark"></i>
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Bottom Interface Actions Utility Block -->
+                <div class="p-3 bg-light d-flex justify-content-between align-items-center border-top">
+                    <button type="button" class="btn btn-outline-theme btn-sm" onclick="addNewRow()">
+                        <i class="fas fa-plus me-1"></i> Add New Rule
+                    </button>
+                    
+                    <button type="submit" class="btn btn-primary-theme px-4">
+                        <i class="fas fa-save me-1"></i> Save All Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="validation-callout">
+            <i class="fa-solid fa-circle-info me-2 text-primary"></i>
+            <span>* The <strong>Status</strong> column configuration parameter is mandatory. Individual configuration criteria options remain optional.</span>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        let rowCounter = @Model.Rows.Count;
+
+        // Add dynamically structured new entry config row 
+        function addNewRow() {
+            const newIndex = rowCounter++;
+            const newRow = `
+                <tr id="row-${newIndex}" class="table-warning">
+                    <input type="hidden" name="Rows[${newIndex}].Id" value="0" />
+                    <input type="hidden" name="Rows[${newIndex}].MarkDelete" value="false" class="mark-delete" />
+                    
+                    <td class="text-center">
+                        <input type="checkbox" name="Rows[${newIndex}].IsIn" value="true" class="form-check-input" />
+                    </td>
+                    <td class="text-center">
+                        <input type="checkbox" name="Rows[${newIndex}].IsOut" value="true" class="form-check-input" />
+                    </td>
+                    <td class="text-center">
+                        <input type="checkbox" name="Rows[${newIndex}].IsHoliday" value="true" class="form-check-input" />
+                    </td>
+                    <td class="text-center">
+                        <input type="checkbox" name="Rows[${newIndex}].IsWeekOff" value="true" class="form-check-input" />
+                    </td>
+                    <td class="text-center">
+                        <input type="checkbox" name="Rows[${newIndex}].IsShiftOff" value="true" class="form-check-input" />
+                    </td>
+                    <td class="text-center">
+                        <input type="checkbox" name="Rows[${newIndex}].IsAbsent" value="true" class="form-check-input" />
+                    </td>
+                    <td class="text-center">
+                        <input type="checkbox" name="Rows[${newIndex}].IsOD" value="true" class="form-check-input" />
+                    </td>
+                    <td class="text-center">
+                        <input type="checkbox" name="Rows[${newIndex}].IsLeave" value="true" class="form-check-input" />
+                    </td>
+                    <td class="text-center">
+                        <input type="checkbox" name="Rows[${newIndex}].IsGatePass" value="true" class="form-check-input" />
+                    </td>
+                    <td>
+                        <input type="text" name="Rows[${newIndex}].Status" class="form-control form-control-sm" required placeholder="Enter status" />
+                    </td>
+                    <td>
+                        <input type="number" name="Rows[${newIndex}].MaxHours" class="form-control form-control-sm" step="0.01" min="0" max="24" placeholder="0-24" />
+                    </td>
+                    <td>
+                        <input type="number" name="Rows[${newIndex}].MinHours" class="form-control form-control-sm" step="0.01" min="0" max="24" placeholder="0-24" />
+                    </td>
+                    <td class="text-center">
+                        <input type="checkbox" name="Rows[${newIndex}].IsActive" value="true" class="form-check-input" checked />
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="removeNewRow(this)">
+                            <i class="fas fa-xmark"></i>
+                        </button>
+                    </td>
+                </tr>`;
+            
+            document.getElementById('ruleBody').insertAdjacentHTML('beforeend', newRow);
+        }
+
+        function markRowForDelete(button) {
+            const row = button.closest('tr');
+            const markDeleteInput = row.querySelector('.mark-delete');
+            
+            if (confirm('Are you sure you want to delete this rule?')) {
+                markDeleteInput.value = "true";
+                row.classList.add('table-danger');
+                row.classList.add('d-none');
+            }
+        }
+
+        function removeNewRow(button) {
+            const row = button.closest('tr');
+            row.remove();
+        }
+    </script>
+}

@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>HRMS</title>
+
+	<!-- Icons — Using Bootstrap Icons (reliable CDN) + Tabler local -->
+	<link rel="stylesheet" href="~/css/tabler-icons.min.css" asp-append-version="true" />
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+	<!-- Feather icons fallback -->
+	<style>
+	/* Ensure icon font loads from local */
+	@@font-face {
+		font-family: 'tabler-icons';
+		font-style: normal;
+		font-weight: 400;
+		src: url('/fonts/tabler/tabler-icons.woff2') format('woff2'),
+		     url('/fonts/tabler/tabler-icons.woff') format('woff'),
+		     url('/fonts/tabler/tabler-icons.ttf') format('truetype');
+		font-display: block;
+	}
+	</style>
+
+	<!-- Bootstrap (keep for existing views) -->
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+
+	<!-- Google Fonts: Inter -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+	<!-- Component Libraries -->
+	<link rel="stylesheet" href="https://cdn.datatables.net/2.3.6/css/dataTables.dataTables.min.css" />
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" />
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
+	<link href="https://cdn.jsdelivr.net/npm/codemirror@6.65.7/lib/codemirror.min.css" rel="stylesheet">
+	<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet" />
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+	<!-- Design System (load first) -->
+	<link rel="stylesheet" href="~/css/design-system.css?v=@DateTime.Now.Ticks" asp-append-version="true" />
+	<link rel="stylesheet" href="~/css/sidebar.css?v=@DateTime.Now.Ticks" asp-append-version="true" />
+	<link rel="stylesheet" href="~/css/navbar.css?v=@DateTime.Now.Ticks" asp-append-version="true" />
+	<link rel="stylesheet" href="~/css/site.css?v=@DateTime.Now.Ticks" asp-append-version="true" />
+	<link rel="stylesheet" href="~/css/common_sitetable.css?v=@DateTime.Now.Ticks" asp-append-version="true" />
+	<link rel="stylesheet" href="~/HRMS2.styles.css?v=@DateTime.Now.Ticks" asp-append-version="true" />
+
+	@RenderSection("Styles", required: false)
+	<style>
+	/* ── Ripple ── */
+	.ripple-effect{position:absolute;border-radius:50%;background:rgba(255,255,255,0.35);width:60px;height:60px;margin-top:-30px;margin-left:-30px;animation:rippleAnim 0.65s linear forwards;pointer-events:none;z-index:10;}
+	@@keyframes rippleAnim{0%{transform:scale(0);opacity:0.7;}100%{transform:scale(5);opacity:0;}}
+	/* ── Page fade ── */
+	.animate-fade-up{animation:fadeUp .4s ease both;}
+	@@keyframes fadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+	@@keyframes fadeLeft{from{opacity:0;transform:translateX(-12px);}to{opacity:1;transform:translateX(0);}}
+	/* ── Stagger ── */
+	.stagger-children>*:nth-child(1){animation-delay:.04s;}
+	.stagger-children>*:nth-child(2){animation-delay:.09s;}
+	.stagger-children>*:nth-child(3){animation-delay:.14s;}
+	.stagger-children>*:nth-child(4){animation-delay:.19s;}
+	.stagger-children>*:nth-child(5){animation-delay:.24s;}
+	.stagger-children>*:nth-child(6){animation-delay:.29s;}
+	/* ── KPI hover ── */
+	.kpi-card{transition:box-shadow .22s ease,transform .22s ease;}
+	.kpi-card:hover{transform:translateY(-3px);}
+	.kpi-icon{transition:transform .4s cubic-bezier(0.34,1.56,0.64,1);}
+	.kpi-card:hover .kpi-icon{transform:scale(1.1) rotate(-4deg);}
+	/* ── Sidebar hover glow ── */
+	.nav-links>li>a,.nav-links>li.submenu>a{transition:all .22s ease;}
+	/* ── Table row hover ── */
+	.table tbody tr,.custom-table tbody tr{transition:background .15s ease,transform .15s ease;}
+	/* ── Button press ── */
+	.btn:active,.btn-add:active{transform:scale(0.97)!important;}
+	/* ── Page transition ── */
+	.content-inner{animation:fadeUp .38s ease both;}
+	/* ── Abstract Shapes Hover ── */
+	.shape svg { transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1); }
+	.shape:hover svg { transform: scale(1.2) rotate(10deg); }
+	</style>
+</head>
+
+<body class="sidebar-expanded">
+	<!-- Abstract Geometric Interactive Shapes -->
+	<div id="interactive-bg">
+		<!-- JavaScript will generate interactive diamonds here -->
+	</div>
+	<style>
+		#interactive-bg {
+			position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+			z-index: -2;
+			pointer-events: none;
+			overflow: hidden;
+		}
+		.bg-shape{
+			position:absolute;
+			pointer-events:none;
+			opacity: var(--op, 0.28);
+			transform: translate3d(0,0,0) scale(0.92);
+			transition:
+				transform 650ms cubic-bezier(.2,.9,.2,1),
+				filter 450ms ease,
+				opacity 900ms ease;
+			filter: drop-shadow(0 14px 30px rgba(2,132,199,0.12));
+			will-change: transform;
+			animation: bg-fade 900ms ease both;
+			z-index: -1;
+		}
+		@@keyframes bg-fade { from { opacity: 0; transform: translate3d(0,0,0) scale(0.86); } to { opacity: var(--op, 0.28); transform: translate3d(0,0,0) scale(0.92); } }
+		.bg-shape::before{
+			content:'';
+			position:absolute; inset:0;
+			background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.75), transparent 55%),
+			            linear-gradient(135deg, rgba(16,185,129,0.20), rgba(6,182,212,0.18));
+			background-color: var(--bg, rgba(6,182,212,0.16));
+			border: 1px solid rgba(255,255,255,0.75);
+			border-radius: var(--r, 16px);
+			backdrop-filter: blur(2px);
+			-webkit-backdrop-filter: blur(2px);
+			box-shadow: inset 0 1px 0 rgba(255,255,255,0.65);
+		}
+		/* Shape types */
+		.bg-shape.diamond{ transform: translate3d(0,0,0) rotate(45deg) scale(0.92); }
+		.bg-shape.diamond::before{ border-radius: 12px; }
+		.bg-shape.circle::before{ border-radius: 999px; }
+		.bg-shape.tri::before{
+			border-radius: 0;
+			clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+		}
+		/* Subtle drift */
+		@@keyframes bg-drift { 0%{ transform: translate3d(var(--x,0), var(--y,0), 0) rotate(var(--rot,0deg)); } 50%{ transform: translate3d(calc(var(--x,0) + 10px), calc(var(--y,0) - 12px), 0) rotate(calc(var(--rot,0deg) + 6deg)); } 100%{ transform: translate3d(var(--x,0), var(--y,0), 0) rotate(var(--rot,0deg)); } }
+		/* Hover: flip / pop */
+		.bg-shape:hover{
+			opacity: 0.55 !important;
+			transform: translate3d(var(--hx,0), var(--hy,0), 0) rotateY(180deg) rotateZ(var(--hrot, 18deg)) scale(1.18);
+			filter: drop-shadow(0 0 18px rgba(6, 182, 212, 0.26)) drop-shadow(0 20px 46px rgba(16, 185, 129, 0.16));
+			z-index: -1;
+		}
+		/* Respect reduced motion */
+		@@media (prefers-reduced-motion: reduce){
+			.bg-shape{transition:none !important; animation:none !important;}
+		}
+	</style>
+
+	<!-- Mobile overlay -->
+	<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+	<!-- ── TOPBAR ── -->
+	<header class="header">
+		<div class="header-left">
+			<button class="toggle-btn" id="toggle_btn" title="Toggle Sidebar">
+				<i class="ti ti-menu-2"></i>
+			</button>
+			<span class="page-title" id="pageTitle">HRMS</span>
+		</div>
+
+
+		<div class="header-actions">
+
+			<!-- Notifications -->
+			<div class="notification">
+				<button class="action-btn" id="notifLink" title="Notifications">
+					<i class="ti ti-bell"></i>
+					<span class="notif-badge" id="notifCount" style="display:none;">0</span>
+				</button>
+				<div class="notif-dropdown" id="notifMenu">
+					<div class="notif-header">
+						<span>Notifications</span>
+						<span id="notifCountLabel" class="badge-ds primary" style="font-size:0.7rem;"></span>
+					</div>
+					<div class="notif-body" id="notifList">
+						<div class="notif-empty">No notifications</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="header-divider"></div>
+
+			<!-- Profile -->
+			<div class="profile">
+				<div class="profile-trigger" id="profileToggle">
+					<div class="profile-info d-none d-lg-block">
+						<span class="user-name" id="topbarUserName">Admin</span>
+						<span class="user-role" id="topbarUserRole">Super Admin</span>
+					</div>
+					<img src="~/img/face8.jpg" class="avatar" alt="User" id="topbarAvatar" />
+				</div>
+				<div class="profile-menu" id="profileMenu">
+					<a asp-controller="Profile" asp-action="Index">
+						<i class="ti ti-user"></i> My Profile
+					</a>
+					<a asp-controller="Settings" asp-action="Index">
+						<i class="ti ti-settings"></i> Settings
+					</a>
+					<hr />
+					<a asp-controller="Login" asp-action="Logout" class="logout">
+						<i class="ti ti-logout"></i> Logout
+					</a>
+				</div>
+			</div>
+
+		</div>
+	</header>
+
+	<!-- ── SIDEBAR ── -->
+	@await Component.InvokeAsync("Sidebar")
+
+	<!-- ── MAIN CONTENT ── -->
+	<main class="main-content" id="mainContent">
+		<div class="content-inner animate-fade-up">
+			@RenderBody()
+		</div>
+	</main>
+
+	@RenderSection("Modals", required: false)
+
+	<!-- ── SCRIPTS ── -->
+	<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+	<script src="https://cdn.datatables.net/2.3.6/js/dataTables.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+	<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/codemirror@6.65.7/lib/codemirror.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+	<script src="https://unpkg.com/feather-icons"></script>
+	<script src="~/js/site.js" asp-append-version="true"></script>
+	<script src="~/js/dateutils.js"></script>
+	<script src="~/js/nextsequencialcodeprovider.js"></script>
+
+	<script>
+	// ── Badge TD Fix ──────────────────────────────────────────
+	document.addEventListener('DOMContentLoaded', function() {
+		document.querySelectorAll('td.status-active, td.status-inactive, td.status-pending').forEach(function(td) {
+			var span = document.createElement('span');
+			span.className = td.className;
+			td.removeAttribute('class');
+			while (td.firstChild) { span.appendChild(td.firstChild); }
+			td.appendChild(span);
+		});
+	});
+
+	// ── Water Ripple Effect ───────────────────────────────────
+	document.addEventListener('click', function(e) {
+		var btn = e.target.closest('.btn-add, .btn-primary-ds, .btn, .shr-punch-btn, .ed-punch-btn, .hrd-btn-ok, .hrd-btn-no');
+		if (!btn) return;
+		var r = document.createElement('span');
+		r.className = 'ripple-effect';
+		var rect = btn.getBoundingClientRect();
+		r.style.left = (e.clientX - rect.left) + 'px';
+		r.style.top  = (e.clientY - rect.top) + 'px';
+		btn.appendChild(r);
+		setTimeout(function() { r.remove(); }, 700);
+	});
+
+	// ── Animated Counters ─────────────────────────────────────
+	function animateCounters() {
+		document.querySelectorAll('[data-counter]').forEach(function(el) {
+			if (el.dataset.animated) return;
+			el.dataset.animated = '1';
+			var target = parseInt(el.getAttribute('data-counter'), 10) || 0;
+			var current = 0;
+			var duration = 800;
+			var step = target / (duration / 16);
+			var timer = setInterval(function() {
+				current = Math.min(current + step, target);
+				el.textContent = Math.floor(current).toLocaleString();
+				if (current >= target) clearInterval(timer);
+			}, 16);
+		});
+	}
+	setTimeout(animateCounters, 200);
+
+	// ── Dynamic Hover Breadcrumbs ──
+	(function() {
+		// 1. Find active link in sidebar
+		var activeLink = document.querySelector('.nav-links li.active > a, .nav-links a.active');
+		if (!activeLink) return;
+
+		// 2. Trace parents up
+		var path = [];
+		var current = activeLink;
+		while (current) {
+			var li = current.closest('li');
+			if (!li) break;
+			
+			var a = li.querySelector(':scope > a');
+			var text = a ? (a.querySelector('span.menu-text') ? a.querySelector('span.menu-text').textContent.trim() : (a.querySelector('span') ? a.querySelector('span').textContent.trim() : a.textContent.trim())) : '';
+			
+			// Find siblings
+			var siblings = [];
+			var parentUl = li.closest('ul');
+			if (parentUl) {
+				parentUl.querySelectorAll(':scope > li > a').forEach(sibA => {
+					var sibText = sibA.querySelector('span.menu-text') ? sibA.querySelector('span.menu-text').textContent.trim() : (sibA.querySelector('span') ? sibA.querySelector('span').textContent.trim() : sibA.textContent.trim());
+					var sibHref = sibA.getAttribute('href');
+					
+					// If the sibling is a folder (href is #), find its first nested page
+					if (sibHref === '#' || sibHref === 'javascript:void(0);') {
+						var firstChildLink = sibA.parentElement.querySelector('.nested-submenu li a, .submenu-list li a');
+						if (firstChildLink) {
+							sibHref = firstChildLink.getAttribute('href');
+						}
+					}
+					
+					if (sibText && sibText !== text && sibHref && sibHref !== '#' && sibHref !== 'javascript:void(0);') {
+						siblings.push({ text: sibText, href: sibHref });
+					}
+				});
+			}
+			
+			if (text) {
+				path.unshift({ text: text, href: a.getAttribute('href') || '#', siblings: siblings });
+			}
+			
+			var parentMenu = li.parentElement.closest('li.submenu');
+			if(parentMenu && parentMenu === li) break; // Infinite loop safeguard
+			current = parentMenu;
+		}
+
+		if(path.length === 0 || path[0].text !== 'Dashboard') {
+			path.unshift({ text: 'Dashboard', href: '/Home', siblings: [] });
+		}
+
+		// 3. Build HTML
+		var html = '<div class="premium-breadcrumb animate-fade-left">';
+		path.forEach(function(item, index) {
+			html += '<div class="bc-item">';
+			
+			var hasSiblings = item.siblings && item.siblings.length > 0;
+			var linkClass = hasSiblings ? 'has-dropdown' : '';
+			
+			if (item.href && item.href !== '#' && item.href !== 'javascript:void(0);') {
+				html += '<a href="' + item.href + '" class="' + linkClass + '">' + item.text + '</a>';
+			} else {
+				html += '<span class="' + linkClass + '">' + item.text + '</span>';
+			}
+			
+			if (hasSiblings) {
+				html += '<i class="ti ti-chevron-down bc-arrow"></i>';
+				html += '<div class="bc-dropdown">';
+				item.siblings.forEach(function(sib) {
+					html += '<a href="' + sib.href + '">' + sib.text + '</a>';
+				});
+				html += '</div>';
+			}
+			html += '</div>';
+			
+			if (index < path.length - 1) {
+				html += '<div class="bc-sep"><i class="ti ti-chevron-right"></i></div>';
+			}
+		});
+		html += '</div>';
+
+		// 4. Inject
+		var mainContent = document.querySelector('.content-inner');
+		if (mainContent) {
+			var oldBc = document.querySelectorAll('.shr-breadcrumb, #autoBreadcrumb');
+			oldBc.forEach(e => e.remove());
+			
+			var target = mainContent.querySelector('.page-header, h2, h1, .page-container');
+			var bcDiv = document.createElement('div');
+			bcDiv.innerHTML = html;
+			
+			if (target && target.parentNode) {
+				target.parentNode.insertBefore(bcDiv.firstChild, target);
+			} else {
+				mainContent.insertBefore(bcDiv.firstChild, mainContent.firstChild);
+			}
+		}
+	})();
+
+	// ── Expand sidebar module when breadcrumb module clicked ──
+	function expandSidebarModule(moduleName) {
+		document.querySelectorAll('.nav-links > li.submenu > a').forEach(function(link) {
+			var span = link.querySelector('span.menu-text, span');
+			if (span && span.textContent.trim() === moduleName) {
+				var li = link.parentElement;
+				if (!li.classList.contains('subdrop')) li.classList.add('subdrop');
+				link.scrollIntoView({ behavior: 'smooth', block: 'center' });
+				if (document.body.classList.contains('sidebar-collapsed')) {
+					document.body.classList.remove('sidebar-collapsed');
+					document.body.classList.add('sidebar-expanded');
+					localStorage.setItem('sidebarCollapsed', 'false');
+				}
+			}
+		});
+	}
+
+	// ── Sidebar Search ────────────────────────────────────────
+	function filterSidebarMenu(query) {
+		var q = query.trim().toLowerCase();
+		var resultsBox = document.getElementById('sidebarSearchResults');
+		var searchInput = document.getElementById('sidebarSearch');
+
+		if (!q) {
+			// Restore all items
+			document.querySelectorAll('.sidebar-item').forEach(function(li) { li.style.display = ''; });
+			if (resultsBox) resultsBox.style.display = 'none';
+			return;
+		}
+
+		// Build results from all nav links
+		var results = [];
+		document.querySelectorAll('.nav-links a[href]:not([href="#"])').forEach(function(a) {
+			var text = a.querySelector('span') ? a.querySelector('span').textContent.trim() : '';
+			var href = a.getAttribute('href');
+			if (!text || !href || href === '#' || href === 'javascript:void(0);') return;
+			if (text.toLowerCase().includes(q)) {
+				// Find parent module name
+				var modLi = a.closest('.sidebar-item');
+				var modName = '';
+				if (modLi) {
+					var modSpan = modLi.querySelector(':scope > a > span.menu-text, :scope > a > span');
+					if (modSpan) modName = modSpan.textContent.trim();
+				}
+				results.push({ text: text, href: href, module: modName });
+			}
+		});
+
+		if (!resultsBox) return;
+
+		if (results.length === 0) {
+			resultsBox.innerHTML = '<div style="padding:14px 16px;font-size:.8rem;color:#94A3B8;text-align:center;">No results found</div>';
+		} else {
+			var html = '';
+			results.slice(0, 12).forEach(function(r) {
+				html += '<a href="' + r.href + '" style="display:flex;align-items:center;gap:10px;padding:9px 14px;text-decoration:none;transition:background .15s;border-radius:8px;margin:2px 4px;" onmouseover="this.style.background=\'#EFF6FF\'" onmouseout="this.style.background=\'\'">'+
+					'<i class="ti ti-point-filled" style="color:#3B82F6;font-size:.6rem;flex-shrink:0;"></i>'+
+					'<div><div style="font-size:.8125rem;font-weight:600;color:#0F172A;">' + r.text + '</div>' +
+					(r.module ? '<div style="font-size:.68rem;color:#94A3B8;">' + r.module + '</div>' : '') +
+					'</div></a>';
+			});
+			resultsBox.innerHTML = html;
+		}
+
+		// Show results
+		resultsBox.style.display = 'block';
+	}
+
+	// Close search results on outside click
+	document.addEventListener('click', function(e) {
+		var resultsBox = document.getElementById('sidebarSearchResults');
+		var searchInput = document.getElementById('sidebarSearch');
+		if (resultsBox && !resultsBox.contains(e.target) && e.target !== searchInput) {
+			resultsBox.style.display = 'none';
+			if (searchInput) searchInput.value = '';
+		}
+	});
+
+
+
+	// ── Layout & Sidebar ──────────────────────────────────────
+	(function () {
+		const body = document.body;
+		const sidebar = document.getElementById('sidebar');
+		const toggleBtn = document.getElementById('toggle_btn');
+		const overlay = document.getElementById('sidebarOverlay');
+
+		// Restore state
+		if (localStorage.getItem('sidebarCollapsed') === 'true') {
+			body.classList.remove('sidebar-expanded');
+			body.classList.add('sidebar-collapsed');
+		}
+
+		toggleBtn?.addEventListener('click', function () {
+			const isMobile = window.innerWidth <= 768;
+			if (isMobile) {
+				body.classList.toggle('sidebar-mobile-open');
+			} else {
+				if (body.classList.contains('sidebar-collapsed')) {
+					body.classList.remove('sidebar-collapsed', 'sidebar-hover');
+					body.classList.add('sidebar-expanded');
+					localStorage.setItem('sidebarCollapsed', 'false');
+				} else {
+					body.classList.remove('sidebar-expanded', 'sidebar-hover');
+					body.classList.add('sidebar-collapsed');
+					localStorage.setItem('sidebarCollapsed', 'true');
+				}
+			}
+		});
+
+		// Hover expand when collapsed
+		sidebar?.addEventListener('mouseenter', function () {
+			if (body.classList.contains('sidebar-collapsed')) {
+				body.classList.add('sidebar-hover');
+			}
+		});
+		sidebar?.addEventListener('mouseleave', function () {
+			body.classList.remove('sidebar-hover');
+		});
+
+		// Mobile overlay close
+		overlay?.addEventListener('click', function () {
+			body.classList.remove('sidebar-mobile-open');
+		});
+
+		// Submenu toggle
+		document.querySelectorAll('.sidebar-menu .submenu > a').forEach(function (link) {
+			link.addEventListener('click', function (e) {
+				e.preventDefault();
+				const parent = this.parentElement;
+				const siblings = parent.parentElement.querySelectorAll('.submenu');
+				siblings.forEach(function (s) {
+					if (s !== parent) s.classList.remove('subdrop');
+				});
+				parent.classList.toggle('subdrop');
+			});
+		});
+
+		// Profile menu
+		const profileToggle = document.getElementById('profileToggle');
+		const profileMenu = document.getElementById('profileMenu');
+		profileToggle?.addEventListener('click', function (e) {
+			e.stopPropagation();
+			profileMenu?.classList.toggle('show');
+			document.getElementById('notifMenu')?.classList.remove('show');
+		});
+
+		// Notification bell
+		const notifLink = document.getElementById('notifLink');
+		const notifMenu = document.getElementById('notifMenu');
+		notifLink?.addEventListener('click', function (e) {
+			e.stopPropagation();
+			notifMenu?.classList.toggle('show');
+			profileMenu?.classList.remove('show');
+			if (notifMenu?.classList.contains('show')) loadNotifications();
+		});
+
+		// Close dropdowns on outside click
+		document.addEventListener('click', function (e) {
+			if (!e.target.closest('.profile')) profileMenu?.classList.remove('show');
+			if (!e.target.closest('.notification')) notifMenu?.classList.remove('show');
+		});
+
+
+		// Set page title from active nav link
+		const activeLink = document.querySelector('.nav-links .active > a span, .nav-links li.active a span');
+		if (activeLink) {
+			const titleEl = document.getElementById('pageTitle');
+			if (titleEl) titleEl.textContent = activeLink.textContent.trim() || 'HRMS';
+		}
+	})();
+
+	// ── Notifications ─────────────────────────────────────────
+	function timeAgo(dateStr) {
+		const date = new Date(dateStr);
+		const seconds = Math.floor((new Date() - date) / 1000);
+		const intervals = { year:31536000, month:2592000, day:86400, hour:3600, minute:60 };
+		for (let key in intervals) {
+			const v = Math.floor(seconds / intervals[key]);
+			if (v >= 1) return v + ' ' + key + (v > 1 ? 's' : '') + ' ago';
+		}
+		return 'just now';
+	}
+
+	function loadNotifications() {
+		$.get('/Notifications/GetLatest', function (data) {
+			const count = data.length;
+			const badge = document.getElementById('notifCount');
+			const countLabel = document.getElementById('notifCountLabel');
+
+			if (count > 0) {
+				badge.style.display = 'flex';
+				badge.textContent = count > 99 ? '99+' : count;
+				if (countLabel) countLabel.textContent = count;
+			} else {
+				badge.style.display = 'none';
+				if (countLabel) countLabel.textContent = '';
+			}
+
+			let html = '';
+			if (!data || data.length === 0) {
+				html = '<div class="notif-empty">No new notifications</div>';
+			} else {
+				data.forEach(function (n) {
+					// icon + color based on ActionType
+					let iconHtml = '<img src="/img/face8.jpg" alt="avatar" />';
+					let badgeHtml = '';
+					if (n.actionType === 'Meeting') {
+						iconHtml = '<div style="width:36px;height:36px;border-radius:50%;background:#EFF6FF;display:flex;align-items:center;justify-content:center;"><i class="ti ti-calendar-event" style="color:#3B82F6;font-size:1rem;"></i></div>';
+						badgeHtml = '<span style="display:inline-block;font-size:.6rem;font-weight:700;background:#EFF6FF;color:#3B82F6;border-radius:4px;padding:1px 6px;margin-bottom:3px;">MEETING</span>';
+					} else if (n.actionType === 'Request') {
+						iconHtml = '<div style="width:36px;height:36px;border-radius:50%;background:#F0FDF4;display:flex;align-items:center;justify-content:center;"><i class="ti ti-mail" style="color:#10B981;font-size:1rem;"></i></div>';
+						badgeHtml = '<span style="display:inline-block;font-size:.6rem;font-weight:700;background:#F0FDF4;color:#10B981;border-radius:4px;padding:1px 6px;margin-bottom:3px;">REQUEST</span>';
+					}
+					html += `
+					<div class="notif-item">
+						<div class="notif-avatar">${iconHtml}</div>
+						<div class="notif-text">
+							${badgeHtml}
+							<strong>${n.title || n.employeeName || 'System'}</strong>
+							<div class="notif-message" style="white-space:pre-line;">${n.message || ''}</div>
+							${n.changedByUserName ? `<div class="notif-changedby">By: <b>${n.changedByUserName}</b></div>` : ''}
+							<small>${timeAgo(n.date)}</small>
+						</div>
+					</div>`;
+				});
+			}
+			document.getElementById('notifList').innerHTML = html;
+		}).fail(function () {
+			document.getElementById('notifList').innerHTML = '<div class="notif-empty">Unable to load</div>';
+		});
+	}
+
+	// Load on start, refresh every 60s (no popup spam)
+	loadNotifications();
+	setInterval(loadNotifications, 60000);
+
+	// ── Interactive Background Shapes ──
+	document.addEventListener('DOMContentLoaded', function() {
+		const bg = document.getElementById('interactive-bg');
+		if (!bg) return;
+
+		const colors = [
+			'rgba(16, 185, 129, 0.14)', // Emerald
+			'rgba(20, 184, 166, 0.12)', // Teal
+			'rgba(6, 182, 212, 0.12)',  // Cyan
+			'rgba(34, 211, 238, 0.10)'  // Light Cyan
+		];
+		const types = ['diamond', 'circle', 'tri'];
+
+		function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+		function renderShapes(){
+			const w = window.innerWidth;
+			const h = window.innerHeight;
+			// density scales with viewport
+			const count = clamp(Math.floor((w*h) / 42000), 28, 90);
+			let html = '';
+
+			for(let i=0;i<count;i++){
+				const t = types[Math.floor(Math.random()*types.length)];
+				const c = colors[Math.floor(Math.random()*colors.length)];
+				const size = Math.floor(18 + Math.random()*42); // 18..60
+				const left = Math.floor(Math.random()*100);
+				const top = Math.floor(Math.random()*100);
+				const delay = (Math.random()*0.9).toFixed(2);
+				const dur = (12 + Math.random()*18).toFixed(1);
+				const rot = Math.floor(Math.random()*360) + 'deg';
+				const br = Math.floor(10 + Math.random()*18) + 'px';
+				const driftX = (Math.random()*10 - 5).toFixed(1) + 'px';
+				const driftY = (Math.random()*10 - 5).toFixed(1) + 'px';
+				const hrot = (Math.random()*30 - 15).toFixed(1) + 'deg';
+
+				html += `<div class="bg-shape ${t}" style="
+					--bg:${c};
+					--r:${br};
+					--rot:${rot};
+					--x:0px; --y:0px;
+					--hx:0px; --hy:0px; --hrot:${hrot};
+					--op:${(0.26 + Math.random()*0.22).toFixed(2)};
+					width:${size}px;height:${size}px;
+					left:${left}%;top:${top}%;
+					animation:bg-drift ${dur}s ease-in-out ${delay}s infinite;
+				"></div>`;
+			}
+			bg.innerHTML = html;
+		}
+
+		renderShapes();
+		window.addEventListener('resize', function(){
+			clearTimeout(window.__bgResizeT);
+			window.__bgResizeT = setTimeout(renderShapes, 200);
+		});
+
+		// Cursor "magnet" effect (subtle)
+		let mx = -9999, my = -9999, raf = null;
+		window.addEventListener('mousemove', function(e){
+			mx = e.clientX; my = e.clientY;
+			if (raf) return;
+			raf = requestAnimationFrame(function(){
+				raf = null;
+				const shapes = bg.querySelectorAll('.bg-shape');
+				shapes.forEach(function(el){
+					const r = el.getBoundingClientRect();
+					const cx = r.left + r.width/2;
+					const cy = r.top + r.height/2;
+					const dx = mx - cx;
+					const dy = my - cy;
+					const dist = Math.sqrt(dx*dx + dy*dy);
+					// within radius, nudge
+					const radius = 180;
+					if (dist < radius){
+						const strength = (1 - dist/radius) * 10; // px
+						el.style.setProperty('--hx', (dx/dist*strength).toFixed(2) + 'px');
+						el.style.setProperty('--hy', (dy/dist*strength).toFixed(2) + 'px');
+					}else{
+						el.style.setProperty('--hx', '0px');
+						el.style.setProperty('--hy', '0px');
+					}
+				});
+			});
+		}, { passive:true });
+	});
+	</script>
+
+	@RenderSection("Scripts", required: false)
+
+<!-- ── HRMS Chatbot ── -->
+<style>
+#hrmsChatBtn{position:fixed;bottom:24px;right:24px;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#1B2850);border:none;color:#fff;font-size:1.3rem;cursor:pointer;box-shadow:0 4px 16px rgba(59,130,246,.45);z-index:9000;display:flex;align-items:center;justify-content:center;transition:transform .2s;}
+#hrmsChatBtn:hover{transform:scale(1.1);}
+#hrmsChatBox{position:fixed;bottom:86px;right:24px;width:360px;max-width:calc(100vw - 32px);background:#fff;border-radius:16px;box-shadow:0 8px 40px rgba(15,23,42,0.18);z-index:9000;display:none;flex-direction:column;overflow:hidden;border:1px solid #E5E7EB;}
+#hrmsChatBox.open{display:flex;}
+.chat-hdr{background:linear-gradient(135deg,#1B2850,#2D4A8A);padding:14px 16px;display:flex;align-items:center;gap:10px;}
+.chat-hdr-av{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;}
+.chat-hdr-info{flex:1;}
+.chat-hdr-title{color:#fff;font-weight:700;font-size:.88rem;}
+.chat-hdr-sub{color:rgba(255,255,255,.6);font-size:.68rem;margin-top:1px;}
+.chat-close{background:none;border:none;color:rgba(255,255,255,.7);font-size:1.2rem;cursor:pointer;padding:0;line-height:1;}
+.chat-close:hover{color:#fff;}
+.chat-msgs{flex:1;max-height:320px;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:10px;background:#F9FAFB;}
+.chat-msgs::-webkit-scrollbar{width:4px;}
+.chat-msgs::-webkit-scrollbar-thumb{background:#E5E7EB;border-radius:4px;}
+.chat-msg{max-width:85%;padding:9px 13px;border-radius:12px;font-size:.8rem;line-height:1.5;word-break:break-word;}
+.chat-msg.bot{background:#fff;border:1px solid #E5E7EB;color:#374151;border-radius:12px 12px 12px 2px;align-self:flex-start;}
+.chat-msg.user{background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;border-radius:12px 12px 2px 12px;align-self:flex-end;}
+.chat-typing{display:none;align-self:flex-start;padding:9px 14px;background:#fff;border:1px solid #E5E7EB;border-radius:12px;gap:4px;align-items:center;}
+.chat-typing span{width:6px;height:6px;border-radius:50%;background:#9CA3AF;display:inline-block;animation:chatDot 1.2s infinite;}
+.chat-typing span:nth-child(2){animation-delay:.2s;}
+.chat-typing span:nth-child(3){animation-delay:.4s;}
+@@keyframes chatDot{0%,80%,100%{transform:scale(0.7);opacity:.5;}40%{transform:scale(1);opacity:1;}}
+.chat-chips{display:flex;flex-wrap:wrap;gap:5px;padding:8px 14px;}
+.chat-chip{font-size:.68rem;padding:4px 10px;border-radius:20px;background:#EFF6FF;color:#3B82F6;border:1px solid #BFDBFE;cursor:pointer;transition:all .15s;}
+.chat-chip:hover{background:#3B82F6;color:#fff;}
+.chat-input-row{display:flex;padding:10px 12px;gap:8px;border-top:1px solid #F3F4F6;background:#fff;}
+.chat-input{flex:1;border:1.5px solid #E5E7EB;border-radius:9px;padding:8px 12px;font-size:.82rem;outline:none;font-family:inherit;transition:border-color .2s;}
+.chat-input:focus{border-color:#3B82F6;}
+.chat-send{width:36px;height:36px;border-radius:9px;background:#3B82F6;border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s;}
+.chat-send:hover{background:#2563EB;}
+</style>
+
+<button id="hrmsChatBtn" onclick="toggleHrmsChat()" title="HRMS Assistant">
+    <i class="ti ti-message-chatbot"></i>
+</button>
+
+<div id="hrmsChatBox">
+    <div class="chat-hdr">
+        <div class="chat-hdr-av"><i class="ti ti-robot" style="font-size:1.1rem;color:#fff;"></i></div>
+        <div class="chat-hdr-info">
+            <div class="chat-hdr-title">HRMS Assistant</div>
+            <div class="chat-hdr-sub">Ask me anything</div>
+        </div>
+        <button class="chat-close" onclick="toggleHrmsChat()">&times;</button>
+    </div>
+    <div class="chat-msgs" id="hrmsChatMsgs">
+        <div class="chat-msg bot">👋 Hi! I'm your HRMS assistant.<br/>Type <b>help</b> to see what I can do.</div>
+    </div>
+    <div class="chat-typing" id="hrmsChatTyping"><span></span><span></span><span></span></div>
+    <div class="chat-chips" id="hrmsChatChips">
+        <span class="chat-chip" onclick="hrmsChip(this)">My notifications today</span>
+        <span class="chat-chip" onclick="hrmsChip(this)">My leave balance</span>
+        <span class="chat-chip" onclick="hrmsChip(this)">My attendance today</span>
+        <span class="chat-chip" onclick="hrmsChip(this)">HR notifications</span>
+    </div>
+    <div class="chat-input-row">
+        <input class="chat-input" id="hrmsChatInput" placeholder="Ask a question..." onkeydown="if(event.key==='Enter')hrmsSend()" />
+        <button class="chat-send" onclick="hrmsSend()"><i class="ti ti-send" style="font-size:.9rem;"></i></button>
+    </div>
+</div>
+
+<script>
+function toggleHrmsChat(){
+    var b=document.getElementById('hrmsChatBox');
+    b.classList.toggle('open');
+    if(b.classList.contains('open')) document.getElementById('hrmsChatInput').focus();
+}
+function hrmsChip(el){ document.getElementById('hrmsChatInput').value=el.textContent; hrmsSend(); }
+function hrmsSend(){
+    var inp=document.getElementById('hrmsChatInput');
+    var msg=inp.value.trim(); if(!msg) return;
+    hrmsAppend(msg,'user'); inp.value='';
+    document.getElementById('hrmsChatChips').style.display='none';
+    hrmsTyping(true);
+    fetch('/Chatbot/Ask',{method:'POST',headers:{'Content-Type':'application/json','RequestVerificationToken':document.querySelector('meta[name="RequestVerificationToken"]')?.content||''},credentials:'same-origin',body:JSON.stringify({message:msg})})
+    .then(r=>r.json()).then(d=>{hrmsTyping(false);hrmsAppend(d.reply,'bot');})
+    .catch(()=>{hrmsTyping(false);hrmsAppend('⚠️ Something went wrong.','bot');});
+}
+function hrmsAppend(text,type){
+    var c=document.getElementById('hrmsChatMsgs');
+    var d=document.createElement('div'); d.className='chat-msg '+type; d.innerHTML=text;
+    c.appendChild(d); c.scrollTop=c.scrollHeight;
+}
+function hrmsTyping(show){
+    var t=document.getElementById('hrmsChatTyping'); t.style.display=show?'flex':'none';
+    if(show){var c=document.getElementById('hrmsChatMsgs');c.scrollTop=c.scrollHeight;}
+}
+</script>
+</body>
+</html>

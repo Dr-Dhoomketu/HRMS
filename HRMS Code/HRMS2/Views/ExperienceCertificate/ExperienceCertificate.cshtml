@@ -1,0 +1,98 @@
+﻿@model ExperienceCertificateVM
+@{
+    Layout = null;
+}
+
+<style>
+    body {
+        font-family: "Times New Roman", serif;
+        font-size: 20px;
+    }
+
+    .certificate {
+        width: 210mm;
+        height: 297mm;
+        padding: 40mm 30mm;
+        box-sizing: border-box;
+    }
+
+    .cert-date {
+        text-align: right;
+        margin-bottom: 40px;
+    }
+
+    h1 {
+        text-align: center;
+        font-size: 28px;
+        margin-bottom: 30px;
+    }
+
+    h3 {
+        text-align: center;
+        font-size: 20px;
+        margin-bottom: 40px;
+    }
+
+    p {
+        line-height: 1.8;
+        text-align: justify;
+        margin-bottom: 20px;
+    }
+
+    .line {
+        border-bottom: 1px solid #000;
+        padding: 0 10px;
+        display: inline-block;
+        min-width: 120px;
+        text-align: center;
+    }
+</style>
+
+<div class="certificate">
+
+    <div class="cert-date">
+        Date: <span class="line">@Model.CertificateDate?.ToString("dd-MM-yyyy")</span>
+    </div>
+
+    <h1>EXPERIENCE CERTIFICATE</h1>
+    <h3>TO WHOM SO EVER IT MAY CONCERN</h3>
+
+    <p>
+        It is to certify that Mr.
+        <span class="line">@Model.EmployeeName</span>,
+        ID
+        <span class="line">@Model.EmployeeCode</span>
+        with Indian passport number
+        <span class="line">@Model.PassportNumber</span>
+        has been worked in our organization since
+        <span class="line">@Model.FromDate?.ToString("dd-MM-yyyy")</span>
+        to
+        <span class="line">@Model.ToDate?.ToString("dd-MM-yyyy")</span>
+        as
+        <span class="line">@Model.Designation</span>
+        at
+        <span class="line">@Model.CompanyName</span>
+        during the period.
+    </p>
+
+    <p>
+        During in this tenure of his work he remained involved in his work dedicated.
+        We found him pretty active whatever task we have given.
+        He is professionally sound, hardworking and a devoted staff.
+    </p>
+
+    <p>
+        He is leaving job only on his own decision and for attempting opportunities
+        with a better profile.
+    </p>
+
+    <p>We wish him all the best in his future endeavor.</p>
+
+    <br /><br />
+
+    <p>Sincerely,</p>
+    <p>@Model.SignatoryName</p>
+    <p>@Model.SignatoryCompany</p>
+    <p>@Model.SignatoryLocation</p>
+
+</div>

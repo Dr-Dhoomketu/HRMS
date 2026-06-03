@@ -1,0 +1,93 @@
+﻿@model HRMS2.Models.ApplicationLicense
+
+<link href="https://fonts.googleapis.com/css2?family=Lato&display=swap" rel="stylesheet">
+
+
+<div class="container">
+    <h2>Edit Application License</h2>
+
+    <form asp-action="Edit" method="post" class="job-form">
+
+        <!-- Hidden ID -->
+        <input type="hidden" asp-for="LicenseID" />
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="CorporateCode">Corporate Code</label>
+                <input asp-for="CorporateCode" class="form-control" readonly />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="LicenseCode">License Code</label>
+                <input asp-for="LicenseCode" class="form-control" readonly />
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="NumberOfUsers">Number Of License</label>
+                <input asp-for="NumberOfUsers" class="form-control" />
+                <span asp-validation-for="NumberOfUsers" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="AnnualRenewalDate">Annual Renewal Date</label>
+                <input asp-for="AnnualRenewalDate" type="date" class="form-control" />
+                <span asp-validation-for="AnnualRenewalDate" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="IssueDate">Issue Date</label>
+                <input asp-for="IssueDate" type="date" class="form-control" />
+                <span asp-validation-for="IssueDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ExpiryDate">Expiry Date</label>
+                <input asp-for="ExpiryDate" type="date" class="form-control" />
+                <span asp-validation-for="ExpiryDate" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="NumberOfLicenseDays">Number Of New License</label>
+                <input asp-for="NumberOfLicenseDays" class="form-control" />
+                <span asp-validation-for="NumberOfLicenseDays" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="No_Of_Company">No Of Company</label>
+                <input asp-for="No_Of_Company" class="form-control" type="number" maxlength="3" />
+                <span asp-validation-for="No_Of_Company" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="IsActive">Active</label>
+                <select asp-for="IsActive" class="form-control">
+                    <option value="true" selected="@Model.IsActive">Active</option>
+                    <option value="false" selected="@(Model.IsActive == false)">Inactive</option>
+                </select>
+                <span asp-validation-for="IsActive" class="text-danger"></span>
+            </div>
+        </div>
+
+        <br />
+
+        <div class="form-row">
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">Update</button>
+            </div>
+
+            <div class="form-group">
+                <a asp-action="List" class="btn btn-secondary">Cancel</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

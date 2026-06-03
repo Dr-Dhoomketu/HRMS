@@ -1,0 +1,187 @@
+﻿@* @model System.Data.DataTable
+
+@{
+    ViewData["Title"] = "Saudization Report";
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="container mt-4">
+
+    <h2 class="mb-3">Saudization Report</h2>
+
+    <!-- ================= FILTER ================= -->
+    <form method="get" class="row g-3 mb-3">
+
+        <div class="col-md-4">
+            <label>Company</label>
+            <select name="company" class="form-control">
+                <option value="">-- All Companies --</option>
+                @foreach (System.Data.DataRow r in ViewBag.Companies.Rows)
+                {
+                    <option value="@r["CompanyID"]"
+                            selected="@(Context.Request.Query["company"] == r["CompanyID"].ToString())">
+                        @r["CompanyName"]
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label>Location</label>
+            <select name="location" class="form-control">
+                <option value="">-- All Locations --</option>
+                @foreach (System.Data.DataRow r in ViewBag.Locations.Rows)
+                {
+                    <option value="@r["LocationID"]"
+                            selected="@(Context.Request.Query["location"] == r["LocationID"].ToString())">
+                        @r["LocationName"]
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary me-2">Filter</button>
+            <a asp-action="Index" class="btn btn-secondary">Reset</a>
+            <a asp-action="ExportSaudizationReport" class="btn btn-success">Export All to Excel</a>
+        </div>
+
+    </form>
+
+    <!-- ================= GRID ================= -->
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                @foreach (System.Data.DataColumn col in Model.Columns)
+                {
+                    <th>@col.ColumnName</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Rows.Count > 0)
+            {
+                foreach (System.Data.DataRow row in Model.Rows)
+                {
+                    <tr>
+                        @foreach (var item in row.ItemArray)
+                        {
+                            <td>@item</td>
+                        }
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="@Model.Columns.Count" class="text-center text-danger">
+                        No records found
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>
+ *@
+
+@{
+    ViewData["Title"] = "Saudization Report";
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="container mt-4">
+
+    <h2 class="mb-3">Saudization Report</h2>
+
+    <!-- FILTER -->
+    <form method="get" class="row g-3 mb-3">
+
+        <div class="col-md-4">
+            <label>Company</label>
+            <select name="company" class="form-control">
+                <option value="">-- All Companies --</option>
+                @foreach (var c in ViewBag.Companies)
+                {
+                    <option value="@c.CompanyId"
+                            selected="@(Context.Request.Query["company"] == c.CompanyId.ToString())">
+                        @c.CompanyName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label>Location</label>
+            <select name="location" class="form-control">
+                <option value="">-- All Locations --</option>
+                @foreach (var l in ViewBag.Locations)
+                {
+                    <option value="@l.LocationId"
+                            selected="@(Context.Request.Query["location"] == l.LocationId.ToString())">
+                        @l.LocationName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary me-2">Filter</button>
+            <a asp-action="Index" class="btn btn-secondary me-2">Reset</a>
+            <a asp-action="ExportSaudizationReport"
+               asp-route-company="@Context.Request.Query["company"]"
+               asp-route-location="@Context.Request.Query["location"]"
+               class="btn btn-success">
+                Export to Excel
+            </a>
+        </div>
+    </form>
+
+    <!-- GRID -->
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Company</th>
+                <th>Location</th>
+                <th>Total Employees</th>
+                <th>Saudi Employees</th>
+                <th>Non-Saudi Employees</th>
+                <th>Saudization %</th>
+                <th>Target %</th>
+                <th>Compliance Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (ViewBag.Data != null && ViewBag.Data.Count > 0)
+            {
+                foreach (var row in ViewBag.Data)
+                {
+                    <tr>
+                        <td>@row.CompanyName</td>
+                        <td>@row.LocationName</td>
+                        <td>@row.TotalEmployees</td>
+                        <td>@row.SaudiEmployees</td>
+                        <td>@row.NonSaudiEmployees</td>
+                        <td>@row.SaudizationPercent</td>
+                        <td>@row.TargetPercent</td>
+                        <td class="fw-bold"
+                            style="color:@(row.ComplianceStatus == "Compliant" ? "green" : "red")">
+                            @row.ComplianceStatus
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="8" class="text-center text-danger">
+                        No records found
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>

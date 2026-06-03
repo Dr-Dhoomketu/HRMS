@@ -1,0 +1,193 @@
+﻿@model HRMS2.Models.LeaveApply
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        <i class="ti ti-alert-circle" style="margin-right:6px;"></i>@TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<nav class="shr-breadcrumb">
+    <a href="/Home/Index"><i class="ti ti-home" style="font-size:.8rem"></i></a>
+    <span class="sep"><i class="ti ti-chevron-right"></i></span>
+    <a href="/LeaveApply/List">Leave Applications</a>
+    <span class="sep"><i class="ti ti-chevron-right"></i></span>
+    <span class="cur">Apply Leave</span>
+</nav>
+
+<div class="page-header">
+    <div>
+        <h2>Leave Application</h2>
+        <p style="font-size:.78rem;color:#6B7280;margin-top:2px;">Submit a new leave request</p>
+    </div>
+    <a asp-action="List" class="btn btn-secondary btn-sm"><i class="ti ti-arrow-left"></i> Back to List</a>
+</div>
+
+<!-- Leave Balance Cards -->
+<div class="row mb-4" id="leaveBalanceContainer">
+    @if (ViewBag.LeaveBalances != null && ViewBag.LeaveBalances.Count > 0)
+    {
+        var balColors = new[]{"#3B82F6","#22C55E","#3B82F6","#8B5CF6","#F59E0B"};
+        int bci = 0;
+        foreach (var item in ViewBag.LeaveBalances)
+        {
+            var bc = balColors[bci % balColors.Length]; bci++;
+            <div class="col-md-3 col-sm-6 mb-3">
+                <div class="card" style="border-top:3px solid @bc !important;text-align:center;padding:14px;">
+                    <div style="font-size:.72rem;color:#6B7280;font-weight:600;text-transform:uppercase;letter-spacing:.05em;">@item.LeaveName</div>
+                    <div style="font-size:1.75rem;font-weight:800;color:@bc;margin-top:4px;">@item.LeaveCount</div>
+                    <div style="font-size:.68rem;color:#9CA3AF;margin-top:2px;">Days Available</div>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<!-- Form -->
+<div class="section-card">
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        <div class="row g-3">
+            <!-- Employee -->
+            <div class="col-md-6">
+                <label class="form-label">Employee <span style="color:#EF4444;">*</span></label>
+                @if (ViewBag.Employees != null && ViewBag.Employees.Count >= 1)
+                {
+                    <select asp-for="EmployeeID" class="form-select" id="ddlEmployee" asp-items="@(ViewBag.Employees)">
+                        <option value="">-- Select Employee --</option>
+                    </select>
+                }
+                else
+                {
+                    <input asp-for="EmployeeID" class="form-control" readonly value="@ViewBag.EmployeeCode" />
+                }
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Employee Name</label>
+                <input asp-for="EmployeeName" class="form-control" readonly id="txtEmployeeName" value="@ViewBag.EmployeeName" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Department</label>
+                <input type="text" class="form-control" readonly id="txtDepartment" value="@ViewBag.Department" />
+                <input type="hidden" asp-for="DepartmentID" id="hdnDepartmentID" value="@ViewBag.DepartmentId" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Leave Type <span style="color:#EF4444;">*</span></label>
+                <select asp-for="LeaveTypeID" class="form-select" asp-items="@(ViewBag.LeaveTypes)">
+                    <option value="">-- Select Leave Type --</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Start Date <span style="color:#EF4444;">*</span></label>
+                <input asp-for="StartDate" type="date" class="form-control" />
+                <span asp-validation-for="StartDate" style="color:#EF4444;font-size:.75rem;"></span>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">End Date <span style="color:#EF4444;">*</span></label>
+                <input asp-for="EndDate" type="date" class="form-control" />
+                <span asp-validation-for="EndDate" style="color:#EF4444;font-size:.75rem;"></span>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Day Type</label>
+                <div style="display:flex;gap:20px;padding:10px 0;">
+                    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.8125rem;color:#374151;">
+                        <input asp-for="DayType" type="radio" value="Full" style="accent-color:#3B82F6;" /> Full Day
+                    </label>
+                    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.8125rem;color:#374151;">
+                        <input asp-for="DayType" type="radio" value="Half" style="accent-color:#3B82F6;" /> Half Day
+                    </label>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Half Day Type</label>
+                <select asp-for="HalfDayType" class="form-select">
+                    <option value="">-- Select --</option>
+                    <option value="Morning">Morning</option>
+                    <option value="Afternoon">Afternoon</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Duration (Days)</label>
+                <input type="text" id="txtTotalDays" class="form-control" readonly style="background:#F9FAFB;" />
+                <input type="hidden" id="Duration" name="Duration" />
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Attachment</label>
+                <input asp-for="AttachmentFile" type="file" class="form-control" />
+            </div>
+            <div class="col-md-12">
+                <label class="form-label">Reason for Leave</label>
+                <textarea asp-for="Reason" class="form-control" rows="3" placeholder="Enter reason..."></textarea>
+            </div>
+            <div class="col-md-12" style="display:flex;gap:10px;padding-top:8px;">
+                <button type="submit" class="btn-add"><i class="ti ti-send"></i> Submit Application</button>
+                <a asp-action="List" class="btn btn-secondary"><i class="ti ti-x"></i> Cancel</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+<script>
+$(document).ready(function () {
+    if ($('#ddlEmployee').length) {
+        $('#ddlEmployee').select2({ width: '100%', theme: 'bootstrap-5' });
+    }
+    var selectedEmp = '@ViewBag.SelectedEmployee';
+    if (selectedEmp && $('#ddlEmployee').length) {
+        $('#ddlEmployee').val(selectedEmp).trigger('change');
+    }
+    $('#ddlEmployee').on('change', function () {
+        var empCode = $(this).val();
+        if (!empCode) { resetEmployeeDetails(); return; }
+        loadEmployeeData(empCode);
+    });
+    function loadEmployeeData(empCode) {
+        $.get('/LeaveApply/GetEmployeeDetailsByCode', { empCode: empCode }, function (data) {
+            if (!data) return;
+            $('#txtEmployeeName').val(data.fullName);
+            $('#txtDepartment').val(data.department);
+            $('#hdnDepartmentID').val(data.departmentId);
+        });
+        $.get('/LeaveApply/GetLeaveBalance', { empCode: empCode }, function (balances) {
+            var colors = ['#3B82F6','#22C55E','#3B82F6','#8B5CF6','#F59E0B'];
+            var html = '';
+            if (balances && balances.length > 0) {
+                balances.forEach(function(b, i) {
+                    var c = colors[i % colors.length];
+                    html += '<div class="col-md-3 col-sm-6 mb-3"><div class="card" style="border-top:3px solid '+c+' !important;text-align:center;padding:14px;"><div style="font-size:.72rem;color:#6B7280;font-weight:600;text-transform:uppercase;">'+b.leaveName+'</div><div style="font-size:1.75rem;font-weight:800;color:'+c+';margin-top:4px;">'+b.leaveCount+'</div><div style="font-size:.68rem;color:#9CA3AF;margin-top:2px;">Days Available</div></div></div>';
+                });
+            } else {
+                html = '<div class="col-12"><div class="alert alert-warning">No leave balance available.</div></div>';
+            }
+            $('#leaveBalanceContainer').html(html);
+        });
+    }
+    function resetEmployeeDetails() {
+        $('#txtEmployeeName').val('');
+        $('#txtDepartment').val('');
+        $('#hdnDepartmentID').val('');
+        $('#leaveBalanceContainer').html('');
+    }
+    $('#HalfDayType').prop('disabled', true);
+    $('input[name="DayType"]').on('change', function () {
+        if ($(this).val() === 'Half') { $('#HalfDayType').prop('disabled', false); }
+        else { $('#HalfDayType').prop('disabled', true).val(''); }
+        calculateDays();
+    });
+    $('#StartDate, #EndDate').on('change', calculateDays);
+    $('#HalfDayType').on('change', calculateDays);
+    function calculateDays() {
+        var start = $('#StartDate').val(), end = $('#EndDate').val();
+        var dayType = $('input[name="DayType"]:checked').val();
+        if (!start || !end) { $('#txtTotalDays').val(''); $('#Duration').val(''); return; }
+        var sDate = new Date(start), eDate = new Date(end);
+        if (eDate < sDate) { $('#txtTotalDays').val('0'); $('#Duration').val('0'); return; }
+        var totalDays = ((eDate - sDate) / (1000*60*60*24)) + 1;
+        var duration = (dayType === 'Half') ? totalDays * 0.5 : totalDays;
+        $('#txtTotalDays').val(duration);
+        $('#Duration').val(duration);
+    }
+});
+</script>
+}

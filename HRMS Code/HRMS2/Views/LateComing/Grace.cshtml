@@ -1,0 +1,93 @@
+﻿@model IEnumerable<GracePeriod>
+@{
+	ViewData["Title"] = "Grace Periods";
+}
+@if (TempData["SuccessMessage"] != null)
+{
+	<div class="alert alert-success alert-dismissible fade show" role="alert">
+		@TempData["SuccessMessage"]
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+	</div>
+}
+<div class="container-xxl">
+	<div class="page-header">
+		<h2 class="fw-bold">Grace Period</h2>
+		<a asp-action="Index" class="btn btn-primary"><i class="bi bi-pencil-square"></i> Edit Policy</a>
+	</div>
+	<div class="table-responsive">
+		<table class="dataTableEnable" style="width:100%">
+			<thead>
+				<tr>
+					<th>EmployeeId</th>
+					<th>Grace</th>
+					<th>Temporary Grace</th>
+					<th>Temporary Grace From Date</th>
+					<th>Temporary Grace To Date</th>
+					<th>Late Duration</th>
+					<th>Attendance Deduction</th>
+					<th>Leave Deduction</th>
+					<th>Status</th>
+				</tr>
+			</thead>
+			<tbody>
+				@foreach (var item in Model)
+				{
+					<tr>
+						<td>
+							@item.Employee?.GetFullName()
+							<br />
+							<small class="text-muted">(@item.Employee.EmployeeCode)</small>
+						</td>
+						<td>@item.Grace</td>
+						<td>@item.TempGrace</td>
+						<td>@item.TempGraceFromDate?.ToString("dd-MM-yyyy")</td>
+						<td>@item.TempGraceToDate?.ToString("dd-MM-yyyy")</td>
+						<td>@item.LateDuration</td>
+						<td>@item.AttendanceDeducted</td>
+						<td>@item.LeaveDeducted</td>
+						<td>
+							<div class="form-check form-switch">
+								<input class="form-check-input status-toggle"
+									   type="checkbox"
+									   data-id="@item.Id"
+								@(item.IsActive ? "checked" : "") />
+							</div>
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+</div>
+
+@section Scripts {
+	<script>
+		$(document).on("change", ".status-toggle", function () {
+			var checkbox = $(this);
+			var id = checkbox.data("id");
+			var isActive = checkbox.is(":checked");
+
+			$.ajax({
+				url: '/Grace/ToggleStatus',
+				type: 'POST',
+				data: {
+					id: id,
+					isActive: isActive
+				},
+				success: function (res) {
+					if (res.success) {
+						// optional toast
+						console.log("Status updated");
+					} else {
+						alert("Failed to update");
+						checkbox.prop("checked", !isActive); // revert
+					}
+				},
+				error: function () {
+					alert("Error occurred");
+					checkbox.prop("checked", !isActive); // revert
+				}
+			});
+		});
+	</script>
+}

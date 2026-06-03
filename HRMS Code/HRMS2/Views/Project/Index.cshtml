@@ -1,0 +1,99 @@
+﻿@model IEnumerable<HRMS2.Models.ProjectMaster>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="page-container">
+    @{
+        var empNames = ViewBag.EmpNames as Dictionary<string, string>;
+    }
+
+    <!-- Header -->
+    <div class="page-header">
+        <h2>Projects</h2>
+        @if (ViewBag.CanAdd)
+        {
+            <a asp-action="Create" class="btn-add">+ Add Project</a>
+        }
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+        <table class="custom-table dataTableEnable">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Description</th>
+                    <th>Company</th>
+                    <th>Location</th>
+                    <th>Manager</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.ProjectCode</td>
+                        <td>@item.ProjectDescription</td>
+                        <td>@item.Company?.CompanyName</td>
+                        <td>@item.Location?.LocationName</td>
+                        @* <td>
+                            @(empNames != null && empNames.ContainsKey(item.ProjectManager)
+                                                    ? empNames[item.ProjectManager]
+                                                    : item.ProjectManager)
+                    </td> *@
+
+                        <td>
+                            @(!string.IsNullOrEmpty(item.ProjectManager)
+                              && empNames != null
+                              && empNames.ContainsKey(item.ProjectManager)
+                              ? empNames[item.ProjectManager]
+                              : (item.ProjectManager ?? "-")
+                              )
+                          </td>
+
+                        @* <td>@item.ProjectManager</td> *@
+                        <td>@(item.StartDate?.ToString("dd-MMM-yyyy"))</td>
+                        <td>@(item.EndDate?.ToString("dd-MMM-yyyy"))</td>
+                        <td class="@(item.IsActive ? "status-active" : "status-inactive")">
+                            @(item.IsActive ? "Active" : "Inactive")
+                        </td>
+                        <td class="table-actions">
+                            @if (ViewBag.CanEdit)
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.ProjectId">
+                                    <i data-feather="edit"></i>
+                                </a>
+                            }
+                            @* @if (ViewBag.CanDelete)
+                            {
+                                <a asp-action="Delete" asp-route-id="@item.ProjectId"
+                                   class="delete-btn"
+                                   onclick="return confirm('Are you sure you want to delete this project?');">
+                                    <i data-feather="trash-2"></i>
+                                </a>
+                            } *@
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/feather-icons"></script>
+<script>
+    feather.replace();
+</script>

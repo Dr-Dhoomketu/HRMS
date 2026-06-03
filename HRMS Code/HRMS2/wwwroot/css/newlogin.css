@@ -1,0 +1,12 @@
+﻿
+@media (max-width: 900px) {
+    .hero {
+        justify-content: center;
+    }
+
+    .login-card {
+        width: 100%;
+        max-width: 450px;
+        background-color: white;
+    }
+}

@@ -1,0 +1,93 @@
+﻿@model IEnumerable<HRMS2.Models.CorporateMaster>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="page-container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <h2>Corporate List</h2>
+        @if (ViewBag.CanAdd && !ViewBag.HasActiveCorporate)
+        {
+            <a asp-action="Create" class="btn-add">+ Add Corporate</a>
+        }
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+        <table class="custom-table dataTableEnable">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Logo</th>
+                    <th>From Date</th>
+                    <th>To Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.CorporateCode</td>
+                        <td>@item.CorporateName</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.CorporateLogo))
+                            {
+                                <img src="@item.CorporateLogo" alt="Logo" width="60" height="40"
+                                     style="object-fit:contain; border-radius:4px;" />
+                            }
+                        </td>
+                        <td>@item.FromDate?.ToString("dd-MM-yyyy")</td>
+                        <td>@item.ToDate?.ToString("dd-MM-yyyy")</td>
+                       
+                        <td class="@(item.IsActive ? "status-active" : "status-inactive")">
+                            @(item.IsActive ? "Active" : "Inactive")
+                        </td>
+                        <td class="table-actions">
+                            @* @if (ViewBag.CanEdit)
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.CorporateId" title="Edit">
+                                    <i data-feather="edit"></i>
+                                </a>
+                            } *@
+                            @if (ViewBag.CanEdit && !(ViewBag.RestrictedEditIds as List<int>).Contains(item.CorporateId))
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.CorporateId" title="Edit">
+                                    <i data-feather="edit"></i>
+                                </a>
+                            }
+                            else
+                            {
+                                <i class="fa fa-edit text-muted" title="Inactive duplicate - cannot edit"></i>
+                            }
+                            @if (ViewBag.CanDelete)
+                            {
+                                @* <a asp-action="Delete" asp-route-id="@item.CorporateId" class="delete-btn" title="Delete"
+                                   onclick="return confirm('Are you sure you want to delete this Corporate?');">
+                                    <i data-feather="trash-2"></i>
+                                </a> *@
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/feather-icons"></script>
+<script>
+    feather.replace();
+</script>

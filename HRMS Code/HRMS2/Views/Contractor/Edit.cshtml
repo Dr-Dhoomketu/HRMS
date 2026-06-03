@@ -1,0 +1,247 @@
+﻿@model HRMS2.Models.ContractorMaster
+
+<link href="https://fonts.googleapis.com/css2?family=Lato&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+    .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .checkbox-row {
+        display: flex;
+        gap: 30px;
+        flex-wrap: wrap;
+    }
+</style>
+
+<div class="container">
+    <h2>Edit Contractor</h2>
+
+    <form asp-action="Edit" method="post" enctype="multipart/form-data" class="job-form">
+        <!-- Hidden Id -->
+        <input type="hidden" asp-for="ContractorId" />
+        <input type="hidden" asp-for="ContractFilePath" />
+
+        <div class="form-row">
+            @* <div class="form-group col-md-6">
+                <label asp-for="Ref_LocationId">Location</label>
+                <select asp-for="Ref_LocationId" class="form-control" asp-items="@(new SelectList(ViewBag.Locations, "LocationId", "LocationName", Model.Ref_LocationId))">
+                    <option value="">-- Select Location --</option>
+                </select>
+                <span asp-validation-for="Ref_LocationId" class="text-danger"></span>
+            </div> *@
+            <div class="form-group col-md-6">
+                <label asp-for="ContractorCompanyName">Contractor Company Name</label>
+                <input asp-for="ContractorCompanyName" class="form-control" placeholder="Enter Contractor Company Name" />
+                <span asp-validation-for="ContractorCompanyName" class="text-danger"></span>
+            </div>
+            <div class="form-group col-md-6">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="AgreementNumber">Agreement Number</label>
+                <input asp-for="AgreementNumber" class="form-control" placeholder="Agreement Number" />
+                <span asp-validation-for="AgreementNumber" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="ContractFile">Contract Upload File</label>
+                <input asp-for="ContractFile" type="file" class="form-control" />
+                @if (Model != null && !string.IsNullOrEmpty(Model.ContractFilePath))
+                {
+                    <div class="mt-2">
+                        <label>Current File:</label>
+                        <a href="@Url.Content(Model.ContractFilePath)" target="_blank">
+                            @Model.ContractFilePath
+                        </a>
+                    </div>
+                }
+                <span asp-validation-for="ContractFile" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="ContractorCode">Contractor Code</label>
+                <input asp-for="ContractorCode" class="form-control" placeholder="Enter Contractor Code" readonly/>
+                <span asp-validation-for="ContractorCode" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="ContractorName">Contractor Name</label>
+                <select asp-for="ContractorName" class="form-control"
+                        asp-items="@(new SelectList(ViewBag.ContractorEmployees, "FullName", "FullName"))">
+                    <option value="">-- Select Contractor Name --</option>
+                </select>
+                <span asp-validation-for="ContractorName" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="ContactPerson">Contact Person</label>
+                <input asp-for="ContactPerson" class="form-control" placeholder="Enter Contact Person" required />
+            </div>
+            <div class="form-group col-md-6">
+                <label asp-for="ContactNumber">Contact Number</label>
+                <input asp-for="ContactNumber" class="form-control" placeholder="Enter Contact Number" required />
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="Email"></label>
+                <input asp-for="Email" class="form-control" placeholder="Enter Email" required />
+            </div>
+            <div class="form-group col-md-6">
+                <label asp-for="Address"></label>
+                <input asp-for="Address" class="form-control" placeholder="Enter Address" />
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="GSTNumber">GST Number</label>
+                <input asp-for="GSTNumber" class="form-control" placeholder="Enter GST Number" required />
+            </div>
+            <div class="form-group col-md-6">
+                <label asp-for="PANNumber">PAN Number</label>
+                <input asp-for="PANNumber" class="form-control" placeholder="Enter PAN Number" required />
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="FromDate" class="required">From Date</label>
+                <input asp-for="FromDate" type="date" class="form-control" required/>
+            </div>
+            <div class="form-group col-md-6">
+                <label asp-for="ToDate">To Date</label>
+                <input asp-for="ToDate" type="date" class="form-control" />
+            </div>
+        </div>
+
+        <div class="form-group col-md-6">
+            <label asp-for="IsActive">Active</label>
+            <input asp-for="IsActive" type="checkbox" class="form-check-input" />
+        </div>
+
+        <button type="submit" class="btn btn-success">Update</button>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+        // ⛔ Completely block enter-key submit
+        $(document).on("keydown", "input", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+            }
+        });
+
+        // LIVE VALIDATION
+        $("input, select").on("keyup change", function () {
+            validateField($(this));
+        });
+
+        // MAIN SUBMIT BLOCKER
+        $("form").on("submit", function (e) {
+
+            e.preventDefault(); // ⛔ STOP browser refresh ALWAYS
+
+            let formValid = true;
+            $(".text-danger").remove();
+
+            $("input, select").each(function () {
+                let msg = validateField($(this), true);
+                if (msg !== "") formValid = false;
+            });
+
+            if (!formValid) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Please fix errors before saving!",
+                    confirmButtonColor: "#d33"
+                });
+                return; // KEEP FORM OPEN
+            }
+
+            // ✔ If everything is valid, NOW submit form manually
+            this.submit();
+        });
+
+        function validateField(field, onSubmit = false) {
+
+            let value = field.val();
+            let id = field.attr("id");
+            let errorMsg = "";
+
+            field.next(".text-danger").remove();
+
+            // REQUIRED FIELD CHECK
+            if (field.prop("required") && value.trim() === "") {
+                errorMsg = field.prev("label").text() + " is required";
+            }
+
+            // DATE VALIDATION
+            let fromDate = $("#FromDate").val();
+            let toDate = $("#ToDate").val();
+
+            // INVALID YEAR CHECK
+            if (value && field.attr("type") === "date") {
+                let year = new Date(value).getFullYear();
+                if (year < 1900 || year > 2100) {
+                    errorMsg = field.prev("label").text() + " has an invalid year";
+                }
+            }
+
+            // FUTURE DATE (FromDate)
+            // if (id === "FromDate" && value) {
+            //     let selected = new Date(value);
+            //     let today = new Date();
+            //     today.setHours(0, 0, 0, 0);
+            //     if (selected > today) {
+            //         errorMsg = "From Date cannot be a future date";
+            //     }
+            // }
+            if (id === "FromDate" && value) {
+
+        let selected = new Date(value);
+        selected.setHours(0, 0, 0, 0);   // ✅ FIX: normalize selected date
+
+        let today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        if (selected > today) {
+            errorMsg = "From Date cannot be a future date";
+        }
+
+            // TO DATE ≥ FROM DATE
+            if (fromDate && toDate) {
+                if (new Date(toDate) < new Date(fromDate)) {
+                    errorMsg = "To Date must be greater than or equal to From Date";
+                    if (id === "ToDate" || onSubmit) {
+                        $("#ToDate").after('<span class="text-danger">' + errorMsg + '</span>');
+                    }
+                    return errorMsg;
+                }
+            }
+
+            // SHOW ERROR MESSAGE
+            if (errorMsg !== "") {
+                field.after('<span class="text-danger">' + errorMsg + '</span>');
+            }
+
+            return errorMsg;
+        }
+
+    });
+</script>

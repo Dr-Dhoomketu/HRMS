@@ -1,0 +1,309 @@
+﻿@model HRMS2.Models.CompanyMaster
+
+@{
+    <title>@ViewData["Title"]</title>
+}
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lato&display=swap" rel="stylesheet">
+    @*  *@
+
+    <style>
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+    </style>
+
+
+<div class="container">
+    <h2>Add Company</h2>
+    <form asp-action="CreateCompany" method="post" enctype="multipart/form-data">
+        <div class="form-row">
+           @*  <div class="form-group">
+                <label asp-for="Ref_CorporateId">Corporate <span class="text-danger">*</span></label>
+                <select asp-for="Ref_CorporateId" class="form-control" asp-items="@(new SelectList(ViewBag.Corporates, "CorporateId", "CorporateName"))">
+                    <option value="">-- Select Corporate --</option>
+                </select>
+                <span asp-validation-for="Ref_CorporateId" class="text-danger"></span>
+            </div> *@
+
+            <div class="form-group">
+                <label>Corporate <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" value="@ViewBag.Corporates?.CorporateName" readonly />
+                <input type="hidden" asp-for="Ref_CorporateId" value="@ViewBag.Corporates?.CorporateId" />
+                <span asp-validation-for="Ref_CorporateId" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group">
+                <label asp-for="CompanyCode">Company Code<span>*</span></label>
+                <input asp-for="CompanyCode" class="form-control" value="@ViewBag.NewCompanyCode" readonly />
+                <span asp-validation-for="CompanyCode" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="CompanyName">Company Name<span>*</span></label>
+                <input asp-for="CompanyName" class="form-control" />
+                <span asp-validation-for="CompanyName" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="LogoPath">Logo<span>*</span></label>
+                <input asp-for="LogoPath" type="file" class="form-control" />
+                <span asp-validation-for="LogoPath" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="Email">Email<span>*</span></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="PhoneNumber">Phone Number<span>*</span></label>
+                <input asp-for="PhoneNumber" class="form-control" />
+                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="Website">Website<span>*</span></label>
+                <input asp-for="Website" class="form-control" />
+                <span asp-validation-for="Website" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="AddressLine1">AddressLine<span>*</span></label>
+                <input asp-for="AddressLine1" class="form-control" />
+                <span asp-validation-for="AddressLine1" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="CountryId">Country <span class="text-danger">*</span></label>
+                <select asp-for="CountryId" class="form-control" id="CountryId"
+                        asp-items="@(new SelectList(ViewBag.Countries, "Id", "Name"))">
+                    <option value="">-- Select Country --</option>
+                </select>
+                <span asp-validation-for="CountryId" class="text-danger"></span>
+            </div>
+           
+            <div class="form-group">
+                <label asp-for="StateId">State <span class="text-danger">*</span></label>
+                <select asp-for="StateId" asp-items="ViewBag.States" class="form-control" id="StateId">
+                    <option value="">-- Select State --</option>
+                </select>
+                <span asp-validation-for="StateId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="CityId">City <span class="text-danger">*</span></label>
+                <select asp-for="CityId" asp-items="ViewBag.Cities" class="form-control" id="CityId">
+                    <option value="">-- Select City --</option>
+                </select>
+                <span asp-validation-for="CityId" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group">
+                <label asp-for="PostalCode">Postal Code<span>*</span></label>
+                <input asp-for="PostalCode" class="form-control" />
+                <span asp-validation-for="PostalCode" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="IndustryType">Industry Type<span>*</span></label>
+                <input asp-for="IndustryType" class="form-control" />
+                <span asp-validation-for="IndustryType" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="CompanyType">Company Type<span>*</span></label>
+                <input asp-for="CompanyType" class="form-control" />
+                <span asp-validation-for="CompanyType" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="FoundedDate">Founded Date<span>*</span></label>
+                <input asp-for="FoundedDate" type="date" class="form-control" />
+                <span asp-validation-for="FoundedDate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="FromDate">From Date<span>*</span></label>
+                <input asp-for="FromDate" type="date" class="form-control"/>
+                <span asp-validation-for="FromDate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ToDate">To Date</label>
+                <input asp-for="ToDate" type="date" class="form-control" readonly/>
+            </div>
+        </div>
+
+       @*  <div class="checkbox-row">
+            <label>
+                <input asp-for="IsActive" checked /> @Html.DisplayNameFor(m => m.IsActive)
+            </label>
+        </div> *@
+
+        <div class="form-group">
+            <label>Active</label>
+
+            <label class="toggle-switch">
+                <input asp-for="IsActive" type="checkbox" />
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $(document).ready(function () {
+
+            $("#CountryId").change(function () {
+                var countryId = $(this).val();
+                $("#StateId").empty().append('<option value="">-- Select State --</option>');
+                $("#CityId").empty().append('<option value="">-- Select City --</option>');
+
+                if (countryId) {
+                    $.getJSON('/Company/GetStates?countryId=' + countryId, function (data) {
+                        $.each(data, function (i, state) {
+                            $("#StateId").append(
+                                $('<option>').val(state.id).text(state.name)
+                            );
+                        });
+                    });
+                }
+            });
+
+            $("#StateId").change(function () {
+                var stateId = $(this).val();
+                $("#CityId").empty().append('<option value="">-- Select City --</option>');
+
+                if (stateId) {
+                    $.getJSON('/Company/GetCities?stateId=' + stateId, function (data) {
+                        $.each(data, function (i, city) {
+                            $("#CityId").append(
+                                $('<option>').val(city.id).text(city.name)
+                            );
+                        });
+                    });
+                }
+            });
+
+                  // ⛔ Completely block enter-key submit
+        $(document).on("keydown", "input", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+            }
+        });
+
+        // LIVE VALIDATION
+        $("input, select").on("keyup change", function () {
+            validateField($(this));
+        });
+
+        // MAIN SUBMIT BLOCKER
+        $("form").on("submit", function (e) {
+
+            e.preventDefault(); // ⛔ STOP browser refresh ALWAYS
+
+            let formValid = true;
+            $(".text-danger").remove();
+
+            $("input, select").each(function () {
+                let msg = validateField($(this), true);
+                if (msg !== "") formValid = false;
+            });
+
+            if (!formValid) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Please fix errors before saving!",
+                    confirmButtonColor: "#d33"
+                });
+                return; // KEEP FORM OPEN
+            }
+
+            // ✔ If everything is valid, NOW submit form manually
+            this.submit();
+        });
+
+             function validateField(field) {
+
+            let value = field.val();
+            let id = field.attr("id");
+            let errorMsg = "";
+
+            field.next(".text-danger").remove();
+
+            // REQUIRED
+            if (field.prop("required") && value.trim() === "") {
+                errorMsg = field.prev("label").text().replace("*", "").trim() + " is required";
+            }
+
+            // DATE YEAR CHECK
+            if (value && field.attr("type") === "date") {
+                let year = new Date(value).getFullYear();
+                if (year < 1900 || year > 2100) {
+                    errorMsg = field.prev("label").text().replace("*", "").trim() + " has an invalid year";
+                }
+            }
+
+            let fromDate = $("#FromDate").val();
+            let toDate = $("#ToDate").val();
+
+            // FromDate cannot be future (today allowed)
+            if (id === "FromDate" && value) {
+                let selected = new Date(value);
+                selected.setHours(0, 0, 0, 0);   // normalize
+
+                let today = new Date();
+                today.setHours(0, 0, 0, 0);      // normalize
+
+                if (selected > today) {
+                    errorMsg = "From Date cannot be a future date";
+                }
+            }
+
+            // TO DATE ≥ FROM DATE (ONLY ON ToDate)
+            if (id === "ToDate" && fromDate && toDate) {
+                if (new Date(toDate) < new Date(fromDate)) {
+                    errorMsg = "To Date must be greater than or equal to From Date";
+                }
+            }
+
+            if (errorMsg !== "") {
+                field.after('<span class="text-danger">' + errorMsg + '</span>');
+            }
+
+            return errorMsg;
+        }
+        });
+    </script>
+
+}

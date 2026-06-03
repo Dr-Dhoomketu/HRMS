@@ -1,0 +1,402 @@
+﻿
+
+@model HRMS2.Models.PolicyMaster
+
+
+
+
+<style>
+    #myPolicyMasterForm .duplicate-row {
+        border-color: #ffcccc !important;
+        border-width: 2px;
+    }
+</style>
+
+<div class="container">
+    <h2>Policy Master</h2>
+
+    <form id="myPolicyMasterForm" asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="PolicyId" />
+
+        <!-- COMPANY / LOCATION -->
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="Ref_CompanyId">Company</label>
+                <select asp-for="Ref_CompanyId" id="companyId" class="form-control"
+                        asp-items="@(new SelectList(ViewBag.Companies, "Value", "Text"))">
+                    <option value="">-- Select Company --</option>
+                </select>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="Ref_LocationId">Location</label>
+                <select asp-for="Ref_LocationId" id="locationId" class="form-control"
+                        asp-items="@(new SelectList(ViewBag.Locations, "Value", "Text"))">
+                    <option value="">-- Select Location --</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- BASIC DETAILS -->
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="PolicyCode">Policy Code</label>
+                <input asp-for="PolicyCode" class="form-control" readonly />
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="PolicyName">Policy Name<span>*</span></label>
+                <input asp-for="PolicyName" class="form-control" />
+            </div>
+        </div>
+
+        <!-- MORE DETAILS -->
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="PolicyType">Policy Type<span>*</span></label>
+                <input asp-for="PolicyType" class="form-control" />
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="Description">Description</label>
+                <textarea asp-for="Description" class="form-control"></textarea>
+            </div>
+        </div>
+
+        <!-- DATES -->
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="EffectiveFrom">Effective From<span>*</span></label>
+                <input asp-for="EffectiveFrom" type="date" class="form-control" />
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="EffectiveTo">Effective To<span>*</span></label>
+                <input asp-for="EffectiveTo" type="date" class="form-control" />
+            </div>
+        </div>
+
+        <!-- MORE DATES -->
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="FromDate">From Date<span>*</span></label>
+                <input asp-for="FromDate" type="date" class="form-control" />
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="ToDate">To Date</label>
+                <input asp-for="ToDate" type="date" class="form-control" />
+            </div>
+        </div>
+
+        <!-- ACTIVE -->
+        <div class="checkbox-row">
+            <label><input asp-for="IsActive" type="checkbox" /> Is Active</label>
+        </div>
+
+        <!-- CONDITIONS -->
+        <h4>Policy Conditions</h4>
+
+
+        <table class="table table-bordered" id="dynamicTable">
+            <thead>
+                <tr>
+                    <th> Policy Type(Hours)</th>
+                    <th>Selection Criteria</th>
+                    <th>Working Days</th>
+                    <th>Min Hours</th>
+                    <th>Max Hours</th>
+                    <th>Value</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @for (int i = 0; i < Model.Conditions.Count; i++)
+                {
+                    <tr>
+                        <td>
+                            <select name="Conditions[@i].PolicyTypeHours" class="form-control">
+                                <option value="">-- Select --</option>
+                                <option value="8" selected="@(Model.Conditions[i].PolicyTypeHours == 8)">8</option>
+                                <option value="12" selected="@(Model.Conditions[i].PolicyTypeHours == 12)">12</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select name="Conditions[@i].SelectionCriteria" class="form-control">
+                                <option value="">-- Select --</option>
+                                <option value="WorkingHours" selected="@(Model.Conditions[i].SelectionCriteria == "WorkingHours")">Working Hours</option>
+                                <option value="Attendance" selected="@(Model.Conditions[i].SelectionCriteria == "Attendance")">Attendance</option>
+                                <option value="Shift" selected="@(Model.Conditions[i].SelectionCriteria == "Shift")">Shift</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select name="Conditions[@i].Days" class="form-control">
+                                <option value="">-- Select --</option>
+                                <option value="NormalDays" selected="@(Model.Conditions[i].Days == "NormalDays")">Normal Days</option>
+                                <option value="WeeklyOff" selected="@(Model.Conditions[i].Days == "WeeklyOff")">Weekly Off</option>
+                                <option value="Holiday" selected="@(Model.Conditions[i].Days == "Holiday")">Holiday</option>
+                            </select>
+                        </td>
+
+                        <td><input name="Conditions[@i].MinRange" class="form-control" value="@Model.Conditions[i].MinRange" /></td>
+                        <td><input name="Conditions[@i].MaxRange" class="form-control" value="@Model.Conditions[i].MaxRange" /></td>
+                        <td><input name="Conditions[@i].Value" class="form-control" value="@Model.Conditions[i].Value" /></td>
+
+                        <td>
+                            <button type="button" class="btn btn-danger removeRow" data-id="@Model.Conditions[i].ConditionId">Delete</button>
+                        </td>
+
+                        <input type="hidden" name="Conditions[@i].ConditionId" value="@Model.Conditions[i].ConditionId" />
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div id="serverErrorMarker"></div>
+
+            <div class="alert alert-danger">
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <p>@error.ErrorMessage</p>
+                }
+            </div>
+        }
+
+        <input type="hidden" id="DeletedConditionIds" name="DeletedConditionIds" />
+        <button type="button" id="addRowBtn" class="save-btn">+ Add Row</button>
+
+        <button type="submit" class="save-btn">Update</button>
+        <a asp-action="List" class="save-btn">Back</a>
+
+    </form>
+</div>
+
+@section Scripts {
+
+    <script>
+        // ---------------- COMPANY → LOCATION ----------------
+        $("#companyId").change(function () {
+            var companyId = $(this).val();
+            var locationDropdown = $("#locationId");
+
+            locationDropdown.empty().append('<option value="">-- Select Location --</option>');
+
+            if (companyId !== "") {
+                $.getJSON('@Url.Action("GetLocationsByCompany", "PolicyMaster")',
+                    { companyId: companyId },
+                    function (data) {
+                        $.each(data, function (i, loc) {
+                            locationDropdown.append(`<option value="${loc.locationId}">${loc.locationName}</option>`);
+                        });
+                    });
+            }
+        });
+
+        // ---------------- ADD ROW ----------------
+                let rowIndex = @Model.Conditions.Count;
+
+        $("#addRowBtn").click(function () {
+            let row = `
+            <tr>
+                <td>
+            <select name="Conditions[${rowIndex}].PolicyTypeHours" class="form-control">
+                <option value="">-- Select --</option>
+                <option value="8">8</option>
+                <option value="12">12</option>
+            </select>
+        </td>
+                <td>
+                    <select name="Conditions[${rowIndex}].SelectionCriteria" class="form-control">
+                        <option value="">-- Select --</option>
+                        <option value="WorkingHours">Working Hours</option>
+                        <option value="Attendance">Attendance</option>
+                        <option value="Shift">Shift</option>
+                    </select>
+                </td>
+
+                <td>
+                    <select name="Conditions[${rowIndex}].Days" class="form-control">
+                        <option value="">-- Select --</option>
+                        <option value="NormalDays">Normal Days</option>
+                        <option value="WeeklyOff">Weekly Off</option>
+                        <option value="Holiday">Holiday</option>
+                    </select>
+                </td>
+
+                <td><input name="Conditions[${rowIndex}].MinRange" class="form-control" /></td>
+                <td><input name="Conditions[${rowIndex}].MaxRange" class="form-control" /></td>
+                <td><input name="Conditions[${rowIndex}].Value" class="form-control" /></td>
+
+                <td>
+                    <button type="button" class="btn btn-danger removeRow" data-id="0">Delete</button>
+                </td>
+            </tr>`;
+
+            $("#dynamicTable tbody").append(row);  // ✅ FIXED
+            rowIndex++;
+        });
+
+
+        // ---------------- REMOVE ROW ----------------
+        $(document).on("click", ".removeRow", function () {
+            var id = $(this).data("id");
+
+            if (id > 0) {
+                var deleted = $("#DeletedConditionIds").val();
+                $("#DeletedConditionIds").val(deleted + id + ",");
+            }
+
+            $(this).closest("tr").remove();
+        });
+
+    </script>
+
+    <script>
+        function normalizeNumberForKey(value) {
+            if (value === null || value === undefined) return "";
+            value = value.toString().trim();
+            if (value === "") return "";
+
+            // Try parse as number
+            var n = parseFloat(value.replace(",", ".")); // accept comma as decimal if user typed it
+            if (isNaN(n)) {
+                // not a number -> return original trimmed string (lowercase for stable compare)
+                return value.toLowerCase();
+            }
+
+            // Use canonical numeric string without unnecessary trailing zeros
+            // (Number(n).toString() converts 3.00 => "3", 3.10 => "3.1")
+            return Number(n).toString();
+        }
+
+        function normalizeTextForKey(value) {
+            if (value === null || value === undefined) return "";
+            return value.toString().trim().toLowerCase();
+        }
+
+        function checkDuplicateRows() {
+            // Remove old highlight
+                    $("#dynamicTable tbody tr").removeClass("duplicate-row");
+
+            var duplicates = {};
+            var duplicateFound = false;
+
+                    $("#dynamicTable tbody tr").each(function () {
+                var $row = $(this);
+
+                var criteria = normalizeTextForKey($row.find('select[name*="SelectionCriteria"]').val());
+                var daysRaw = $row.find('input[name*="Days"]').val();
+                var minRangeRaw = $row.find('input[name*="MinRange"]').val();
+                var maxRangeRaw = $row.find('input[name*="MaxRange"]').val();
+
+                // Normalize numeric-ish fields
+                var days = normalizeNumberForKey(daysRaw);         // if Days is integer/decimal
+                var minRange = normalizeNumberForKey(minRangeRaw);
+                var maxRange = normalizeNumberForKey(maxRangeRaw);
+
+                // Build key
+                var key = criteria + "|" + days + "|" + minRange + "|" + maxRange;
+
+                if (duplicates[key]) {
+                    duplicateFound = true;
+
+                    // highlight current + original
+                    $row.addClass("duplicate-row");
+                    duplicates[key].addClass("duplicate-row");
+                } else {
+                    duplicates[key] = $row;
+                }
+            });
+
+            return duplicateFound;
+        }
+
+        // -----------------------------
+        // 1️⃣ Client-side validation
+        // -----------------------------
+        $("#myPolicyMasterForm").on("submit", function (e) {
+            $("#duplicateErrorBox").remove();
+
+            if (checkDuplicateRows()) {
+                e.preventDefault();
+
+                $("#editConditionTable").before(`
+                        <div id="duplicateErrorBox" class="alert alert-danger">
+                            Duplicate rows detected! Please correct the highlighted rows.
+                        </div>
+                    `);
+
+                $('html, body').animate({
+                    scrollTop: $("#duplicateErrorBox").offset().top - 100
+                }, 250);
+
+                return false;
+            }
+        });
+
+
+        // -----------------------------
+        // 2️⃣ Server-side validation
+        // Highlight duplicates on page load if ModelState invalid
+        // -----------------------------
+        $(document).ready(function () {
+            var serverSideErrorExists = $("#serverErrorMarker").length > 0;
+
+            if (serverSideErrorExists) {
+                checkDuplicateRows();  // highlight duplicates automatically
+            }
+        });
+    
+$("#myPolicyMasterForm").on("submit", function (e) {
+
+    const from = $("#EffectiveFrom").val();
+    const to = $("#EffectiveTo").val();
+
+    if (!from || !to) {
+        alert("Effective From and Effective To are required.");
+        e.preventDefault();
+        return false;
+    }
+
+    if (new Date(to) < new Date(from)) {
+        alert("Effective To must be after Effective From.");
+        e.preventDefault();
+        return false;
+    }
+});
+       
+            const companyId = $("#companyId").val();
+            const selectedLocation = "@Model.Ref_LocationId";
+
+            if (companyId && selectedLocation) {
+                $.get('@Url.Action("GetLocationsByCompany", "PolicyMaster")',
+                    { companyId: companyId },
+                    function (data) {
+                        let ddl = $("#locationId");
+                        ddl.empty().append('<option value="">-- Select Location --</option>');
+
+                        $.each(data, function (i, loc) {
+                            ddl.append(
+                                $('<option>', {
+                                    value: loc.locationId,
+                                    text: loc.locationName,
+                                    selected: loc.locationId == selectedLocation
+                                })
+                            );
+                        });
+                    });
+            }
+        });
+
+
+
+    </script>
+
+
+}
+

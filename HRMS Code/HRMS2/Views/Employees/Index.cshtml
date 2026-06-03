@@ -1,0 +1,97 @@
+﻿@model IEnumerable<HRMS2.Models.Employee>
+@{ ViewData["Title"] = "Employee Master"; }
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="ti ti-circle-check" style="margin-right:6px;"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="ti ti-alert-circle" style="margin-right:6px;"></i>@TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<nav class="shr-breadcrumb">
+    <a href="/Home/Index"><i class="ti ti-home" style="font-size:.8rem"></i></a>
+    <span class="sep"><i class="ti ti-chevron-right"></i></span>
+    <span class="cur">Employee Master</span>
+</nav>
+
+<div class="page-header">
+    <div>
+        <h2>Employee Master</h2>
+        <p style="font-size:.78rem;color:#6B7280;margin-top:2px;">Manage all employee records</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+        @if (ViewBag.CanAdd)
+        {
+            <a asp-controller="EmployeesImport" asp-action="ExportData" class="btn btn-outline-primary btn-sm">
+                <i class="ti ti-download"></i> Export
+            </a>
+            <a asp-controller="EmployeesImport" asp-action="Index" class="btn btn-outline-primary btn-sm">
+                <i class="ti ti-upload"></i> Import
+            </a>
+            <a asp-action="EmployeeDetails" class="btn-add">
+                <i class="ti ti-plus"></i> Add Employee
+            </a>
+        }
+    </div>
+</div>
+
+<div class="table-wrapper">
+    <table class="table dataTableEnable" id="EmpTbl" style="width:100%">
+        <thead>
+            <tr>
+                <th>Employee Code</th>
+                <th>Employee Name</th>
+                <th>Department</th>
+                <th>Designation</th>
+                <th>Company</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+    </table>
+</div>
+
+@section Scripts {
+<script>
+$(document).ready(function () {
+    const canEdit = @ViewBag.CanEdit.ToString().ToLower();
+    $('#EmpTbl').DataTable({
+        processing: true,
+        serverSide: true,
+        ajax: { url: "/Employees/GetEmployeesList", type: "POST" },
+        columns: [
+            { data: "employeeCode" },
+            { data: "name" },
+            { data: "department" },
+            { data: "designation" },
+            { data: "company" },
+            { data: "location" },
+            {
+                data: "status",
+                render: function(d) {
+                    var cls = d === "Active" ? "status-active" : "status-inactive";
+                    return '<span class="' + cls + '">' + d + '</span>';
+                }
+            },
+            {
+                data: "id", orderable: false, searchable: false,
+                render: function(data, type, row) {
+                    if (!canEdit || (row.status !== "Active" && row.status !== "Inactive")) return '';
+                    return '<div class="table-actions"><a href="/Employees/EmployeeDetails/' + data + '" title="Edit"><i class="ti ti-edit"></i></a></div>';
+                }
+            }
+        ],
+        drawCallback: function() { feather && feather.replace(); }
+    });
+});
+</script>
+}

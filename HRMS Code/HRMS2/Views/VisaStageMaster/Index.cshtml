@@ -1,0 +1,641 @@
+﻿@model IEnumerable<HRMS2.Models.VisaStageMaster>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<style>
+
+    body {
+        background: #f4f6f9;
+    }
+
+    /* TOGGLE */
+
+    /* Toggle Wrapper */
+    .toggle-wrapper {
+        display: flex;
+        justify-content: center;
+    }
+
+    /* Toggle Container */
+    .toggle-buttons {
+        position: relative;
+        background: #e9ecf2;
+        border-radius: 40px;
+        padding: 4px;
+        display: flex;
+        width: 320px; /* smaller width */
+    }
+
+    /* Toggle Buttons */
+    .toggle-btn {
+        flex: 1;
+        border: none;
+        background: transparent;
+        padding: 6px 0; /* reduced height */
+        font-weight: 500;
+        font-size: 14px; /* smaller font */
+        z-index: 2;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+        /* Active Button */
+        .toggle-btn.active {
+            color: white;
+        }
+
+    /* Sliding Background */
+    .toggle-slider {
+        position: absolute;
+        width: 50%;
+        height: 100%;
+        background: linear-gradient(135deg,#007bff,#0056d2);
+        border-radius: 40px;
+        top: 0;
+        left: 0;
+        transition: 0.35s;
+    }
+
+    /* Move slider */
+    .toggle-buttons.onboarding .toggle-slider {
+        left: 50%;
+    }
+
+</style>
+
+<div class="container mt-5">
+
+ 
+    <!-- TOGGLE SWITCH -->
+    <div class="toggle-wrapper mb-4">
+
+        <div class="toggle-buttons">
+
+            <button class="toggle-btn" id="btnVisa">
+                ✈ Visa Process
+            </button>
+
+            <button class="toggle-btn" id="btnOnboarding">
+                👤 Onboarding Process
+            </button>
+
+            <div class="toggle-slider"></div>
+
+        </div>
+
+    </div>
+
+    <!-- VISA SECTION -->
+
+    <div id="visaSection">
+
+        <div class="card shadow-lg border-0">
+
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Visa Stage Master</h4>
+            </div>
+
+            <div class="card-body">
+
+                <form asp-action="Create" method="post" class="row g-3">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="StageId" id="StageId" value="0" />
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Country</label>
+                        <select name="CountryId"
+                                id="CountryId"
+                                class="form-select searchable"
+                                asp-items="ViewBag.Countries"
+                                required>
+                            <option value="">-- Select Country --</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Company</label>
+                        <select name="CompanyId"
+                                id="CompanyId"
+                                class="form-select searchable"
+                                asp-items="ViewBag.CompanyList">
+                            <option value="">-- Select Company --</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Stage Name</label>
+                        <input type="text"
+                               name="StageName"
+                               id="StageName"
+                               class="form-control"
+                               required
+                               placeholder="Enter Stage Name" />
+                    </div>
+
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit"
+                                id="submitBtn"
+                                class="btn btn-success w-100">
+                            ➕ Add Stage
+                        </button>
+                    </div>
+
+                </form>
+
+                <hr class="my-4" />
+
+                <div class="table-responsive" style="max-height:400px; overflow-y:auto;">
+
+                    <table class="table table-bordered table-hover text-center align-middle">
+
+                        <thead class="table-dark sticky-top">
+                            <tr>
+                                <th>Country</th>
+                                <th>Company</th>
+                                <th>Stage</th>
+                                <th>Sequence</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @if (Model != null && Model.Any())
+                            {
+                                var companies = ViewBag.CompanyLookup as Dictionary<int, string>;
+
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+
+                                        <td>@item.Country?.Name</td>
+
+                                        <td>
+                                            @(item.CompanyId != null && companies.ContainsKey(item.CompanyId.Value)
+                                                ? companies[item.CompanyId.Value]
+                                                : "-")
+                                        </td>
+
+                                        <td>@item.StageName</td>
+                                        <td>@item.StageSequence</td>
+
+                                        <td>
+
+                                            <button type="button"
+                                                    class="btn btn-sm btn-primary edit-btn"
+                                                    data-id="@item.StageId"
+                                                    data-country="@item.CountryId"
+                                                    data-company="@item.CompanyId"
+                                                    data-stage="@item.StageName">
+                                                ✏ Edit
+                                            </button>
+
+                                        </td>
+
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5">No Data Available</td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ONBOARDING SECTION -->
+
+    <div id="onboardingSection" style="display:none">
+
+        <div class="card shadow-lg border-0">
+
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Onboarding Stage Master</h4>
+            </div>
+
+            <div class="card-body">
+
+                <form asp-action="CreateOnboarding" method="post" class="row g-3">
+
+                    <input type="hidden" name="StageId" id="OnboardStageId" value="0" />
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Country</label>
+                        <select name="CountryId"
+                                class="form-select searchable"
+                                asp-items="ViewBag.Countries">
+                            <option value="">-- Select Country --</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Company</label>
+                        <select name="CompanyId"
+                                class="form-select searchable"
+                                asp-items="ViewBag.CompanyList">
+                            <option value="">-- Select Company --</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Stage Name</label>
+                        <input type="text"
+                               name="StageName"
+                               class="form-control"
+                               placeholder="Enter Stage Name" />
+                    </div>
+
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit"
+                                class="btn btn-success w-100">
+                            ➕ Add Onboarding Stage
+                        </button>
+                    </div>
+
+                </form>
+
+                <hr class="my-4" />
+
+                <div class="table-responsive" style="max-height:400px; overflow-y:auto;">
+
+                    <table class="table table-bordered table-hover text-center align-middle">
+
+                        <thead class="table-dark sticky-top">
+                            <tr>
+                                <th>Country</th>
+                                <th>Company</th>
+                                <th>Stage</th>
+                                <th>Sequence</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @if (ViewBag.OnboardingStages != null)
+                            {
+                                var companies = ViewBag.CompanyLookup as Dictionary<int, string>;
+
+                                foreach (var item in ViewBag.OnboardingStages)
+                                {
+                                    <tr>
+
+                                        <td>@item.Country?.Name</td>
+
+                                        <td>
+                                            @(item.CompanyId != null && companies.ContainsKey(item.CompanyId)
+                                                ? companies[item.CompanyId]
+                                                : "-")
+                                        </td>
+
+                                        <td>@item.StageName</td>
+
+                                        <td>@item.StageSequence</td>
+
+                                        <td>
+                                            <button type="button"
+                                                    class="btn btn-sm btn-primary edit-onboard-btn"
+                                                    data-id="@item.StageId"
+                                                    data-country="@item.CountryId"
+                                                    data-company="@item.CompanyId"
+                                                    data-stage="@item.StageName">
+                                                ✏ Edit
+                                            </button>
+                                        </td>
+
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5">No Onboarding Stages</td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+   
+
+</div>
+
+<script>
+
+    $(document).ready(function(){
+
+        $('.searchable').select2({
+            placeholder:"Search here...",
+            allowClear:true,
+            width:'100%'
+        });
+
+        function showVisa(){
+            $("#visaSection").show();
+            $("#onboardingSection").hide();
+
+            $(".toggle-buttons").removeClass("onboarding");
+
+            $(".toggle-btn").removeClass("active");
+            $("#btnVisa").addClass("active");
+        }
+
+        function showOnboarding(){
+            $("#visaSection").hide();
+            $("#onboardingSection").show();
+
+            $(".toggle-buttons").addClass("onboarding");
+
+            $(".toggle-btn").removeClass("active");
+            $("#btnOnboarding").addClass("active");
+        }
+
+        // CLICK EVENTS
+        $("#btnVisa").click(showVisa);
+        $("#btnOnboarding").click(showOnboarding);
+
+        // 🔥 TAB CONTROL FROM URL
+        function getTabFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get("tab");
+        }
+
+        var activeTab = getTabFromUrl();
+
+        if (activeTab === "onboarding") {
+            showOnboarding();
+        } else {
+            showVisa();
+        }
+
+        // EDIT ONBOARDING
+        $(document).on('click','.edit-onboard-btn',function(){
+
+            showOnboarding();
+
+            $('#OnboardStageId').val($(this).data('id'));
+
+            $('#onboardingSection select[name="CountryId"]')
+                .val($(this).data('country'))
+                .trigger('change');
+
+            $('#onboardingSection select[name="CompanyId"]')
+                .val($(this).data('company'))
+                .trigger('change');
+
+            $('#onboardingSection input[name="StageName"]')
+                .val($(this).data('stage'));
+
+            window.scrollTo({ top:0, behavior:'smooth' });
+        });
+
+        // EDIT VISA
+        $(document).on('click','.edit-btn',function(){
+
+            showVisa();
+
+            $('#StageId').val($(this).data('id'));
+
+            $('#CountryId')
+                .val($(this).data('country'))
+                .trigger('change');
+
+            $('#CompanyId')
+                .val($(this).data('company'))
+                .trigger('change');
+
+            $('#StageName')
+                .val($(this).data('stage'));
+
+            $('#submitBtn')
+                .text('✏ Update Stage')
+                .removeClass('btn-success')
+                .addClass('btn-warning');
+
+            window.scrollTo({ top:0, behavior:'smooth' });
+        });
+
+    });
+
+</script>
+
+
+@* <script>
+
+    $(document).ready(function(){
+
+        $('.searchable').select2({
+            placeholder:"Search here...",
+            allowClear:true,
+            width:'100%'
+        });
+
+        // 🔥 ADD THIS BLOCK (IMPORTANT)
+        function getTabFromUrl() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get("tab");
+        }
+
+        var activeTab = getTabFromUrl();
+
+        if (activeTab === "onboarding") {
+            $("#btnOnboarding").click();
+        } else {
+            $("#btnVisa").click();
+        }
+
+        // VISA CLICK
+        $("#btnVisa").click(function(){
+
+            $("#visaSection").show();
+            $("#onboardingSection").hide();
+
+            $(".toggle-buttons").removeClass("onboarding");
+
+            $(".toggle-btn").removeClass("active");
+            $(this).addClass("active");
+
+        });
+
+        // ONBOARDING CLICK
+        $("#btnOnboarding").click(function(){
+
+            $("#visaSection").hide();
+            $("#onboardingSection").show();
+
+            $(".toggle-buttons").addClass("onboarding");
+
+            $(".toggle-btn").removeClass("active");
+            $(this).addClass("active");
+
+        });
+
+        // EDIT ONBOARDING
+        $(document).on('click','.edit-onboard-btn',function(){
+
+            $("#btnOnboarding").click(); // 🔥 stay on onboarding
+
+            $('#OnboardStageId').val($(this).data('id'));
+
+            $('#onboardingSection select[name="CountryId"]')
+                .val($(this).data('country'))
+                .trigger('change');
+
+            $('#onboardingSection select[name="CompanyId"]')
+                .val($(this).data('company'))
+                .trigger('change');
+
+            $('#onboardingSection input[name="StageName"]')
+                .val($(this).data('stage'));
+
+            window.scrollTo({ top:0, behavior:'smooth' });
+
+        });
+
+        // EDIT VISA STAGE
+        $(document).on('click','.edit-btn',function(){
+
+            $("#btnVisa").click(); // 🔥 stay on visa
+
+            $('#StageId').val($(this).data('id'));
+
+            $('#CountryId')
+            .val($(this).data('country'))
+            .trigger('change');
+
+            $('#CompanyId')
+            .val($(this).data('company'))
+            .trigger('change');
+
+            $('#StageName')
+            .val($(this).data('stage'));
+
+            $('#submitBtn')
+            .text('✏ Update Stage')
+            .removeClass('btn-success')
+            .addClass('btn-warning');
+
+            window.scrollTo({ top:0, behavior:'smooth' });
+
+        });
+
+    });
+
+</script>
+ *@
+
+@* 
+
+<script>
+
+    $(document).ready(function(){
+
+        $('.searchable').select2({
+            placeholder:"Search here...",
+            allowClear:true,
+            width:'100%'
+        });
+
+        // VISA CLICK
+        $("#btnVisa").click(function(){
+
+            $("#visaSection").show();
+            $("#onboardingSection").hide();
+
+            $(".toggle-buttons").removeClass("onboarding");
+
+            $(".toggle-btn").removeClass("active");
+            $(this).addClass("active");
+
+        });
+
+        // ONBOARDING CLICK
+        $("#btnOnboarding").click(function(){
+
+            $("#visaSection").hide();
+            $("#onboardingSection").show();
+
+            $(".toggle-buttons").addClass("onboarding");
+
+            $(".toggle-btn").removeClass("active");
+            $(this).addClass("active");
+
+        });
+            $(document).on('click','.edit-onboard-btn',function(){
+
+        $('#OnboardStageId').val($(this).data('id'));
+
+        $('#onboardingSection select[name="CountryId"]')
+            .val($(this).data('country'))
+            .trigger('change');
+
+        $('#onboardingSection select[name="CompanyId"]')
+            .val($(this).data('company'))
+            .trigger('change');
+
+        $('#onboardingSection input[name="StageName"]')
+            .val($(this).data('stage'));
+
+        window.scrollTo({ top:0, behavior:'smooth' });
+
+    });
+
+        // EDIT VISA STAGE
+
+        $(document).on('click','.edit-btn',function(){
+
+            $('#StageId').val($(this).data('id'));
+
+            $('#CountryId')
+            .val($(this).data('country'))
+            .trigger('change');
+
+            $('#CompanyId')
+            .val($(this).data('company'))
+            .trigger('change');
+
+            $('#StageName')
+            .val($(this).data('stage'));
+
+            $('#submitBtn')
+            .text('✏ Update Stage')
+            .removeClass('btn-success')
+            .addClass('btn-warning');
+
+            window.scrollTo({ top:0, behavior:'smooth' });
+
+        });
+
+    });
+
+</script>
+
+
+ *@

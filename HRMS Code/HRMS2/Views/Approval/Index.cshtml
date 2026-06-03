@@ -1,0 +1,368 @@
+﻿@{
+    var roles = ViewBag.Roles as IEnumerable<dynamic>;
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<div class="card shadow-lg border-0 rounded-3">
+    <div class="card-header custom-header text-white py-3">
+        <h5 class="mb-0 fw-semibold">Approval Configuration</h5>
+    </div>
+
+    <div class="card-body p-4">
+        <form asp-action="Create" method="post" class="needs-validation" id="approvalForm">
+            @* --- other form fields like Company, Corporate, Location, ApprovalType ... *@
+
+            <div class="row g-4 align-items-end">
+                <!-- Company Dropdown -->
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Company</label>
+                    <select id="ddlCompany" name="CompanyId" class="form-select" required>
+                        <option value="">-- Select Company --</option>
+                        @foreach (var item in ViewBag.CompanyList)
+                        {
+                            <option value="@item.Value">@item.Text</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- Corporate Dropdown -->
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Corporate</label>
+                    <input type="text"
+                           id="txtCorporate"
+                           class="form-control"
+                           placeholder="Corporate Name"
+                           readonly />
+
+                    <input type="hidden" id="hdnCorporateId" name="CorporateId" />
+                </div>
+
+                <!-- Location Dropdown -->
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Location</label>
+                    <select id="ddlLocation" name="LocationId" class="form-select" required>
+                        <option value="">-- Select Location --</option>
+                    </select>
+                </div>
+
+                <!-- Approval Type -->
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Approval Type</label>
+                    <select class="form-select" id="ddlApprovalType" name="ApprovalTypeId" asp-items="@(ViewBag.ApprovalTypes)" required>
+                        <option value="">-- Select Type --</option>
+                    </select>
+
+                </div>
+            </div>
+
+
+
+            <!-- Approver T1 -->
+            <div class="mb-4">
+                <h6 class="fw-bold text-primary mb-2">Approver T1</h6>
+                <div class="border rounded-3 p-3 bg-light">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <label class="form-label fw-semibold mb-2 d-block">Select Role(s):</label>
+                            <div class="row g-2">
+                                @foreach (var role in roles)
+                                {
+                                    <div class="col-md-6 col-sm-12">
+                                        <div class="form-check role-check">
+                                            <input class="form-check-input approver-t1"
+                                                   type="checkbox"
+                                                   id="t1_@role.RoleCode"
+                                                   value="@role.RoleID"
+                                                   data-roleid="@role.RoleID" />
+                                            <label class="form-check-label" for="t1_@role.RoleCode">@role.RoleName</label>
+
+                                         @*    <div class="level-box mt-2" style="display:none;">
+                                                <label class="form-label">Level</label>
+                                                <select class="form-select form-select-sm level-select">
+                                                    <option value="">-- Select Level --</option>
+                                                    <option>10</option>
+                                                    <option>20</option>
+                                                    <option>30</option>
+                                                    <option>40</option>
+                                                    <option>50</option>
+                                                </select>
+                                            </div> *@
+                                            <div class="level-box mt-2" style="display:none;">
+
+                                                <label class="form-label">
+                                                    Level
+                                                </label>
+
+                                                <select class="form-select form-select-sm level-select">
+
+                                                    <option value="">Level</option>
+
+                                                    <option value="10">10</option>
+                                                    <option value="20">20</option>
+                                                    <option value="30">30</option>
+                                                    <option value="40">40</option>
+                                                    <option value="50">50</option>
+
+                                                </select>
+
+
+
+                                                <label class="mt-2">
+                                                    Access Scope
+                                                </label>
+
+                                                <select class="form-select form-select-sm access-select">
+
+                                                    <option value="Self">
+                                                        Self
+                                                    </option>
+
+                                                    <option value="Reporting">
+                                                        Reporting
+                                                    </option>
+                                                    <option value="HOD">
+                                                       HOD
+                                                    </option>
+
+                                                    <option value="Department">
+                                                        Department
+                                                    </option>
+
+                                                    <option value="Location">
+                                                        Location
+                                                    </option>
+
+                                                    <option value="Company">
+                                                        Company
+                                                    </option>
+
+                                                    <option value="All">
+                                                        All
+                                                    </option>
+
+                                                </select>
+
+
+
+                                            
+
+
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Override Role:</label>
+                            <select class="form-select" id="t1_override" name="ApproverT1OverrideRoleId"
+                                    asp-items="@(ViewBag.OverrideRoles)">
+                                <option value="">-- Select Role --</option>
+                            </select>
+
+                            <!-- ✅ Employee Category for Approver T1 -->
+                            <div class="mt-3">
+                                <label class="form-label fw-semibold">Employee Category</label>
+                                <select id="ddlEmployeeCategoryT1" name="EmployeeCategoryT1" class="form-select" required>
+                                    <option value="">-- Select Category --</option>
+                                </select>
+                            </div>
+
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <!-- Hidden fields -->
+            <input type="hidden" id="hdnT1Roles" name="ApproverT1Roles" />
+            @*      <input type="hidden" id="hdnT2Roles" name="ApproverT2Roles" /> *@
+
+            <div class="text-end">
+                <button type="submit" name="actionType" value="Save" class="save-btn">Save</button>
+
+                <button type="submit" name="actionType" value="SaveMore" class="save-btn">
+                    Save & More
+                </button>
+
+    <button type="button"
+                        class="save-btn"
+                        onclick="window.location.href='@Url.Action("List", "Approval")'">
+                    Back
+                </button>
+                </div>
+
+        </form>
+    </div>
+</div>
+
+<style>
+    .card {
+        max-width: 900px;
+        margin: auto;
+    }
+
+    .custom-header {
+        background-color: #8B5CF6;
+        !important;
+    }
+
+    .form-check-input:checked {
+        background-color: #1C75BC;
+        border-color: #1C75BC;
+    }
+
+    .form-check-label {
+        font-weight: 500;
+    }
+
+    h6 {
+        border-left: 4px solid #1C75BC;
+        padding-left: 10px;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+        const ddlCompany = document.getElementById('ddlCompany');
+        const ddlLocation = document.getElementById('ddlLocation');
+        const txtCorporate = document.getElementById('txtCorporate');
+        const hdnCorporateId = document.getElementById('hdnCorporateId');
+
+        // ✅ When company changes
+        ddlCompany.addEventListener('change', function () {
+
+            const companyId = this.value;
+
+            // Reset
+            txtCorporate.value = '';
+            hdnCorporateId.value = '';
+            ddlLocation.innerHTML = '<option value="">-- Select Location --</option>';
+
+            if (!companyId) return;
+
+            // 🔹 Get Corporate by Company
+            fetch(`/Approval/GetCorporatesByCompany?companyId=${companyId}`)
+                .then(res => res.json())
+                .then(data => {
+
+                    if (data && data.length > 0) {
+                        // Take FIRST corporate (as per your structure)
+                        txtCorporate.value = data[0].corporateName;
+                        hdnCorporateId.value = data[0].corporateId;
+                    }
+
+                    // Load locations after company selection
+                    loadLocations(companyId);
+                })
+                .catch(err => console.error('Corporate error:', err));
+        });
+
+        function loadLocations(companyId) {
+
+        fetch(`/Approval/GetLocationsByCompanyAndCorporate?companyId=${companyId}&corporateId=0`)
+            .then(res => res.json())
+            .then(data => {
+
+                if (data && data.length) {
+
+                    data.forEach(loc => {
+                        ddlLocation.innerHTML +=
+                            `<option value="${loc.locationId}">${loc.locationName}</option>`;
+                    });
+
+                    // ✅ AUTO SELECT FIRST LOCATION
+                    if (data.length > 0) {
+                        ddlLocation.value = data[0].locationId;
+
+                        // 🔥 LOAD CATEGORY
+                        loadEmployeeCategories();
+                    }
+                }
+
+            }) // ✅ CORRECT CLOSING
+            .catch(err => console.error('Location error:', err));
+    }
+
+    });
+
+
+
+
+        // --- Show/hide level dropdown when checkbox checked ---
+        document.querySelectorAll('.role-check .form-check-input').forEach(chk => {
+            chk.addEventListener('change', function () {
+                const levelBox = this.closest('.role-check').querySelector('.level-box');
+                levelBox.style.display = this.checked ? 'block' : 'none';
+            });
+        });
+
+        // --- Populate hidden fields on form submit ---
+        const form = document.getElementById('approvalForm');
+        form.addEventListener('submit', function (e) {
+            const t1Roles = [];
+            const t2Roles = [];
+
+            // --- Gather Approver T1 ---
+            document.querySelectorAll('.approver-t1:checked').forEach(chk => {
+                const roleId = chk.dataset.roleid;
+                const level = chk.closest('.role-check').querySelector('.level-select').value || "10";
+                //t1Roles.push(`${roleId}:${level}`);
+                      const access =
+    chk.closest('.role-check')
+    .querySelector('.access-select')
+    .value;
+
+    t1Roles.push(
+    `${roleId}:${level}:${access}`
+    );
+   
+            });
+
+            // --- Gather Approver T2 ---
+            document.querySelectorAll('.approver-t2:checked').forEach(chk => {
+                const roleId = chk.dataset.roleid;
+                const level = chk.closest('.role-check').querySelector('.level-select').value || "10";
+                t2Roles.push(`${roleId}:${level}`);
+            });
+
+            // --- Assign to hidden inputs ---
+            document.getElementById('hdnT1Roles').value = t1Roles.join(',');
+            document.getElementById('hdnT2Roles').value = t2Roles.join(',');
+
+            // --- Debug ---
+            console.log("Final T1:", document.getElementById('hdnT1Roles').value);
+            console.log("Final T2:", document.getElementById('hdnT2Roles').value);
+        });
+        function loadEmployeeCategories() {
+
+        var companyId = document.getElementById("ddlCompany").value;
+        var locationId = document.getElementById("ddlLocation").value;
+        var ddl = document.getElementById("ddlEmployeeCategoryT1");
+
+        ddl.innerHTML = '<option value="">-- Select Category --</option>';
+
+        if (!companyId || !locationId) return;
+
+        fetch(`/Approval/GetEmployeeCategories?companyId=${companyId}&locationId=${locationId}`)
+            .then(res => {
+                if (!res.ok) throw new Error("API not found");
+                return res.json();
+            })
+            .then(data => {
+
+                data.forEach(item => {
+                    ddl.innerHTML += `<option value="${item.id}">${item.name}</option>`;
+                });
+
+            })
+            .catch(err => console.error("Category error:", err));
+    }
+</script>
+
+

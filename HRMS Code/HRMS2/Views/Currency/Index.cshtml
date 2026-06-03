@@ -1,0 +1,82 @@
+﻿@model IEnumerable<HRMS2.Models.CurrencyMaster>
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="page-container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <h2>Currency List</h2>
+        @if (ViewBag.CanAdd)
+        {
+            <a asp-action="Create" class="btn-add">+ Add New Currency</a>
+        }
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+        <table class="custom-table dataTableEnable">
+            <thead>
+                <tr>
+                    <th>Currency Code</th>
+                    <th>Currency Name</th>
+                    <th>Symbol</th>
+                    <th>Country</th>
+                    <th>Location</th>
+                    <th>From Date</th>
+                    <th>To Date</th>
+                    <th>Status</th>
+
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.CurrencyCode</td>
+                        <td>@item.CurrencyName</td>
+                        <td>@item.Symbol</td>
+                        <td>@item.Country?.Name</td>
+                        <td>@item.LocationMaster?.LocationName</td>
+                        
+                        <td>@item.FromDate?.ToString("dd-MM-yyyy")</td>
+                        <td>@item.ToDate?.ToString("dd-MM-yyyy")</td>
+                        <td class="@(item.IsActive ? "status-active" : "status-inactive")">
+                            @(item.IsActive ? "Active" : "Inactive")
+                        </td>
+                        <td class="table-actions">
+                            @if (ViewBag.CanEdit)
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.CurrencyId">
+                                    <i data-feather="edit"></i>
+                                </a>
+                            }
+                            @if (ViewBag.CanDelete)
+                            {
+                                <a asp-action="Delete" asp-route-id="@item.CurrencyId" class="delete-btn"
+                                   onclick="return confirm('Are you sure you want to delete this Currency?');">
+                                    <i data-feather="trash-2"></i>
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/feather-icons"></script>
+<script>
+    feather.replace();
+</script>

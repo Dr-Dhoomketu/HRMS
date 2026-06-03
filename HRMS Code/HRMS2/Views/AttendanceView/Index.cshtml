@@ -1,0 +1,373 @@
+﻿@* @model AttendanceFilterVM
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/js/select2.min.js"></script>
+<style>
+    .bg-purple {
+    background-color: #2f4f8f !important;
+    color: #fff !important;
+    }
+
+    .table th, .table td {
+    vertical-align: middle;
+    }
+
+    .badge-status {
+    font-size: 0.85rem;
+    padding: 6px 10px;
+    }
+</style>
+<div class="card shadow-sm mb-3">
+    <div class="card-header bg-purple text-white">
+        <h5 class="mb-0">Attendance Filter</h5>
+    </div>
+
+    <div class="card-body">
+        <form method="post" class="row g-3">
+            @Html.AntiForgeryToken()
+
+            <!-- EMPLOYEE -->
+            <div class="col-md-4">
+                <label class="form-label">Employee</label>
+                <select name="SelectedEmpCode"
+                        class="form-control select2">
+                    <option value="">-- Select Employee --</option>
+                    @foreach (var emp in (IEnumerable<SelectListItem>)ViewBag.Employees)
+                    {
+                        <option value="@emp.Value"
+                                selected="@(emp.Value == Model.SelectedEmpCode)">
+                            @emp.Text
+                        </option>
+                    }
+                </select>
+            </div>
+
+
+            <div class="col-md-3">
+                <label class="form-label">Month</label>
+                <select name="Month" class="form-control">
+                    @for (int m = 1; m <= 12; m++)
+                    {
+                        <option value="@m" selected="@(m == Model.Month)">
+                            @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Year</label>
+                <select name="Year" class="form-control">
+                    @for (int y = DateTime.Today.Year - 5; y <= DateTime.Today.Year + 1; y++)
+                    {
+                        <option value="@y" selected="@(y == Model.Year)">
+                            @y
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2 align-self-end">
+                <button class="btn btn-success w-100" style=" background-color: #2f4f8f !important;">
+                    🔍 Search
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.Results != null && Model.Results.Any())
+{
+    <div class="card shadow-sm">
+        <div class="card-header  bg-purple">
+            <h5 class="mb-0">Attendance Result</h5>
+        </div>
+
+        <div class="card-body table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead class="table  bg-purple">
+                    <tr>
+                        <th>Date</th>
+                        <th>Emp Code</th>
+                        <th>Emp Name</th>
+                        <th>Shift</th>
+                        <th>Shift Start</th>
+                        <th>Shift End</th>
+                        <th>In</th>
+                        <th>Out</th>
+                        <th>Status</th>
+                        <th>Total Hours</th>
+                        <th>OT Hours</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Results)
+                    {
+                        <tr>
+                            <td>@r.DateOffice.ToString("dd-MMM-yyyy")</td>
+                            <td>@r.EmpCode</td>
+                            <td>@r.EmpName</td>
+                            <td>
+                                <span class="badge bg-secondary">
+                                    @r.ShiftName
+                                </span>
+                            </td>
+
+                            <td>@(r.ShiftStartTime?.ToString(@"hh\:mm") ?? "-")</td>
+                            <td>@(r.ShiftEndTime?.ToString(@"hh\:mm") ?? "-")</td>
+                            <td>@(r.InTime?.ToString(@"HH\:mm") ?? "-")</td>
+                            <td>@(r.OutTime?.ToString(@"HH\:mm") ?? "-")</td>
+                            <td>
+
+                                @if (r.Status == "MIS")
+                                {
+                                    <div class="d-flex flex-column gap-1">
+
+                                        <span class="badge bg-danger">
+                                            @r.Status
+                                        </span>
+
+                                        <a class="btn btn-sm btn-outline-primary"
+                                               href="/MIS/MisspunchAttendance/?attendanceId=@r.Id">
+
+                                            Request MIS
+                                        </a>
+
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-info">
+                                        @r.Status
+                                    </span>
+                                }
+
+                            </td>
+                            <td>@(r.TotalWorkingHours?.ToString(@"HH\:mm") ?? "-")</td>
+                            <td>@(r.OvertimeHours?.ToString(@"HH\:mm") ?? "-")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else if (Model.Results != null)
+{
+    <div class="alert alert-warning">
+        No attendance data found.
+    </div>
+}
+
+<script>
+    $(document).ready(function () {
+    $('.select2').select2({
+    placeholder: "Search employee",
+    allowClear: true,
+    width: '100%'
+    });
+    });
+</script>
+ *@
+ @model AttendanceFilterVM
+
+@{
+    ViewData["Title"] = "Attendance Directory";
+}
+
+<!-- Third-Party Asset Dependencies -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/css/select2.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/js/select2.min.js"></script>
+
+<!-- Select2 Global Integration Override Layer -->
+<style>
+    .select2-container--default .select2-selection--single {
+        height: 38px !important;
+        border: 1px solid #d1d5db !important;
+        border-radius: 8px !important;
+        padding: 5px 8px !important;
+        transition: all 0.2s;
+    }
+    .select2-container--default .select2-selection--single:focus,
+    .select2-container--default.select2-container--focus .select2-selection--single {
+        border-color: var(--hrms-primary) !important;
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important;
+        outline: none !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 36px !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        color: #334155 !important;
+        font-size: 0.9rem !important;
+        line-height: 26px !important;
+    }
+</style>
+
+<div class="hrms-container">
+
+    <!-- Filter Configuration Card Interface Component -->
+    <div class="card hrms-list-card mb-4">
+        <div class="hrms-table-header px-4 py-3 border-bottom d-flex align-items-center">
+            <h5 class="mb-0 fw-semibold text-dark text-capitalize" style="font-size: 0.95rem; letter-spacing: 0.5px;">
+                <i class="fa-solid fa-filter me-2 text-muted"></i>Attendance Directory Filter
+            </h5>
+        </div>
+
+        <div class="card-body p-4">
+            <form method="post" class="row g-3">
+                @Html.AntiForgeryToken()
+
+                <!-- EMPLOYEE SELECTION OPTION -->
+                <div class="col-md-4">
+                    <label class="form-label fw-medium text-dark small">Employee Matrix Search</label>
+                    <select name="SelectedEmpCode" class="form-control select2">
+                        <option value="">-- Select Employee --</option>
+                        @foreach (var emp in (IEnumerable<SelectListItem>)ViewBag.Employees)
+                        {
+                            <option value="@emp.Value" selected="@(emp.Value == Model.SelectedEmpCode)">
+                                @emp.Text
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <!-- MONTH PICKER -->
+                <div class="col-md-3">
+                    <label class="form-label fw-medium text-dark small">Target Month</label>
+                    <select name="Month" class="form-select hrms-search-input w-100">
+                        @for (int m = 1; m <= 12; m++)
+                        {
+                            <option value="@m" selected="@(m == Model.Month)">
+                                @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <!-- YEAR PICKER -->
+                <div class="col-md-3">
+                    <label class="form-label fw-medium text-dark small">Target Year</label>
+                    <select name="Year" class="form-select hrms-search-input w-100">
+                        @for (int y = DateTime.Today.Year - 5; y <= DateTime.Today.Year + 1; y++)
+                        {
+                            <option value="@y" selected="@(y == Model.Year)">
+                                @y
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <!-- SUBMISSION BUTTON EXECUTION UTILITY -->
+                <div class="col-md-2 align-self-end">
+                    <button type="submit" class="btn btn-success px-3 shadow-sm fw-bold rounded-3">
+                        <i class="fa-solid fa-magnifying-glass"></i> Search Record
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Data Processing Query Results Table Matrix Output Layer -->
+    @if (Model.Results != null && Model.Results.Any())
+    {
+        <div class="card hrms-list-card">
+            <div class="hrms-table-header px-4 py-3 border-bottom">
+                <h5 class="mb-0 fw-semibold text-dark text-capitalize" style="font-size: 0.95rem; letter-spacing: 0.5px;">
+                    <i class="fa-solid fa-list-check me-2 text-muted"></i>Evaluated Query Logs
+                </h5>
+            </div>
+
+            <div class="card-body p-0 table-responsive">
+                <table class="table hrms-table">
+                    <thead>
+                        <tr class="hrms-table-header text-nowrap">
+                            <th class="ps-4">Date</th>
+                            <th>Emp Code</th>
+                            <th>Emp Name</th>
+                            <th>Shift</th>
+                            <th>Shift Start</th>
+                            <th>Shift End</th>
+                            <th>In-Punch</th>
+                            <th>Out-Punch</th>
+                            <th class="text-center">Status Descriptor</th>
+                            <th>Total Hours</th>
+                            <th class="pe-4">OT Hours</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.Results)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-medium text-dark">@r.DateOffice.ToString("dd-MMM-yyyy")</td>
+                                <td class="fw-semibold text-muted">@r.EmpCode</td>
+                                <td class="fw-medium text-dark">@r.EmpName</td>
+                                <td>
+                                    <span class="hrms-badge-soft hrms-badge-soft-neutral px-2 py-1 small">
+                                        @r.ShiftName
+                                    </span>
+                                </td>
+                                <td>@(r.ShiftStartTime?.ToString(@"hh\:mm") ?? "-")</td>
+                                <td>@(r.ShiftEndTime?.ToString(@"hh\:mm") ?? "-")</td>
+                                <td class="text-success fw-medium">@(r.InTime?.ToString(@"HH\:mm") ?? "-")</td>
+                                <td class="text-danger fw-medium">@(r.OutTime?.ToString(@"HH\:mm") ?? "-")</td>
+                                <td class="text-center">
+                                    @if (r.Status == "MIS")
+                                    {
+                                        <div class="d-flex flex-column align-items-center gap-2">
+                                            <span class="hrms-badge-soft hrms-badge-soft-danger w-100">
+                                                <i class="fa-solid fa-triangle-exclamation me-1"></i> Missing Punch
+                                            </span>
+                                            <a class="hrms-btn hrms-btn-primary btn-sm py-1 px-2" style="font-size: 0.75rem;"
+                                               href="/MIS/MisspunchAttendance/?attendanceId=@r.Id">
+                                                <i class="fa-solid fa-file-signature"></i> Fix Punch
+                                            </a>
+                                        </div>
+                                    }
+                                    else if (r.Status == "P" || r.Status == "Present")
+                                    {
+                                        <span class="hrms-badge-soft hrms-badge-soft-success px-3">
+                                            @r.Status
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="hrms-badge-soft hrms-badge-soft-warning px-3">
+                                            @r.Status
+                                        </span>
+                                    }
+                                </td>
+                                <td class="fw-medium text-dark">@(r.TotalWorkingHours?.ToString(@"HH\:mm") ?? "-")</td>
+                                <td class="pe-4 text-muted">@(r.OvertimeHours?.ToString(@"HH\:mm") ?? "-")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else if (Model.Results != null)
+    {
+        <!-- Empty Evaluation Fallback Warning Block Element -->
+        <div class="alert hrms-badge-soft-warning border-0 d-flex align-items-center p-4 rounded-3 shadow-sm" role="alert">
+            <i class="fa-solid fa-circle-exclamation fs-4 me-3"></i>
+            <div>
+                <h6 class="mb-1 fw-bold" style="color: #9c4221;">No Metrics Documented</h6>
+                <span class="small">The designated filter criteria combination did not yield matching record sets inside the system index.</span>
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+    $(document).ready(function () {
+        $('.select2').select2({
+            placeholder: "Search employee workspace...",
+            allowClear: true,
+            width: '100%'
+        });
+    });
+</script>

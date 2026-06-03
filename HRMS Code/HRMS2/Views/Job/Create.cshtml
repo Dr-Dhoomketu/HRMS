@@ -1,0 +1,123 @@
+﻿@model Job
+<title>Job Vacancy</title>
+<style>
+	.ql-editor {
+		font-size: 16px; /* Change to whatever size you want */
+	}
+</style>
+<div class="container">
+	<h2 class="fw-bold mb-4">Add Job Vacancy</h2>
+	<form asp-action="Create" method="post">
+		<div class="row row-cols-md-3 row-cols-sm-1">
+			<input id="designationLevel" name="designationLevel" value="@ViewData["DesignationLevel"]" hidden readonly />
+			<div class="col mb-3">
+				<label class="form-label" asp-for="JobCode"></label><span class="text-danger">*</span>
+				<input class="form-control" asp-for="JobCode" readonly />
+			</div>
+			<div class="col mb-3">
+				<label class="form-label" asp-for="CompanyId"></label><span class="text-danger">*</span>
+				<input asp-for="CompanyId" readonly hidden />
+				<select class="form-control" asp-for="CompanyId" asp-items="ViewBag.Companies" disabled>
+					<option selected disabled value="">Select Company</option>
+				</select>
+				<span class="text-danger" asp-validation-for="CompanyId"></span>
+			</div>
+			<div class="col mb-3">
+				<label class="form-label" asp-for="LocationId"></label><span class="text-danger">*</span>
+				<input asp-for="LocationId" readonly hidden />
+				<select class="form-control" asp-for="LocationId" asp-items="ViewBag.Locations" disabled>
+					<option selected disabled value="">Select Location</option>
+				</select>
+				<span class="text-danger" asp-validation-for="LocationId"></span>
+			</div>
+			<div class="col mb-3">
+				<label class="form-label" asp-for="DepartmentId"></label><span class="text-danger">*</span>
+				<input asp-for="DepartmentId" readonly hidden />
+				<select class="form-control" asp-for="DepartmentId" asp-items="ViewBag.Departments" disabled>
+					<option selected disabled value="">Select Department</option>
+				</select>
+				<span class="text-danger" asp-validation-for="DepartmentId"></span>
+			</div>
+			<div class="col mb-3">
+				<label class="form-label" asp-for="DesignationId"></label><span class="text-danger">*</span>
+				<select class="form-select" asp-for="DesignationId" asp-items="ViewBag.Designations" required>
+					<option selected disabled value="">Select Designation</option>
+				</select>
+				<span class="text-danger" asp-validation-for="DesignationId"></span>
+			</div>
+			<div class="col mb-3">
+				<label class="form-label" asp-for="NoOfVacancy"></label><span class="text-danger">*</span>
+				<input class="form-control only-numbers" asp-for="NoOfVacancy" />
+				<span class="text-danger" asp-validation-for="NoOfVacancy"></span>
+			</div>
+			<div class="col mb-3">
+				<label class="form-label" asp-for="RequiredDate"></label>
+				<input class="form-control" type="date" asp-for="RequiredDate" />
+				<span class="text-danger" asp-validation-for="RequiredDate"></span>
+			</div>
+			<div class="col mb-3">
+				<label class="form-label" asp-for="Experience"></label><span class="text-danger">*</span>
+				<select class="form-select" asp-for="Experience" asp-items="ViewBag.Experience">
+					<option selected disabled value="">Select Experience Required</option>
+				</select>
+				<span class="text-danger" asp-validation-for="Experience"></span>
+			</div>
+			<div class="col mb-3">
+				<label class="form-label" asp-for="CTC">CTC (In Lakhs)</label><span class="text-danger">*</span>
+				<input class="form-control only-decimals" asp-for="CTC" type="number" placeholder="Enter CTC" />
+				<span class="text-danger" asp-validation-for="CTC"></span>
+			</div>
+			<div class="col-md-12 mb-3">
+				<label class="form-label" asp-for="SelectedSKills">Skills Required</label><span class="text-danger">*</span>
+				<select class="form-select" asp-for="SelectedSKills" multiple asp-items="ViewBag.Skills"></select>
+
+			</div>
+			<div class="col-md-12 mb-3">
+				<label class="form-label" asp-for="Qualifications"></label><span class="text-danger">*</span>
+				<textarea class="form-control" asp-for="Qualifications" rows="3" placeholder="Enter Required Qualifications"></textarea>
+			</div>
+			<div class="col-md-12 mb-3">
+				<label class="form-label" asp-for="JD">Job Description</label>
+				<input class="form-control" asp-for="JD" hidden />
+				<div id="editor" style="height: 350px;">
+				</div>
+			</div>
+			<div class="col-md-12 mb-3 d-flex justify-content-between">
+				<a class="btn btn-secondary" asp-action="Index">Back</a>
+				<button class="btn btn-primary" type="submit">Create Vacancy</button>
+			</div>
+		</div>
+	</form>
+</div>
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+	<script>
+		$("#SelectedSKills").select2({
+			placeholder: "Select Skills",
+			allowClear: true,
+			theme: 'bootstrap-5',
+			height: "resolve",
+			closeOnSelect: true,
+		});
+		var quill = new Quill('#editor', {
+			theme: 'snow',
+			placeholder: 'Enter Job Description in Brief',
+			modules: {
+				toolbar: [
+					['bold', 'italic', 'underline'],
+					[{ 'list': 'ordered' }, { 'list': 'bullet' }],
+					['link'],
+					['clean']
+				]
+			}
+		});
+		var existingJD = document.querySelector('#JD').value;
+		if (existingJD) {
+			quill.root.innerHTML = existingJD;
+		}
+		document.querySelector('form').addEventListener('submit', function() {
+			document.querySelector('#JD').value =
+				quill.root.innerHTML;
+		});
+	</script>
+}

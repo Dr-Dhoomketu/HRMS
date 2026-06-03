@@ -1,0 +1,238 @@
+﻿@* @model HRMS2.ViewModels.OfferLetterVM
+
+<form asp-action="OfferLetterPreview" method="post">
+
+    <input type="hidden" asp-for="CandidateName" />
+    <input type="hidden" asp-for="FirstName" />
+    <input type="hidden" asp-for="FatherName" />
+    <input type="hidden" asp-for="Address" />
+    <input type="hidden" asp-for="City" />
+    <input type="hidden" asp-for="State" />
+    <input type="hidden" asp-for="PinCode" />
+
+    <input type="hidden" asp-for="Position" />
+    <input type="hidden" asp-for="CompanyLogo" />
+
+    <label>Company Header</label>
+    <textarea asp-for="CompanyHeader" class="form-control" rows="3"></textarea>
+
+    <label>Title</label>
+    <input asp-for="Title" class="form-control" value="Offer Letter" />
+
+    <label>Date</label>
+    <input asp-for="Date" class="form-control" />
+
+    <label>Candidate Block</label>
+    <textarea asp-for="CandidateBlock" class="form-control" rows="4"
+              placeholder="Use placeholders:
+{CandidateName}
+{FatherName}
+{Address}
+{City}
+{State}
+{PinCode}"></textarea>
+
+    <label>Content</label>
+    <textarea asp-for="Content" class="form-control" rows="8"
+              placeholder="Use placeholders:
+{FirstName}
+{Position}
+{JoiningDate}
+{Date}"></textarea>
+
+    <label>Document List</label>
+    <textarea asp-for="DocumentList" class="form-control" rows="6"></textarea>
+
+    <label>Footer Text</label>
+    <textarea asp-for="FooterText" class="form-control" rows="4"></textarea>
+
+    <label>Signature</label>
+    <textarea asp-for="SignatureBlock" class="form-control" rows="3"></textarea>
+
+    <br />
+
+    <button type="submit"
+            formaction="/InterviewEvaluation/OfferLetterPreview"
+            class="btn btn-primary">
+        Preview
+    </button>
+
+    <button type="submit"
+            formaction="/InterviewEvaluation/SaveTemplate"
+            class="btn btn-success">
+        Save Template
+    </button>
+
+</form>
+ *@
+
+ @model HRMS2.ViewModels.OfferLetterVM
+
+<div id="placeholderWarning"
+     style="display:none;color:red;font-weight:600;margin-top:10px">
+    Placeholder format is incorrect. Please use system placeholders only. Allowed:
+    {CandidateName} {FirstName} {FatherName} {Address}
+    {City} {State} {PinCode} {Position} {JoiningDate} {Date}
+</div>
+<form method="post">
+
+    <!-- Hidden Dynamic Candidate Values -->
+    <input type="hidden" asp-for="CandidateName" />
+    <input type="hidden" asp-for="FirstName" />
+    <input type="hidden" asp-for="FatherName" />
+    <input type="hidden" asp-for="Address" />
+    <input type="hidden" asp-for="City" />
+    <input type="hidden" asp-for="State" />
+    <input type="hidden" asp-for="PinCode" />
+
+    <input type="hidden" asp-for="Position" />
+    <input type="hidden" asp-for="JoiningDate" />
+    <input type="hidden" asp-for="CompanyLogo" />
+
+    <label>Company Header</label>
+    <textarea asp-for="CompanyHeader" class="form-control" rows="3"></textarea>
+
+    <label>Title</label>
+    <input asp-for="Title" class="form-control" />
+
+    <label>Date</label>
+    <input asp-for="Date" class="form-control" />
+
+    <label>Candidate Block</label>
+    <textarea asp-for="CandidateBlock"
+              class="form-control"
+              rows="5"
+              placeholder="{CandidateName}
+S/O: {FatherName}, {Address}
+{City}, {State}, {PinCode}"></textarea>
+
+    <label>Content</label>
+    <textarea asp-for="Content"
+              class="form-control"
+              rows="10"
+              placeholder="Dear {FirstName},
+
+Reference to your application and subsequent interview with us,
+we are pleased to offer you the position of {Position}.
+
+You are supposed to join on or before {JoiningDate}."></textarea>
+
+    <label>Document List</label>
+    <textarea asp-for="DocumentList"
+              class="form-control"
+              rows="8"></textarea>
+
+    <label>Footer Text</label>
+    <textarea asp-for="FooterText"
+              class="form-control"
+              rows="4"></textarea>
+
+    <label>Signature</label>
+    <textarea asp-for="SignatureBlock"
+              class="form-control"
+              rows="3"></textarea>
+
+    <br />
+
+    <button type="submit"
+            formaction="/InterviewEvaluation/OfferLetterPreview"
+            class="btn btn-primary">
+        Preview
+    </button>
+
+    <button type="submit"
+            formaction="/InterviewEvaluation/SaveTemplate"
+            class="btn btn-success">
+        Save Template
+    </button>
+
+</form>
+
+
+
+<script>
+    const allowed = [
+    "{CandidateName}",
+    "{FirstName}",
+    "{FatherName}",
+    "{Address}",
+    "{City}",
+    "{State}",
+    "{PinCode}",
+    "{Position}",
+    "{JoiningDate}",
+    "{Date}",
+    "{Grade}"
+    ];
+
+    function checkPlaceholders() {
+
+        let text = document.querySelector("[name='CandidateBlock']").value +
+                   document.querySelector("[name='Content']").value;
+
+        let matches = text.match(/\{.*?\}/g);
+
+        if(!matches){
+            document.getElementById("placeholderWarning").style.display="none";
+            return;
+        }
+
+        for(let i=0;i<matches.length;i++){
+            if(!allowed.includes(matches[i])){
+                document.getElementById("placeholderWarning").style.display="block";
+                return;
+            }
+        }
+
+        document.getElementById("placeholderWarning").style.display="none";
+    }
+
+    document.querySelector("[name='CandidateBlock']")
+            .addEventListener("keyup", checkPlaceholders);
+
+    document.querySelector("[name='Content']")
+            .addEventListener("keyup", checkPlaceholders);
+</script>
+
+@* @model HRMS2.ViewModels.OfferLetterVM
+
+<form asp-action="OfferLetterPreview" method="post">
+
+    <input type="hidden" asp-for="CandidateName" />
+    <input type="hidden" asp-for="Position" />
+    <input type="hidden" asp-for="CompanyLogo" />
+
+    <label>Company Header</label>
+    <textarea asp-for="CompanyHeader" class="form-control" rows="3"></textarea>
+
+    <label>Title</label>
+    <input asp-for="Title" class="form-control" value="Offer Letter" />
+
+    <label>Date</label>
+    <input asp-for="Date" class="form-control" />
+
+    <label>Candidate Block</label>
+    <textarea asp-for="CandidateBlock" class="form-control" rows="3"></textarea>
+
+    <label>Content</label>
+    <textarea asp-for="Content" class="form-control" rows="6"></textarea>
+
+    <label>Document List</label>
+    <textarea asp-for="DocumentList" class="form-control" rows="6"></textarea>
+
+    <label>Footer Text</label>
+    <textarea asp-for="FooterText" class="form-control" rows="4"></textarea>
+
+    <label>Signature</label>
+    <textarea asp-for="SignatureBlock" class="form-control" rows="3"></textarea>
+
+    <br />
+
+    <button class="btn btn-primary">Preview</button>
+    <button type="submit" formaction="/InterviewEvaluation/SaveTemplate"
+            class="btn btn-success">
+        Save Template
+    </button>
+</form>
+
+ *@

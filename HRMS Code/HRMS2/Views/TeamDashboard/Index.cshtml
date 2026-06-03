@@ -1,0 +1,506 @@
+@model HRMS2.ViewModels.TeamDashboardVM
+@{
+    ViewData["Title"] = "Team Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section Styles {
+<style>
+.shr-breadcrumb{display:flex;align-items:center;gap:6px;font-size:.8rem;color:#6B7280;margin-bottom:18px;}
+.shr-breadcrumb a{color:#6B7280;text-decoration:none;}.shr-breadcrumb a:hover{color:#3B82F6;}
+.shr-breadcrumb .sep{color:#D1D5DB;}.shr-breadcrumb .cur{color:#111827;font-weight:600;}
+.shr-card{background:#fff;border:1px solid #E5E7EB;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.06);overflow:hidden;transition:box-shadow .2s;height:100%;display:flex;flex-direction:column;}
+.shr-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.1);}
+.shr-card > div:last-child { flex: 1; }
+.shr-card-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #F3F4F6;}
+.shr-card-title{font-size:.875rem;font-weight:700;color:#111827;}
+/* KPI Cards */
+.shr-kpi{background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:16px 18px;box-shadow:0 1px 4px rgba(0,0,0,.06);transition:all .2s;cursor:pointer;}
+.shr-kpi:hover{box-shadow:0 6px 20px rgba(0,0,0,.1);transform:translateY(-2px);}
+.shr-kpi-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:10px;}
+.shr-kpi-num{font-size:1.5rem;font-weight:800;color:#111827;line-height:1;}
+.shr-kpi-lbl{font-size:.75rem;color:#6B7280;margin-top:4px;}
+/* Approval table */
+.shr-tbl{width:100%;border-collapse:collapse;font-size:.8rem;}
+.shr-tbl thead th{background:#F9FAFB;color:#6B7280;font-weight:600;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;padding:10px 16px;border-bottom:1px solid #F3F4F6;white-space:nowrap;}
+.shr-tbl tbody tr{border-bottom:1px solid #F9FAFB;transition:background .15s;}
+.shr-tbl tbody tr:hover{background:#F9FAFB;}
+.shr-tbl tbody td{padding:11px 16px;vertical-align:middle;color:#374151;}
+.shr-status{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:.68rem;font-weight:600;}
+.shr-status.pending{background:#FFFBEB;color:#F59E0B;}
+.shr-status.approved{background:#F0FDF4;color:#22C55E;}
+.shr-status.rejected{background:#FEF2F2;color:#EF4444;}
+.shr-btn-approve{padding:5px 12px;background:#F0FDF4;color:#22C55E;border:1px solid rgba(34,197,94,.2);border-radius:6px;font-size:.72rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.shr-btn-approve:hover{background:#22C55E;color:#fff;}
+.shr-btn-reject{padding:5px 12px;background:#FEF2F2;color:#EF4444;border:1px solid rgba(239,68,68,.2);border-radius:6px;font-size:.72rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.shr-btn-reject:hover{background:#EF4444;color:#fff;}
+/* Bar chart */
+.shr-bar-wrap{display:flex;align-items:flex-end;gap:6px;height:120px;padding-bottom:20px;position:relative;}
+/* Progress bars */
+.shr-prog-bar{height:8px;border-radius:4px;background:#F3F4F6;overflow:hidden;margin-top:6px;}
+.shr-prog-fill{height:100%;border-radius:4px;transition:width .8s ease;}
+</style>
+}
+
+<!-- Breadcrumb -->
+<nav class="shr-breadcrumb">
+    <a href="/Home/Index"><i class="ti ti-home" style="font-size:.8rem"></i></a>
+    <span class="sep"><i class="ti ti-chevron-right"></i></span>
+    <a href="/Home/Index">Dashboard</a>
+    <span class="sep"><i class="ti ti-chevron-right"></i></span>
+    <span class="cur">Team Dashboard</span>
+</nav>
+
+<!-- Page Header -->
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+    <div>
+        <h2 style="font-size:1.25rem;font-weight:800;color:#111827;margin:0;">Team Dashboard</h2>
+        <p style="font-size:.8rem;color:#6B7280;margin-top:2px;">Monitor your team's attendance, approvals and activity</p>
+    </div>
+    <div style="display:flex;gap:10px;">
+        <button id="btnAddSchedule" onclick="openAddScheduleModal()" style="padding:8px 16px;background:#fff;border:1px solid #E5E7EB;border-radius:8px;font-size:.8rem;font-weight:600;color:#374151;cursor:pointer;display:flex;align-items:center;gap:6px;"><i class="ti ti-calendar"></i> Add Schedule</button>
+        <button id="btnAddRequest" onclick="openAddRequestModal()" style="padding:8px 16px;background:#3B82F6;border:none;border-radius:8px;font-size:.8rem;font-weight:600;color:#fff;cursor:pointer;display:flex;align-items:center;gap:6px;"><i class="ti ti-plus"></i> Add Requests</button>
+    </div>
+</div>
+
+<!-- KPI Grid -->
+<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:20px;">
+    <div class="shr-kpi">
+        <div class="shr-kpi-icon" style="background:#FFF7ED;"><i class="ti ti-users" style="color:#3B82F6;font-size:1.1rem;"></i></div>
+        <div class="shr-kpi-num" data-counter="@Model.TotalEmployees">@Model.TotalEmployees</div>
+        <div class="shr-kpi-lbl">Total Members</div>
+    </div>
+    <div class="shr-kpi">
+        <div class="shr-kpi-icon" style="background:#F0FDF4;"><i class="ti ti-user-check" style="color:#22C55E;font-size:1.1rem;"></i></div>
+        <div class="shr-kpi-num" data-counter="@Model.PresentToday">@Model.PresentToday</div>
+        <div class="shr-kpi-lbl">Present Today</div>
+    </div>
+    <div class="shr-kpi">
+        <div class="shr-kpi-icon" style="background:#FEF2F2;"><i class="ti ti-user-off" style="color:#EF4444;font-size:1.1rem;"></i></div>
+        <div class="shr-kpi-num" data-counter="@Model.AbsentToday">@Model.AbsentToday</div>
+        <div class="shr-kpi-lbl">Absent Today</div>
+    </div>
+    <div class="shr-kpi">
+        <div class="shr-kpi-icon" style="background:#FFFBEB;"><i class="ti ti-calendar-off" style="color:#F59E0B;font-size:1.1rem;"></i></div>
+        <div class="shr-kpi-num" data-counter="@Model.LeaveToday">@Model.LeaveToday</div>
+        <div class="shr-kpi-lbl">On Leave</div>
+    </div>
+    <div class="shr-kpi">
+        <div class="shr-kpi-icon" style="background:#EFF6FF;"><i class="ti ti-home" style="color:#3B82F6;font-size:1.1rem;"></i></div>
+        <div class="shr-kpi-num" data-counter="@Model.WfhToday">@Model.WfhToday</div>
+        <div class="shr-kpi-lbl">WFH Today</div>
+    </div>
+    <div class="shr-kpi">
+        <div class="shr-kpi-icon" style="background:#F5F3FF;"><i class="ti ti-clock-pause" style="color:#8B5CF6;font-size:1.1rem;"></i></div>
+        <div class="shr-kpi-num" data-counter="@Model.PendingApprovals">@Model.PendingApprovals</div>
+        <div class="shr-kpi-lbl">Pending</div>
+    </div>
+</div>
+
+<!-- Approval Center -->
+<div class="shr-card" style="margin-bottom:18px;">
+    <div class="shr-card-hdr">
+        <span class="shr-card-title">Approval Center</span>
+        <div style="display:flex;gap:10px;align-items:center;">
+            <select id="requestFilter" style="padding:5px 10px;border:1px solid #E5E7EB;border-radius:7px;font-size:.78rem;color:#374151;outline:none;">
+                <option value="All">All Requests</option>
+                <option value="Leave">Leave</option>
+                <option value="WFH">WFH</option>
+            </select>
+            <select id="statusFilter" style="padding:5px 10px;border:1px solid #E5E7EB;border-radius:7px;font-size:.78rem;color:#374151;outline:none;">
+                <option value="All">All Status</option>
+                <option value="Pending">Pending</option>
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
+            </select>
+        </div>
+    </div>
+    <div style="overflow-x:auto;">
+        <table class="shr-tbl">
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Type</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    var rowColors = new[]{"#3B82F6","#3B82F6","#22C55E","#8B5CF6","#F59E0B","#EF4444"};
+                    int rci = 0;
+                }
+                @foreach (var item in Model.ApprovalRequests)
+                {
+                    var rc = rowColors[rci % rowColors.Length]; rci++;
+                    var sc = item.Status?.ToLower() == "pending" ? "pending" : item.Status?.ToLower() == "approved" ? "approved" : "rejected";
+                    <tr class="approval-row" data-type="@item.RequestType" data-status="@item.Status">
+                        <td>
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <div style="width:30px;height:30px;border-radius:50%;background:@rc;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:#fff;flex-shrink:0;">
+                                    @(item.EmployeeName?.Length > 0 ? item.EmployeeName[0].ToString().ToUpper() : "?")
+                                </div>
+                                <span style="font-weight:500;color:#111827;">@item.EmployeeName</span>
+                            </div>
+                        </td>
+                        <td><span style="background:#EFF6FF;color:#3B82F6;padding:2px 8px;border-radius:4px;font-size:.7rem;font-weight:600;">@item.RequestType</span></td>
+                        <td style="color:#6B7280;">@item.FromDate.ToString("dd MMM yyyy")</td>
+                        <td style="color:#6B7280;">@item.ToDate.ToString("dd MMM yyyy")</td>
+                        <td style="color:#6B7280;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">@item.Reason</td>
+                        <td><span class="shr-status @sc">@item.Status</span></td>
+                        <td>
+                            <div style="display:flex;gap:6px;">
+                                <button class="shr-btn-approve">Approve</button>
+                                <button class="shr-btn-reject">Reject</button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.ApprovalRequests.Any())
+                {
+                    <tr><td colspan="7" style="text-align:center;padding:32px;color:#9CA3AF;font-size:.8rem;">No approval requests</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;">
+
+    <!-- Leave Trend -->
+    <div class="shr-card">
+        <div class="shr-card-hdr">
+            <span class="shr-card-title">Leave Trend (Monthly)</span>
+        </div>
+        <div style="padding:16px 18px;">
+            <div style="display:flex;align-items:flex-end;gap:8px;height:130px;padding-bottom:22px;position:relative;">
+                @foreach (var item in Model.MonthlyLeaveTrend)
+                {
+                    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;height:100%;position:relative;">
+                        <div style="flex:1;display:flex;align-items:flex-end;gap:2px;width:100%;">
+                            <div style="flex:1;background:#3B82F6;border-radius:3px 3px 0 0;height:@(Math.Min(item.Pending*12,100))%;min-height:2px;transition:height .6s ease;opacity:.85;"></div>
+                            <div style="flex:1;background:#22C55E;border-radius:3px 3px 0 0;height:@(Math.Min(item.Approved*12,100))%;min-height:2px;transition:height .6s ease;"></div>
+                        </div>
+                        <span style="font-size:.6rem;color:#9CA3AF;font-weight:600;position:absolute;bottom:0;">@item.MonthName</span>
+                    </div>
+                }
+                @if (!Model.MonthlyLeaveTrend.Any())
+                {
+                    <div style="flex:1;display:flex;align-items:center;justify-content:center;color:#9CA3AF;font-size:.8rem;">No data</div>
+                }
+            </div>
+            <div style="display:flex;gap:14px;margin-top:8px;">
+                <span style="font-size:.7rem;color:#6B7280;display:flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:2px;background:#3B82F6;display:inline-block;opacity:.85;"></span>Pending</span>
+                <span style="font-size:.7rem;color:#6B7280;display:flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:2px;background:#22C55E;display:inline-block;"></span>Approved</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance by Employee -->
+    <div class="shr-card">
+        <div class="shr-card-hdr">
+            <span class="shr-card-title">Attendance by Employee</span>
+        </div>
+        <div style="padding:16px 18px;max-height:220px;overflow-y:auto;">
+            @foreach (var item in Model.EmployeeAttendance)
+            {
+                <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+                    <span style="font-size:.75rem;color:#374151;font-weight:500;width:90px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">@item.EmployeeName</span>
+                    <div style="flex:1;height:8px;background:#F3F4F6;border-radius:4px;overflow:hidden;">
+                        <div style="height:100%;width:@item.Percentage%;background:linear-gradient(90deg,#3B82F6,#FCD34D);border-radius:4px;transition:width .8s ease;"></div>
+                    </div>
+                    <span style="font-size:.72rem;color:#6B7280;width:36px;text-align:right;flex-shrink:0;">@item.Percentage%</span>
+                </div>
+            }
+            @if (!Model.EmployeeAttendance.Any())
+            {
+                <div style="text-align:center;padding:20px;color:#9CA3AF;font-size:.8rem;">No data</div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Leave Distribution + WFH Trend -->
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
+    <div class="shr-card">
+        <div class="shr-card-hdr"><span class="shr-card-title">Leave Distribution</span></div>
+        <div style="padding:16px 18px;">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+                <div>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                        <span style="font-size:.78rem;color:#374151;font-weight:500;display:flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background:#EF4444;display:inline-block;"></span>Sick Leave</span>
+                        <span style="font-size:.75rem;font-weight:700;color:#111827;">@Model.LeaveDistribution.Sick%</span>
+                    </div>
+                    <div class="shr-prog-bar"><div class="shr-prog-fill" style="width:@Model.LeaveDistribution.Sick%;background:#EF4444;"></div></div>
+                </div>
+                <div>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                        <span style="font-size:.78rem;color:#374151;font-weight:500;display:flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background:#3B82F6;display:inline-block;"></span>Casual Leave</span>
+                        <span style="font-size:.75rem;font-weight:700;color:#111827;">@Model.LeaveDistribution.Casual%</span>
+                    </div>
+                    <div class="shr-prog-bar"><div class="shr-prog-fill" style="width:@Model.LeaveDistribution.Casual%;background:#3B82F6;"></div></div>
+                </div>
+                <div>
+                    <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                        <span style="font-size:.78rem;color:#374151;font-weight:500;display:flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;border-radius:50%;background:#22C55E;display:inline-block;"></span>Earned Leave</span>
+                        <span style="font-size:.75rem;font-weight:700;color:#111827;">@Model.LeaveDistribution.Earned%</span>
+                    </div>
+                    <div class="shr-prog-bar"><div class="shr-prog-fill" style="width:@Model.LeaveDistribution.Earned%;background:#22C55E;"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="shr-card">
+        <div class="shr-card-hdr"><span class="shr-card-title">WFH Trend</span></div>
+        <div style="padding:16px 18px;">
+            <div style="position:relative;height:110px;">
+                <svg viewBox="0 0 @(Math.Max(Model.WfhTrend.Count*60,60)) 110" style="width:100%;height:100%;" preserveAspectRatio="none">
+                    <defs>
+                        <linearGradient id="wfhG" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.2"/>
+                            <stop offset="100%" stop-color="#3B82F6" stop-opacity="0"/>
+                        </linearGradient>
+                    </defs>
+                    @{
+                        var wfhPts = string.Join(" ", Model.WfhTrend.Select((w, i) => $"{i*60+30},{100-(w.Count*8)}"));
+                        var wfhFill = Model.WfhTrend.Any() ? $"30,100 {wfhPts} {(Model.WfhTrend.Count-1)*60+30},100" : "0,100 0,100";
+                    }
+                    @if (Model.WfhTrend.Any())
+                    {
+                        <polygon points="@wfhFill" fill="url(#wfhG)"/>
+                        <polyline fill="none" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="@wfhPts"/>
+                        @for (int i = 0; i < Model.WfhTrend.Count; i++)
+                        {
+                            var cx = i*60+30;
+                            var cy = 100-(Model.WfhTrend[i].Count*8);
+                            <circle cx="@cx" cy="@cy" r="4" fill="#fff" stroke="#3B82F6" stroke-width="2"/>
+                        }
+                    }
+                </svg>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:6px;">
+                @foreach (var item in Model.WfhTrend)
+                {
+                    <span style="font-size:.65rem;color:#9CA3AF;font-weight:600;">@item.MonthName</span>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<br />
+<partial name="_CelebrationOnly" />
+
+@section Modals {
+    <!-- Add Schedule Modal -->
+    <div class="modal fade" id="addScheduleModal" tabindex="-1" aria-labelledby="addScheduleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius:16px; border:none; box-shadow: 0 10px 30px rgba(0,0,0,0.15); background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);">
+                <div class="modal-header" style="border-bottom: 1px solid #F3F4F6; padding: 20px 24px;">
+                    <h5 class="modal-title" id="addScheduleModalLabel" style="font-weight: 700; color: #1F2937; display: flex; align-items: center; gap: 8px;">
+                        <i class="ti ti-calendar-event" style="color: #3B82F6; font-size: 1.3rem;"></i> Schedule Department Meeting
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="addScheduleForm" onsubmit="submitAddSchedule(event)">
+                    <div class="modal-body" style="padding: 24px;">
+                        <div class="mb-3">
+                            <label for="scheduleTopic" class="form-label" style="font-weight: 600; color: #4B5563; font-size: 0.85rem;">Meeting Topic / Subject</label>
+                            <input type="text" class="form-control" id="scheduleTopic" name="topic" required placeholder="e.g. Weekly Standup, Project Alignment" style="border-radius: 8px; padding: 10px; border: 1px solid #D1D5DB;">
+                        </div>
+                        <div class="mb-3">
+                            <label for="scheduleTime" class="form-label" style="font-weight: 600; color: #4B5563; font-size: 0.85rem;">Date & Time</label>
+                            <input type="datetime-local" class="form-control" id="scheduleTime" name="timestamp" required style="border-radius: 8px; padding: 10px; border: 1px solid #D1D5DB;">
+                        </div>
+                        <div class="mb-3">
+                            <label for="scheduleDescription" class="form-label" style="font-weight: 600; color: #4B5563; font-size: 0.85rem;">Description / Agenda</label>
+                            <textarea class="form-control" id="scheduleDescription" name="description" rows="3" placeholder="Specify meeting link or agenda here..." style="border-radius: 8px; padding: 10px; border: 1px solid #D1D5DB; resize: none;"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="border-top: 1px solid #F3F4F6; padding: 16px 24px; display: flex; justify-content: flex-end; gap: 10px;">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal" style="border-radius: 8px; font-weight: 600; font-size: 0.85rem; padding: 8px 16px;">Cancel</button>
+                        <button type="submit" class="btn btn-primary" style="border-radius: 8px; font-weight: 600; font-size: 0.85rem; padding: 8px 20px; background: #3B82F6; border: none; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);">Schedule Meeting</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Request Modal -->
+    <div class="modal fade" id="addRequestModal" tabindex="-1" aria-labelledby="addRequestModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius:16px; border:none; box-shadow: 0 10px 30px rgba(0,0,0,0.15); background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);">
+                <div class="modal-header" style="border-bottom: 1px solid #F3F4F6; padding: 20px 24px;">
+                    <h5 class="modal-title" id="addRequestModalLabel" style="font-weight: 700; color: #1F2937; display: flex; align-items: center; gap: 8px;">
+                        <i class="ti ti-mail" style="color: #10B981; font-size: 1.3rem;"></i> Submit Department Request
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="addRequestForm" onsubmit="submitAddRequest(event)">
+                    <div class="modal-body" style="padding: 24px;">
+                        <div class="mb-3">
+                            <label for="requestDepartment" class="form-label" style="font-weight: 600; color: #4B5563; font-size: 0.85rem;">Target Department</label>
+                            <select class="form-select" id="requestDepartment" name="departmentId" required style="border-radius: 8px; padding: 10px; border: 1px solid #D1D5DB;">
+                                <option value="" disabled selected>Select Department (e.g. HR, IT, Finance)</option>
+                                @if (ViewBag.Departments != null)
+                                {
+                                    foreach (var dept in ViewBag.Departments)
+                                    {
+                                        <option value="@dept.DepartmentId">@dept.DepartmentName</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="requestTitle" class="form-label" style="font-weight: 600; color: #4B5563; font-size: 0.85rem;">Subject / Title</label>
+                            <input type="text" class="form-control" id="requestTitle" name="title" required placeholder="e.g. Access Request, HR Document Assistance" style="border-radius: 8px; padding: 10px; border: 1px solid #D1D5DB;">
+                        </div>
+                        <div class="mb-3">
+                            <label for="requestMessage" class="form-label" style="font-weight: 600; color: #4B5563; font-size: 0.85rem;">Message</label>
+                            <textarea class="form-control" id="requestMessage" name="message" rows="4" required placeholder="Type your detailed message here..." style="border-radius: 8px; padding: 10px; border: 1px solid #D1D5DB; resize: none;"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="border-top: 1px solid #F3F4F6; padding: 16px 24px; display: flex; justify-content: flex-end; gap: 10px;">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal" style="border-radius: 8px; font-weight: 600; font-size: 0.85rem; padding: 8px 16px;">Cancel</button>
+                        <button type="submit" class="btn btn-primary" style="border-radius: 8px; font-weight: 600; font-size: 0.85rem; padding: 8px 20px; background: #10B981; border: none; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);">Send Request</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+<script>
+var requestFilter=document.getElementById("requestFilter");
+var statusFilter=document.getElementById("statusFilter");
+var rows=document.querySelectorAll(".approval-row");
+function filterTable(){
+    var rv=requestFilter.value,sv=statusFilter.value;
+    rows.forEach(function(r){
+        var t=r.getAttribute("data-type"),s=r.getAttribute("data-status");
+        r.style.display=((rv==="All"||t===rv)&&(sv==="All"||s===sv))?"":"none";
+    });
+}
+requestFilter?.addEventListener("change",filterTable);
+statusFilter?.addEventListener("change",filterTable);
+
+function openAddScheduleModal() {
+    var modal = new bootstrap.Modal(document.getElementById('addScheduleModal'));
+    modal.show();
+}
+
+function openAddRequestModal() {
+    var modal = new bootstrap.Modal(document.getElementById('addRequestModal'));
+    modal.show();
+}
+
+function submitAddSchedule(e) {
+    e.preventDefault();
+    var form = document.getElementById('addScheduleForm');
+    var formData = new FormData(form);
+
+    var submitBtn = form.querySelector('button[type="submit"]');
+    var originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Scheduling...';
+
+    $.ajax({
+        url: '/TeamDashboard/AddSchedule',
+        type: 'POST',
+        data: {
+            topic: formData.get('topic'),
+            timestamp: formData.get('timestamp'),
+            description: formData.get('description')
+        },
+        success: function (res) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+            if (res.success) {
+                bootstrap.Modal.getInstance(document.getElementById('addScheduleModal')).hide();
+                form.reset();
+                Swal.fire({
+                    title: 'Success!',
+                    text: res.message,
+                    icon: 'success',
+                    confirmButtonColor: '#3B82F6'
+                });
+            } else {
+                Swal.fire({
+                    title: 'Error!',
+                    text: res.message,
+                    icon: 'error',
+                    confirmButtonColor: '#3B82F6'
+                });
+            }
+        },
+        error: function () {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+            Swal.fire({
+                title: 'Error!',
+                text: 'Something went wrong. Please try again.',
+                icon: 'error',
+                confirmButtonColor: '#3B82F6'
+            });
+        }
+    });
+}
+
+function submitAddRequest(e) {
+    e.preventDefault();
+    var form = document.getElementById('addRequestForm');
+    var formData = new FormData(form);
+
+    var submitBtn = form.querySelector('button[type="submit"]');
+    var originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Sending...';
+
+    $.ajax({
+        url: '/TeamDashboard/AddRequest',
+        type: 'POST',
+        data: {
+            departmentId: formData.get('departmentId'),
+            title: formData.get('title'),
+            message: formData.get('message')
+        },
+        success: function (res) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+            if (res.success) {
+                bootstrap.Modal.getInstance(document.getElementById('addRequestModal')).hide();
+                form.reset();
+                Swal.fire({
+                    title: 'Success!',
+                    text: res.message,
+                    icon: 'success',
+                    confirmButtonColor: '#10B981'
+                });
+            } else {
+                Swal.fire({
+                    title: 'Error!',
+                    text: res.message,
+                    icon: 'error',
+                    confirmButtonColor: '#10B981'
+                });
+            }
+        },
+        error: function () {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+            Swal.fire({
+                title: 'Error!',
+                text: 'Something went wrong. Please try again.',
+                icon: 'error',
+                confirmButtonColor: '#10B981'
+            });
+        }
+    });
+}
+</script>
+}

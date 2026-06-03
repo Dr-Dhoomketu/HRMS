@@ -1,0 +1,397 @@
+﻿
+@model NumberSeriesListViewModel
+
+
+
+<style>
+    .table th, .table td {
+        padding: 7px;
+    }
+
+    #seriesTable { table-layout: fixed; }
+    #seriesTable th.field { width: 110px; }
+    #seriesTable th.fy { width: 120px; }
+    #seriesTable th.pre { width: 100px; }
+    #seriesTable th.post { width: 100px; }
+    #seriesTable th.format { width: 180px; }
+    #seriesTable th.padding { width: 65px; }
+    #seriesTable th.seqNo { width: 80px; }
+    #seriesTable th.active { width: 45px; }
+    #seriesTable th.action { width: 85px; }
+</style>
+
+<div class="container" style="font-family:'Lato',sans-serif;">
+    <h2>Number Series</h2>
+
+    <!-- ============================= -->
+    <!-- SEARCH FORM (GET /Index)     -->
+    <!-- ============================= -->
+    <form asp-action="Index" method="get" class="mb-3">
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <label>Company</label>
+                <select name="companyId" id="companyId"
+                        class="form-control selectCompany2"
+                        asp-items="@(new SelectList(ViewBag.Companies, "Value", "Text", Model?.NumberSeriesMaster?.Ref_CompanyId))">
+                    <option value="">-- Select Company --</option>
+                </select>
+            </div>
+
+            <div class="form-group col-md-4">
+                <label>Location</label>
+                <select name="locationId" id="locationId"
+                        class="form-control selectLocation2"
+                        asp-items="@(new SelectList(ViewBag.Locations, "Value", "Text", Model?.NumberSeriesMaster?.Ref_LocationId))">
+                    <option value="">-- Select Location --</option>
+                </select>
+            </div>
+
+            <div class="form-group col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-info">
+                    Search
+                </button>
+            </div>
+        </div>
+    </form>
+
+    <!-- =================================================================== -->
+    <!-- EDIT / SAVE FORM (POST /Save) – only show when Company+Location set -->
+    <!-- =================================================================== -->
+    @if (Model?.NumberSeriesMaster != null
+        && Model.NumberSeriesMaster.Ref_CompanyId > 0)
+    {
+        <form asp-action="Save" method="post">
+
+            <!-- hidden for delete tracking -->
+            <input asp-for="DeletedIds" type="hidden" id="DeletedIds" />
+
+            <!-- master keys -->
+            <input asp-for="NumberSeriesMaster.NumberSeriesMasterId" type="hidden" />
+            <input asp-for="NumberSeriesMaster.Ref_CompanyId" type="hidden" />
+            <input asp-for="NumberSeriesMaster.Ref_LocationId" type="hidden" />
+            <input asp-for="NumberSeriesMaster.IsActive" type="hidden" />
+
+            <button type="button" id="addRowBtn" class="btn btn-success mb-2">
+                <b>+</b> Add Row
+            </button>
+
+            <table class="table table-bordered" id="seriesTable">
+                <thead>
+                    <tr>
+                        <th class="field">Field</th>
+                        <th class="fy">Financial Year</th>
+                        <th class="pre">PreText</th>
+                        <th class="post">PostText</th>
+                        <th class="format">Display Format</th>
+                        <th class="padding">Padding</th>
+                        <th class="seqNo">Seq No</th>
+                        <th class="active">Active</th>
+                        <th class="action">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @for (int i = 0; i < Model.Items.Count; i++)
+                    {
+                        <tr>
+                            <!-- FIELD NAME DROPDOWN -->
+                            <td>
+                                <select name="Items[@i].FieldName" class="form-control select2">
+                                    <option value="">-- Select Field --</option>
+
+                                    @foreach (var field in (string[])ViewBag.FieldNames)
+                                    {
+                                        <option value="@field" selected="@(Model.Items[i].FieldName == field)">
+                                            @field
+                                        </option>
+                                    }
+                                </select>
+                            </td>
+
+                            <!-- FINANCIAL YEAR -->
+                            <td>
+                                <select name="Items[@i].FinancialYear" class="form-control">
+                                    @{
+                                        int startYear = DateTime.Now.Year - 5;
+                                        int endYear = DateTime.Now.Year + 5;
+                                        var selectedYear = Model.Items[i].FinancialYear;
+                                    }
+                                    <option value="">-- Select FY --</option>
+                                    @for (int year = startYear; year <= endYear; year++)
+                                    {
+                                        <option value="@year"
+                                                selected="@(selectedYear == year ? "selected" : null)">
+                                            @($"{year}-{year + 1}")
+                                        </option>
+                                    }
+                                </select>
+                            </td>
+
+
+                            <!-- PRETEXT -->
+                            <td>
+                                <input name="Items[@i].PreText"
+                                       class="form-control"
+                                       value="@Model.Items[i].PreText" />
+                            </td>
+
+                            <!-- POSTTEXT -->
+                            <td>
+                                <input name="Items[@i].PostText"
+                                       class="form-control"
+                                       value="@Model.Items[i].PostText" />
+                            </td>
+
+                            <!-- DISPLAY FORMAT DROPDOWN -->
+                            <td>
+                                <select name="Items[@i].DisplayFormat" class="form-control select2">
+                                    <option value="">-- Select Format --</option>
+
+                                    @foreach (KeyValuePair<byte, string> fmt in (Dictionary<byte, string>)ViewBag.DisplayFormats)
+                                    {
+                                        <option value="@fmt.Value"
+                                                selected="@(Model.Items[i].DisplayFormat == fmt.Value)">
+                                            @fmt.Value
+                                        </option>
+                                    }
+                                </select>
+                            </td>
+
+                            <!-- PADDING -->
+                            <td>
+                                <input type="number"
+                                       name="Items[@i].Padding"
+                                       class="form-control"
+                                       value="@Model.Items[i].Padding" />
+                            </td>
+
+                            <!-- SEQ NO -->
+                            <td>
+                                <input type="number"
+                                       name="Items[@i].NextSeqNo"
+                                       class="form-control"
+                                       value="@Model.Items[i].NextSeqNo" />
+                            </td>
+
+                            <!-- IS ACTIVE -->
+                            <td class="text-center">
+                                <!-- hidden false to handle unchecked checkbox -->
+                                <input type="checkbox"
+                                       name="Items[@i].IsActive"
+                                       value="true"
+                                @(Model.Items[i].IsActive ? "checked" : "") />
+                            </td>
+
+                            <!-- DELETE ROW -->
+                            <td class="text-center">
+                                <button type="button"
+                                        class="btn btn-danger removeRow"
+                                        data-id="@Model.Items[i].NumberSeriesId">
+                                    Delete
+                                </button>
+                            </td>
+
+                            <!-- hidden keys -->
+                            <input type="hidden"
+                                   name="Items[@i].NumberSeriesId"
+                                   value="@Model.Items[i].NumberSeriesId" />
+
+                            <input type="hidden"
+                                   name="Items[@i].NumberSeriesMasterId"
+                                   value="@Model.NumberSeriesMaster.NumberSeriesMasterId" />
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div id="serverErrorMarker"></div>
+
+                <div class="alert alert-danger">
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <p>@error.ErrorMessage</p>
+                    }
+                </div>
+            }
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="saved-alert alert alert-success">@TempData["Success"]</div>
+            }
+
+            <br />
+            <button type="submit" class="btn btn-primary">Save All</button>
+        </form>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            Please select a Company and Location(Optional) and click <strong>Search</strong> to load number series.
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+
+        $("#companyId").change(function () {
+            var companyId = $(this).val();
+            $("#locationId").empty().append('<option selected disabled>-- Select Location --</option>');
+            if (companyId) {
+                $.ajax({
+                    url: '/api/Values/GetLocationSelectList',
+                    type: 'GET',
+                    data: { companyId: companyId },
+                    dataType: 'json',
+                    success: function (data) {
+                        $.each(data, function (i, item) {
+                            $("#locationId").append('<option value="' + item.value + '">' + item.text + '</option>');
+                        });
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('Error fetching locations:', error);
+                    }
+                });
+            }
+        });
+        $("#locationId").change(function () {
+            var companyId = $("#companyId").val();
+            var locationId = $(this).val();
+            $("#assetType").empty().append('<option selected disabled>-- Select Asset Type --</option>');
+            if (companyId && locationId) {
+                $.ajax({
+                    url: '/Asset/GetLookups',
+                    type: 'GET',
+                    data: {
+                        companyId: companyId,
+                        locationId: locationId
+                    },
+                    dataType: 'json',
+                    success: function (data) {
+                        $.each(data, function (i, item) {
+                            $("#assetType").append('<option value="' + item.id + '">' + item.detailName + '</option>');
+                        });
+                        loadNextCode();
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('Error fetching lookups:', error);
+                    }
+                });
+            }
+        });
+    </script>
+
+    <script>
+        // Build dropdown options for FinancialYear (for new rows)
+        let currentYear = new Date().getFullYear();
+        let startYear = currentYear - 5; // 5 years back
+        let endYear = currentYear + 5;   // 5 years ahead
+        let yearOptions = `<option value="">-- Select FY --</option>`;
+
+        for (let year = startYear; year <= endYear; year++) {
+            yearOptions += `<option value="${year}">${year}-${year + 1}</option>`;
+        }
+
+        // Convert ViewBag arrays into JavaScript arrays
+        let fieldNames = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.FieldNames));
+        let displayFormats = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.DisplayFormats));
+
+        let rowIndex = @(Model?.Items?.Count ?? 0);
+
+        // ADD NEW ROW
+        $("#addRowBtn").click(function () {
+            $(".saved-alert").fadeOut(300, function () {
+                $(this).remove();
+            });
+
+            // Build dropdown options for FieldName
+            let fieldOptions = `<option value="">-- Select Field --</option>`;
+            for (const f of fieldNames) {
+                fieldOptions += `<option value="${f}">${f}</option>`;
+            }
+
+            // Build dropdown options for DisplayFormat
+            let formatOptions = `<option value="">-- Select Format --</option>`;
+            for (const key in displayFormats) {
+                formatOptions += `<option value="${displayFormats[key]}">${displayFormats[key]}</option>`;
+            }
+
+            let row = `
+                <tr>
+                    <td>
+                        <select name="Items[${rowIndex}].FieldName" class="form-control select2">
+                            ${fieldOptions}
+                        </select>
+                    </td>
+
+                    <td>
+                        <select name="Items[${rowIndex}].FinancialYear" class="form-control">
+                            ${yearOptions}
+                        </select>
+                    </td>
+
+                    <td><input name="Items[${rowIndex}].PreText" class="form-control" /></td>
+                    <td><input name="Items[${rowIndex}].PostText" class="form-control" /></td>
+
+                    <td>
+                        <select name="Items[${rowIndex}].DisplayFormat" class="form-control select2">
+                            ${formatOptions}
+                        </select>
+                    </td>
+
+                    <td><input type="number" name="Items[${rowIndex}].Padding" class="form-control" value="4" /></td>
+                    <td><input type="number" name="Items[${rowIndex}].NextSeqNo" class="form-control" value="1" /></td>
+
+                    <td class="text-center">
+                        <input type="checkbox" name="Items[${rowIndex}].IsActive" value="true" checked />
+                    </td>
+
+                    <td class="text-center">
+                        <button type="button" class="btn btn-danger removeRow" data-id="0">Delete</button>
+                    </td>
+
+                    <input type="hidden" name="Items[${rowIndex}].NumberSeriesId" value="0" />
+                    <input type="hidden" name="Items[${rowIndex}].NumberSeriesMasterId"
+                           value="@Model?.NumberSeriesMaster?.NumberSeriesMasterId" />
+                </tr>`;
+
+            $("#seriesTable tbody").append(row);
+
+            rowIndex++;
+        });
+
+        // DELETE EXISTING OR NEW ROW
+        $(document).on("click", ".removeRow", function () {
+            $(".saved-alert").fadeOut(300, function () {
+                $(this).remove();
+            });
+
+            let id = $(this).data("id");
+
+            if (id > 0) {
+                let d = $("#DeletedIds").val();
+                $("#DeletedIds").val(d + id + ",");
+            }
+
+            $(this).closest("tr").remove();
+        });
+
+        $(document).ready(function () {
+            $('.selectCompany2').select2({
+                placeholder: "-- Select Company --",
+                allowClear: true,
+                width: '100%'
+            });
+            $('.selectLocation2').select2({
+                placeholder: "-- Select Company --",
+                allowClear: true,
+                width: '100%'
+            });
+        });
+
+    </script>
+}
+
+

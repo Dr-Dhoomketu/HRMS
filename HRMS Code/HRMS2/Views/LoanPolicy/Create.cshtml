@@ -1,0 +1,400 @@
+﻿@model HRMS2.Models.LoanPolicySetup
+
+@{
+    ViewData["Title"] = "Loan Policy Setup";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<style>
+    body {
+        background-color: #f8f9fa;
+        font-family: 'Inter', sans-serif;
+        color: #334155;
+    }
+
+    .form-container {
+        max-width: 1000px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .page-header {
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+        .page-header h3 {
+            font-weight: 600;
+            margin: 0;
+            color: #1e293b;
+        }
+
+    .bg-icon-box {
+        background-color: #4f46e5;
+        color: white;
+        padding: 10px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        margin-bottom: 1.5rem;
+    }
+
+    .card-header {
+        background-color: #fff;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 1rem 1.5rem;
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .form-label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #64748b;
+        margin-bottom: 0.4rem;
+    }
+
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        padding: 0.55rem 0.75rem;
+        font-size: 0.9rem;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+    .btn {
+        border-radius: 8px;
+        font-weight: 500;
+        padding: 0.6rem 1.5rem;
+    }
+
+    .select2-container--default .select2-selection--single {
+        border-radius: 8px !important;
+        border: 1px solid #d1d5db !important;
+        min-height: 40px !important;
+        padding-top: 4px;
+    }
+</style>
+
+<div class="form-container">
+    <div class="page-header">
+        <div class="bg-icon-box">
+            <i class="fa fa-hand-holding-dollar fa-lg"></i>
+        </div>
+        <h3>Loan Policy Setup</h3>
+    </div>
+
+    <form asp-action="Create" method="post">
+        @if (!ViewData.ModelState.IsValid || TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-3">
+
+                <strong>
+                    <i class="fa fa-circle-exclamation me-2"></i>
+                    Please fix the following errors:
+                </strong>
+
+                <ul class="mb-0 mt-2">
+
+                    @* MODELSTATE ERRORS *@
+                    @foreach (var error in ViewData.ModelState.Values
+                                       .SelectMany(v => v.Errors))
+                    {
+                        <li>@error.ErrorMessage</li>
+                    }
+
+                    @* TEMPDATA ERROR *@
+                    @if (TempData["Error"] != null)
+                    {
+                        <li>@TempData["Error"]</li>
+                    }
+
+                </ul>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+            </div>
+        }
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-building me-2 text-primary"></i> Applicability
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Company</label>
+                        <select id="companyId" asp-for="CompanyId" asp-items="ViewBag.Companies" class="form-select select2">
+                            <option value="">--Select Company--</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Location</label>
+
+                        <select id="locationId"
+                                asp-for="LocationIds"
+                                multiple="multiple"
+                                class="form-select select2">
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Employee Category</label>
+                        <select id="categoryId" asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select select2"></select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-gears me-2 text-primary"></i> Policy Configuration
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Loan Type</label>
+                        <select asp-for="LoanTypeId" asp-items="ViewBag.LoanTypes" class="form-select select2">
+                            <option value="">--Select Loan Type--</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Max Loan Amount</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="fa fa-money-bill-1 text-muted"></i></span>
+                            <input asp-for="MaximumLoanAmount" class="form-control border-start-0" placeholder="0.00" />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Interest Rate (%)</label>
+                        <input asp-for="DefaultInterestRate" class="form-control" placeholder="0.00" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Min Service (Months)</label>
+                        <input asp-for="MinServiceMonths" class="form-control" placeholder="e.g. 12" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Gap Between Loans (Months)</label>
+                        <input asp-for="GapBetweenLoansMonths" class="form-control" placeholder="e.g. 6" />
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <div class="form-check mb-2">
+                            <input type="checkbox" class="form-check-input" asp-for="IsActive" id="chkActive" />
+                            <label class="form-check-label fw-500" for="chkActive">Policy is Active</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-5">
+            <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                <i class="fa fa-arrow-left me-2"></i> Back
+            </a>
+            <button type="submit" class="btn btn-success px-5 shadow-sm">
+                <i class="fa fa-save me-2"></i> Save Policy
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+
+        $(document).ready(function () {
+
+        // ================= SELECT2 =================
+
+        $('.select2').select2({
+        width: '100%',
+        placeholder: '-- Select --',
+        allowClear: true
+        });
+
+        let $company = $("#companyId");
+        let $location = $("#locationId");
+        let $category = $("#categoryId");
+
+        let selectedCategory = '@Model?.CategoryId';
+
+        // ================= LOAD LOCATIONS =================
+
+        function loadLocations(companyId, callback = null) {
+
+        if (!companyId) {
+
+        $location.empty();
+
+        $category.empty()
+        .append('<option value="">--Select Category--</option>')
+        .trigger('change');
+
+        return;
+        }
+
+        $.get('/LoanPolicy/GetLocationsByCompany',
+        { companyId: companyId },
+        function (data) {
+
+        let options = '';
+
+        // SELECT ALL OPTION
+        options += `
+        <option value="0">
+        All Locations
+        </option>`;
+
+        $.each(data, function (i, v) {
+
+        options += `
+        <option value="${v.locationId}">
+        ${v.locationName}
+        </option>`;
+        });
+
+        $location.html(options);
+
+        // ================= RESTORE SELECTED VALUES =================
+
+        let selectedLocations =
+        @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+            ViewBag.SelectedLocations ?? Model.LocationIds ?? new List<int>()
+        ));
+
+        if (selectedLocations &&
+        selectedLocations.length > 0) {
+
+        let stringValues =
+        selectedLocations.map(x => x.toString());
+
+        $location.val(stringValues)
+        .trigger('change.select2');
+
+        // LOAD CATEGORY USING FIRST LOCATION
+        loadCategory(
+        $company.val(),
+        selectedLocations[0]
+        );
+        }
+
+        if (callback)
+        callback();
+        });
+        }
+
+        // ================= LOAD CATEGORY =================
+
+        function loadCategory(companyId, locationId) {
+
+        if (!companyId || !locationId || locationId == 0) {
+
+        $category.empty()
+        .append('<option value="">--Select Category--</option>')
+        .trigger('change');
+
+        return;
+        }
+
+        $.get('/LoanPolicy/GetCategories',
+        {
+        companyId: companyId,
+        locationId: locationId
+        },
+        function (data) {
+
+        let options =
+        '<option value="">--Select Category--</option>';
+
+        $.each(data, function (i, v) {
+
+        options += `
+        <option value="${v.id}">
+        ${v.name}
+        </option>`;
+        });
+
+        $category.html(options);
+
+        if (selectedCategory) {
+
+        $category.val(selectedCategory)
+        .trigger('change');
+        }
+        });
+        }
+
+        // ================= COMPANY CHANGE =================
+
+        $company.change(function () {
+
+        let companyId = $(this).val();
+
+        loadLocations(companyId);
+
+        $category.empty()
+        .append('<option value="">--Select Category--</option>')
+        .trigger('change');
+        });
+
+        // ================= LOCATION CHANGE =================
+
+        $location.change(function () {
+
+        let selectedLocations = $(this).val();
+
+        // ALL LOCATION SELECTED
+        if (selectedLocations &&
+        selectedLocations.includes("0")) {
+
+        $('#locationId option')
+        .prop('selected', true);
+
+        $("#locationId")
+        .trigger('change.select2');
+        }
+
+        // FIRST LOCATION CATEGORY LOAD
+        if (selectedLocations &&
+        selectedLocations.length > 0) {
+
+        let firstLocation =
+        selectedLocations[0];
+
+        loadCategory(
+        $company.val(),
+        firstLocation
+        );
+        }
+        });
+
+        // ================= INITIAL LOAD =================
+
+        let initialCompany = $company.val();
+
+        if (initialCompany) {
+
+        loadLocations(initialCompany);
+        }
+        });
+
+    </script>
+}

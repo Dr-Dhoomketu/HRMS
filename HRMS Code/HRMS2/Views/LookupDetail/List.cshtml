@@ -1,0 +1,59 @@
+﻿@model IEnumerable<HRMS2.Models.LookupDetail>
+@{
+	ViewData["Title"] = "Lookup Detail";
+}
+@if (TempData["SuccessMessage"] != null)
+{
+	<div class="alert alert-success alert-dismissible fade show" role="alert">
+		@TempData["SuccessMessage"]
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+	</div>
+}
+<div class="page-container">
+	<div class="page-header">
+		<h2 class="fw-bold">Lookup Detail</h2>
+		<div class="justify-content-end">
+			@if (ViewBag.CanAdd)
+			{
+				<a asp-action="Index" class="btn btn-primary">+ Add Lookup Detail</a>
+			}
+			<button id="exportBtn" class="btn btn-primary">
+				<i class="bi bi-file-earmark-arrow-down-fill"></i> Export
+			</button>
+		</div>
+	</div>
+	<div class="table-responsive">
+		<table class="dataTableEnable" style="width:100%">
+			<thead>
+				<tr>
+					<th>Lookup Name</th>
+					<th>Detail Code</th>
+					<th>Detail Name</th>
+					<th>Status</th>
+					<th>Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				@foreach (var item in Model)
+				{
+					<tr>
+						<td>@item.Lookup?.LookupName</td>
+						<td>@item.DetailCode</td>
+						<td>@item.DetailName</td>
+						<td class="@(item.Status ? "text-success" : "text-danger")">
+							@(item.Status ? "Active" : "Inactive")
+						</td>
+						<td>
+							@if (ViewBag.CanEdit)
+							{
+								<a asp-action="Edit" asp-route-id="@item.Id">
+									<i data-feather="edit" class="cursor-pointer"></i>
+								</a>
+							}
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+</div>

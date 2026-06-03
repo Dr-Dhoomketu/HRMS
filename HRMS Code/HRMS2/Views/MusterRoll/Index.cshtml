@@ -1,0 +1,370 @@
+﻿@* @model HRMS2.ViewModels.MusterRollVM
+
+<style>
+   
+    .muster-wrapper {
+        max-height: 70vh;
+        overflow-y: auto;
+        overflow-x: auto;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+    }
+
+ 
+    .muster-table {
+        white-space: nowrap;
+        font-size: 13px;
+    }
+     
+        .muster-table thead th {
+            position: sticky;
+            top: 0;
+            background-color: #6f42c1;
+            color: #ffffff;
+            z-index: 20;
+            font-weight: 600;
+            border-color: #5a34a3;
+        }
+
+      
+        .muster-table tbody td.sticky-empcode,
+        .muster-table tbody td.sticky-empname,
+        .muster-table tbody td.sticky-total {
+            position: sticky;
+            background-color: #ffffff !important; 
+            color: #000000;
+            z-index: 15; 
+            background-clip: padding-box; 
+        }
+
+   
+    .sticky-empcode {
+        left: 0;
+        min-width: 90px;
+        border-right: 1px solid #dee2e6;
+    }
+
+    .sticky-empname {
+        left: 90px;
+        min-width: 220px;
+        text-align: left;
+        border-right: 1px solid #dee2e6;
+    }
+
+    .sticky-total {
+        right: 0;
+        min-width: 110px;
+        font-weight: bold;
+        border-left: 1px solid #dee2e6;
+    }
+
+  
+    .status-cell {
+        min-width: 38px;
+        text-align: center;
+        font-weight: 600;
+    }
+
+
+    .muster-table tbody tr:nth-child(even) td:not(.sticky-empcode):not(.sticky-empname):not(.sticky-total) {
+        background-color: #fcfcfc;
+    }
+
+</style>
+
+<form method="get" class="row mb-3 align-items-end">
+    <div class="col-md-3">
+        <label class="form-label">Month</label>
+        <select name="Month" class="form-control">
+            @for (int m = 1; m <= 12; m++)
+            {
+                <option value="@m" selected="@(m == Model.Month)">
+                    @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)
+                </option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-3">
+        <label class="fw-semibold">Year</label>
+        <select name="year" class="form-control">
+            @for (int y = DateTime.Now.Year - 3; y <= DateTime.Now.Year + 1; y++)
+            {
+                <option value="@y" selected="@(Model.Year == y)">
+                    @y
+                </option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-2">
+        <button class="btn btn-success w-100" style=" background-color: #6f42c1 !important;">
+            🔍 Generate
+        </button>
+    </div>
+</form>
+
+
+<div class="muster-wrapper">
+    <table class="table table-bordered table-sm muster-table">
+        <thead>
+            <tr>
+                <th class="sticky-empcode">Emp Code</th>
+                <th class="sticky-empname">Employee Name</th>
+
+                @for (int d = 1; d <= Model.DaysInMonth; d++)
+                {
+                    <th class="status-cell">@d.ToString("00")</th>
+                }
+
+                <th class="sticky-total">Pay Days</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var row in Model.Rows)
+            {
+                <tr>
+                    <td class="sticky-empcode">@row.EmpCode</td>
+                    <td class="sticky-empname">@row.EmpName</td>
+
+                    @for (int d = 1; d <= Model.DaysInMonth; d++)
+                    {
+                        <td class="status-cell">
+                            @row.DayStatus[d]
+                        </td>
+                    }
+
+                    <td class="sticky-total">@row.TotalPayDays</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+ *@
+@model HRMS2.ViewModels.MusterRollVM
+
+<style>
+    :root {
+        --brand-purple: #6f42c1;
+        --brand-purple-light: #f3f0ff;
+        --text-dark: #1e293b;
+        --text-muted: #64748b;
+        --present-clr: #10b981;
+        --absent-clr: #ef4444;
+        --border-clr: #e2e8f0;
+    }
+
+    body {
+        background-color: #f8fafc;
+        color: var(--text-dark);
+    }
+
+    /* Main Container Card */
+    .muster-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px -3px rgba(0, 0, 0, 0.07);
+        border: 1px solid var(--border-clr);
+        padding: 24px;
+        margin-bottom: 2rem;
+    }
+
+    /* Modern Filter Bar */
+    .filter-section {
+        background: #f1f5f9;
+        padding: 18px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+
+    .form-label-caps {
+        font-size: 0.7rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .modern-input {
+        border: 1px solid var(--border-clr);
+        border-radius: 8px;
+        font-weight: 500;
+    }
+
+    /* Table Container */
+    .muster-wrapper {
+        max-height: 68vh;
+        overflow: auto;
+        border: 1px solid var(--border-clr);
+        border-radius: 10px;
+    }
+
+    .muster-table {
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 0.8rem;
+    }
+
+        /* Glassmorphism Header */
+        .muster-table thead th {
+            position: sticky;
+            top: 0;
+            background: rgba(111, 66, 193, 0.95);
+            backdrop-filter: blur(4px);
+            color: white;
+            z-index: 30;
+            font-weight: 600;
+            padding: 14px 10px;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid rgba(0,0,0,0.1);
+        }
+
+    /* Sticky Columns with Shadows */
+    .sticky-empcode, .sticky-empname, .sticky-total {
+        position: sticky;
+        background: white !important;
+        z-index: 25;
+        border-bottom: 1px solid var(--border-clr) !important;
+    }
+
+    .sticky-empcode {
+        left: 0;
+        min-width: 90px;
+        color: var(--text-muted);
+    }
+
+    .sticky-empname {
+        left: 90px;
+        min-width: 200px;
+        font-weight: 700;
+        border-right: 2px solid var(--border-clr) !important;
+    }
+
+    .sticky-total {
+        right: 0;
+        min-width: 100px;
+        background: var(--brand-purple-light) !important;
+        border-left: 2px solid var(--border-clr) !important;
+        font-weight: 800;
+        color: var(--brand-purple);
+    }
+
+    .status-cell {
+        min-width: 42px;
+        text-align: center;
+        padding: 8px 4px !important;
+        border-bottom: 1px solid #f1f5f9;
+        font-weight: 700;
+        transition: background 0.2s;
+    }
+
+    .st-P {
+        color: var(--present-clr);
+    }
+
+    .st-A {
+        color: var(--absent-clr);
+        background: #fef2f2;
+    }
+
+    .st-WO {
+        color: var(--brand-purple);
+        background: #f5f3ff;
+    }
+
+    .muster-table tbody tr:hover td {
+        background-color: #f8fafc !important;
+    }
+
+    .btn-generate {
+        background: var(--brand-purple);
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.2s;
+    }
+
+        .btn-generate:hover {
+            background: #5a34a3;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(111, 66, 193, 0.3);
+        }
+</style>
+
+<div class="muster-card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="m-0 fw-bold"><i class="bi bi-grid-3x3-gap-fill me-2 text-primary"></i>Muster Roll Register</h4>
+        <span class="badge bg-light text-dark border">@System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(Model.Month) @Model.Year</span>
+    </div>
+
+    <form method="get" class="filter-section row g-3 align-items-end shadow-sm">
+        <div class="col-md-3">
+            <label class="form-label-caps mb-1 d-block">Reporting Month</label>
+            <select name="Month" class="form-select modern-input shadow-sm">
+                @for (int m = 1; m <= 12; m++)
+                {
+                    <option value="@m" selected="@(m == Model.Month)">
+                        @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label-caps mb-1 d-block">Reporting Year</label>
+            <select name="year" class="form-select modern-input shadow-sm">
+                @for (int y = DateTime.Now.Year - 3; y <= DateTime.Now.Year + 1; y++)
+                {
+                    <option value="@y" selected="@(Model.Year == y)">@y</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <button class="btn btn-primary btn-generate w-100">
+                <i class="bi bi-search me-2"></i>Generate
+            </button>
+        </div>
+    </form>
+
+    <div class="muster-wrapper shadow-sm">
+        <table class="table muster-table mb-0">
+            <thead>
+                <tr>
+                    <th class="sticky-empcode">Code</th>
+                    <th class="sticky-empname">Employee Name</th>
+                    @for (int d = 1; d <= Model.DaysInMonth; d++)
+                    {
+                        <th class="status-cell text-center">@d.ToString("00")</th>
+                    }
+                    <th class="sticky-total text-center">Pay Days</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        <td class="sticky-empcode text-muted">@row.EmpCode</td>
+                        <td class="sticky-empname">@row.EmpName</td>
+
+                        @for (int d = 1; d <= Model.DaysInMonth; d++)
+                        {
+                            var status = row.DayStatus[d];
+                            var colorClass = status == "P" ? "st-P" : (status == "A" ? "st-A" : (status == "WO" ? "st-WO" : ""));
+
+                            <td class="status-cell @colorClass">
+                                @status
+                            </td>
+                        }
+
+                        <td class="sticky-total text-center">@row.TotalPayDays</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

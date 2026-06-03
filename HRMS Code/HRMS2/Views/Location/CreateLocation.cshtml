@@ -1,0 +1,393 @@
+﻿@model LocationMaster
+
+<title>Location</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato&display=swap" rel="stylesheet">
+
+<style>
+    .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .checkbox-row {
+        display: flex;
+        gap: 30px;
+        flex-wrap: wrap;
+    }
+</style>
+
+@{
+    ViewData["Title"] = "Create Location";
+}
+<div class="container">
+    <h2>Add Location</h2>
+    <form asp-action="CreateLocation" method="post">
+        <div class="form-row">
+            @* <div class="form-group col-md-6">
+                <label asp-for="Ref_CorporateId">Corporate<span class="text-danger">*</span></label>
+                <select asp-for="Ref_CorporateId" class="form-control"
+                        asp-items="@(new SelectList(ViewBag.Corporates, "CorporateId", "CorporateName"))"
+                        id="CorporateId">
+                    <option value="">-- Select Corporate --</option>
+                </select>
+                <span asp-validation-for="Ref_CorporateId" class="text-danger"></span>
+            </div> *@
+
+            <div class="form-group col-md-6">
+                <label>Corporate <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" value="@ViewBag.Corporates?.CorporateName" readonly />
+                <input type="hidden" asp-for="Ref_CorporateId" value="@ViewBag.Corporates?.CorporateId" />
+                <span asp-validation-for="Ref_CorporateId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="Ref_CompanyId">Company<span class="text-danger">*</span></label>
+                <select asp-for="Ref_CompanyId" class="form-control" id="CompanyId" asp-items="@(ViewBag.Companies ?? new List<SelectListItem>())" required>
+                    <option value="">-- Select Company --</option>
+                </select>
+                <span asp-validation-for="Ref_CompanyId" class="text-danger"></span>
+            </div>
+
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="LocationCode">Location Code<span class="text-danger">*</span></label>
+                <input asp-for="LocationCode" class="form-control" value="@ViewBag.NewLocationCode" readonly required />
+                <span asp-validation-for="LocationCode" class="text-danger"></span>
+            </div>
+            <div class="form-group col-md-6">
+                <label asp-for="LocationName">Location Name<span class="text-danger">*</span></label>
+                <input asp-for="LocationName" class="form-control" required />
+                <span asp-validation-for="LocationName" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+    <label asp-for="Email">Email<span class="text-danger">*</span></label>
+    <input asp-for="Email"
+           type="text"
+           id="Email"
+           class="form-control"
+           autocomplete="off"
+           required />
+    <span asp-validation-for="Email" class="text-danger"></span>
+</div>
+            <div class="form-group col-md-6">
+                <label asp-for="PhoneNumber">Phone Number<span class="text-danger">*</span></label>
+                <input asp-for="PhoneNumber" class="form-control"
+                       type="text"
+                       required
+                       pattern="^[0-9]{8,15}$"
+                       title="Phone number must be between 8 to 15 digits"
+                       maxlength="15"
+                       oninput="this.value=this.value.replace(/[^0-9]/g,'');" />
+                @* <input asp-for="PhoneNumber" class="form-control" required type="number"  maxlength="15"/> *@
+                <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="AddressLine1">Address <span class="text-danger">*</span></label>
+            <input asp-for="AddressLine1" class="form-control" required />
+            <span asp-validation-for="AddressLine1" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="AddressLine2"></label>
+            <input asp-for="AddressLine2" class="form-control" />
+            <span asp-validation-for="AddressLine2" class="text-danger"></span>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="CountryId">Country <span class="text-danger">*</span></label>
+                <select asp-for="CountryId" class="form-control" id="CountryId"
+                        asp-items="@(new SelectList(ViewBag.Countries, "Id", "Name"))" required>
+                    <option value="">-- Select Country --</option>
+                </select>
+                <span asp-validation-for="CountryId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="StateId">State <span class="text-danger">*</span></label>
+                <select asp-for="StateId" class="form-control" id="StateId" required>
+                    <option value="">-- Select State --</option>
+                </select>
+                <span asp-validation-for="StateId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="CityId">City <span class="text-danger">*</span></label>
+                <select asp-for="CityId" class="form-control" id="CityId" required>
+                    <option value="">-- Select City --</option>
+                </select>
+                <span asp-validation-for="CityId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="PostalCode">Postal Code<span class="text-danger">*</span></label>
+                <input asp-for="PostalCode" class="form-control" required />
+                <span asp-validation-for="PostalCode" class="text-danger"></span>
+            </div>
+            <div class="form-group col-md-6">
+                <label asp-for="LocationType">Location Type<span class="text-danger">*</span></label>
+                <input asp-for="LocationType" class="form-control" required />
+                <span asp-validation-for="LocationType" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="GSTIN">GSTIN<span class="text-danger">*</span></label>
+                @* <input asp-for="GSTIN" class="form-control" required /> *@
+                <input asp-for="GSTIN" class="form-control"
+                       required
+                       pattern="[A-Za-z0-9]+"
+                       title="Only alphanumeric characters allowed."
+                       oninput="this.value = this.value.replace(/[^a-zA-Z0-9]/g, '');" />
+                <span asp-validation-for="GSTIN" class="text-danger"></span>
+            </div>
+            <div class="form-group col-md-6">
+                <label asp-for="PAN">PAN<span class="text-danger">*</span></label>
+                <input asp-for="PAN" class="form-control" required pattern="[A-Za-z0-9]+"
+                       title="Only alphanumeric characters allowed."
+                       oninput="this.value = this.value.replace(/[^a-zA-Z0-9]/g, '');" />
+                <span asp-validation-for="PAN" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="FromDate" class="required">From Date<span class="text-danger">*</span></label>
+                <input asp-for="FromDate" type="date" class="form-control" required />
+            </div>
+            <div class="form-group col-md-6">
+                <label asp-for="ToDate">To Date</label>
+                <input asp-for="ToDate" type="date" class="form-control"/>
+            </div>
+        </div>
+
+        @* <div class="checkbox-row">
+            <label>
+                <input asp-for="IsActive" /> @Html.DisplayNameFor(m => m.IsActive)
+            </label>
+        </div> *@
+        <div class="form-row align-items-center" style="display:flex; gap:40px; margin-top:10px;">
+
+            <div class="form-group" style="display:flex; align-items:center; gap:10px;">
+                <label style="margin-bottom:0;">Active</label>
+                <label class="toggle-switch">
+                    <input asp-for="IsActive" type="checkbox" />
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+
+            <div class="form-group" style="display:flex; align-items:center; gap:8px;">
+                @if ((ViewBag.RoleName?.ToString() ?? "").Trim().Equals("Super Admin", StringComparison.OrdinalIgnoreCase))
+                {
+                    <label style="margin-bottom:0;">
+                        <input asp-for="IsGlobal" /> @Html.DisplayNameFor(m => m.IsGlobal)
+                    </label>
+                    <span asp-validation-for="IsGlobal" class="text-danger"></span>
+                }
+                else
+                {
+                    <input type="hidden" asp-for="IsGlobal" value="false" />
+                }
+            </div>
+
+        </div>
+        @* <div class="form-group">
+            <label>Active</label>
+
+            <label class="toggle-switch">
+                <input asp-for="IsActive" type="checkbox" />
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+        <div class="checkbox-row">
+            @if ((ViewBag.RoleName?.ToString() ?? "").Trim().Equals("Super Admin", StringComparison.OrdinalIgnoreCase))
+            {
+                <label>
+                    <input asp-for="IsGlobal" /> @Html.DisplayNameFor(m => m.IsGlobal)
+                </label>
+                <span asp-validation-for="IsGlobal" class="text-danger"></span>
+            }
+            else
+            {
+                <input type="hidden" asp-for="IsGlobal" value="false" />
+            }
+        </div><br />
+
+
+        
+
+ *@
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+     <!-- ✅ External JS AFTER jQuery -->
+    <script src="~/js/locationvalidation.js"></script>
+    <script>
+        $(document).ready(function () {
+
+            // $("#CorporateId").change(function () {
+            //     var corporateId = $(this).val();
+            //     var companyDropdown = $("#CompanyId");
+
+            //     companyDropdown.empty();
+            //     companyDropdown.append('<option value="">-- Select Company --</option>');
+
+            //     if (corporateId) {
+            //         $.getJSON('/Location/GetCompaniesByCorporate',
+            //             { corporateId: corporateId },
+            //             function (data) {
+            //                 $.each(data, function (i, company) {
+            //                     companyDropdown.append('<option value="' + company.companyId + '">' + company.companyName + '</option>');
+            //                 });
+            //             });
+            //     }
+            // });
+
+            $("#CountryId").change(function () {
+                var countryId = $(this).val();
+                $("#StateId").empty().append('<option value="">-- Select State --</option>');
+                $("#CityId").empty().append('<option value="">-- Select City --</option>');
+
+                if (countryId) {
+                    $.getJSON('/Location/GetStates?countryId=' + countryId, function (data) {
+                        $.each(data, function (i, state) {
+                            $("#StateId").append(
+                                $('<option>').val(state.id).text(state.name)
+                            );
+                        });
+                    });
+                }
+            });
+
+            $("#StateId").change(function () {
+                var stateId = $(this).val();
+                $("#CityId").empty().append('<option value="">-- Select City --</option>');
+
+                if (stateId) {
+                    $.getJSON('/Location/GetCities?stateId=' + stateId, function (data) {
+                        $.each(data, function (i, city) {
+                            $("#CityId").append(
+                                $('<option>').val(city.id).text(city.name)
+                            );
+                        });
+                    });
+                }
+            });
+
+            //// validation
+
+
+             // ⛔ Completely block enter-key submit
+        $(document).on("keydown", "input", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+            }
+        });
+
+        // LIVE VALIDATION
+        $("input, select").on("keyup change", function () {
+            validateField($(this));
+        });
+
+        // MAIN SUBMIT BLOCKER
+        $("form").on("submit", function (e) {
+
+            e.preventDefault(); // ⛔ STOP browser refresh ALWAYS
+
+            let formValid = true;
+            $(".text-danger").remove();
+
+            $("input, select").each(function () {
+                let msg = validateField($(this), true);
+                if (msg !== "") formValid = false;
+            });
+
+            if (!formValid) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Please fix errors before saving!",
+                    confirmButtonColor: "#d33"
+                });
+                return; // KEEP FORM OPEN
+            }
+
+            // ✔ If everything is valid, NOW submit form manually
+            this.submit();
+        });
+
+        function validateField(field, onSubmit = false) {
+
+            let value = field.val();
+            let id = field.attr("id");
+            let errorMsg = "";
+
+            field.next(".text-danger").remove();
+
+            // REQUIRED FIELD CHECK
+            if (field.prop("required") && value.trim() === "") {
+                errorMsg = field.prev("label").text() + " is required";
+            }
+
+            // DATE VALIDATION
+            let fromDate = $("#FromDate").val();
+            let toDate = $("#ToDate").val();
+
+            // INVALID YEAR CHECK
+            if (value && field.attr("type") === "date") {
+                let year = new Date(value).getFullYear();
+                if (year < 1900 || year > 2100) {
+                    errorMsg = field.prev("label").text() + " has an invalid year";
+                }
+            }
+
+            // FUTURE DATE (FromDate)
+            if (id === "FromDate" && value) {
+                let selected = new Date(value);
+                selected.setHours(0, 0, 0, 0);
+                let today = new Date();
+                today.setHours(0, 0, 0, 0);
+                if (selected > today) {
+                    errorMsg = "From Date cannot be a future date";
+                }
+            }
+
+            // TO DATE ≥ FROM DATE
+            if (fromDate && toDate) {
+                if (new Date(toDate) < new Date(fromDate)) {
+                    errorMsg = "To Date must be greater than or equal to From Date";
+                    if (id === "ToDate" || onSubmit) {
+                        $("#ToDate").after('<span class="text-danger">' + errorMsg + '</span>');
+                    }
+                    return errorMsg;
+                }
+            }
+
+            // SHOW ERROR MESSAGE
+            if (errorMsg !== "") {
+                field.after('<span class="text-danger">' + errorMsg + '</span>');
+            }
+
+            return errorMsg;
+        }
+
+        });
+    </script>
+
+}
+

@@ -1,0 +1,49 @@
+﻿@model IEnumerable<HRMS2.Models.Role>
+@{ ViewData["Title"] = "Roles"; }
+
+<nav class="shr-breadcrumb">
+    <a href="/Home/Index"><i class="ti ti-home" style="font-size:.8rem"></i></a>
+    <span class="sep"><i class="ti ti-chevron-right"></i></span>
+    <span class="cur">Roles</span>
+</nav>
+
+<div class="page-header">
+    <div>
+        <h2>Roles</h2>
+        <p style="font-size:.78rem;color:#9CA3AF;margin-top:2px;">Manage system roles and permissions</p>
+    </div>
+    <a asp-action="UserCreate" class="btn-add"><i class="ti ti-plus"></i> Add Role</a>
+</div>
+
+<div class="table-wrapper">
+    <table class="table dataTableEnable" style="width:100%">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Role Code</th>
+                <th>Role Name</th>
+                <th>Description</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var role in Model)
+            {
+                <tr>
+                    <td style="color:#9CA3AF;font-size:.75rem;">@role.RoleID</td>
+                    <td><span style="background:#FFF7ED;color:#FF902F;padding:2px 8px;border-radius:6px;font-size:.72rem;font-weight:600;">@role.RoleCode</span></td>
+                    <td style="font-weight:600;color:#111827;">@role.RoleName</td>
+                    <td style="color:#6B7280;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">@role.Description</td>
+                    <td>
+                        <div class="table-actions">
+                            <a asp-action="UserCreate" asp-route-id="@role.RoleID" title="Edit"><i class="ti ti-edit"></i></a>
+                            <form asp-action="Delete" asp-route-id="@role.RoleID" method="post" style="display:inline;">
+                                <button type="submit" class="delete-btn" onclick="return confirm('Delete this role?')" title="Delete"><i class="ti ti-trash"></i></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

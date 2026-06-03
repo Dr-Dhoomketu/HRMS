@@ -1,0 +1,156 @@
+﻿@model HRMS2.Models.Penalty
+
+<link href="https://fonts.googleapis.com/css2?family=Lato&display=swap" rel="stylesheet">
+
+
+<div class="container">
+    <h2>Add Employee Penalty</h2>
+
+    <form asp-action="Create" method="post" class="job-form">
+        <input type="hidden" asp-for="Id"/>
+        <!-- ROW 1 -->
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="EmployeeId">Employee <span>*</span></label>
+                <select asp-for="EmployeeId"
+                        asp-items="ViewBag.Employees"
+                        class="form-control"
+                        required>
+                    <option value="">-- Select Employee --</option>
+                </select>
+                <span asp-validation-for="EmployeeId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="PenaltyDate">Penalty Date <span>*</span></label>
+                <input asp-for="PenaltyDate" type="date"
+                       class="form-control" required />
+                <span asp-validation-for="PenaltyDate" class="text-danger"></span>
+            </div>
+        </div>
+
+        <!-- ROW 2 -->
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="PenaltyType">Penalty Type <span>*</span></label>
+                <select asp-for="PenaltyType"
+                        id="PenaltyType"
+                        class="form-control"
+                        required>
+                    <option value="">-- Select Penalty Type --</option>
+                    <option value="Amount">Amount</option>
+                    <option value="Attendance">Attendance</option>
+                </select>
+                <span asp-validation-for="PenaltyType" class="text-danger"></span>
+            </div>
+            <div class="form-group"></div>
+        </div>
+
+        <!-- ROW 3 : Amount -->
+        <div class="form-row d-none" id="amountRow">
+            <div class="form-group">
+                <label asp-for="PenaltyAmount">Penalty Amount (₹) <span>*</span></label>
+                <input asp-for="PenaltyAmount"
+                       id="PenaltyAmount"
+                       type="number"
+                       step="0.01"
+                       class="form-control" />
+                <span asp-validation-for="PenaltyAmount" class="text-danger"></span>
+            </div>
+        </div>
+
+        <!-- ROW 4 : Attendance -->
+        <div class="form-row d-none" id="attendanceRow">
+            <div class="form-group">
+                <label asp-for="AttendanceType">Attendance Type <span>*</span></label>
+                <select asp-for="AttendanceType"
+                        id="AttendanceType"
+                        class="form-control">
+                    <option value="">-- Select --</option>
+                    <option value="HalfDay">Half Day</option>
+                    <option value="FullDay">Full Day</option>
+                </select>
+                <span asp-validation-for="AttendanceType" class="text-danger"></span>
+            </div>
+        </div>
+
+        <!-- ROW 5 -->
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="PenaltyReason">Penalty Reason <span>*</span></label>
+                <textarea asp-for="PenaltyReason"
+                          class="form-control"
+                          placeholder="Enter penalty reason"
+                          required></textarea>
+                <span asp-validation-for="PenaltyReason" class="text-danger"></span>
+            </div>
+        </div><br />
+
+        <button type="submit" class="btn btn-danger">Save Penalty</button>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $(document).ready(function () {
+
+            // ⛔ Prevent Enter key submit
+            $(document).on("keydown", "input, select, textarea", function (e) {
+                if (e.key === "Enter") e.preventDefault();
+            });
+
+            // 🔁 Penalty Type Toggle
+            $("#PenaltyType").on("change", function () {
+
+                let type = $(this).val();
+
+                if (type === "Amount") {
+                    $("#amountRow").removeClass("d-none");
+                    $("#attendanceRow").addClass("d-none");
+                    $("#AttendanceType").val("");
+                }
+                else if (type === "Attendance") {
+                    $("#attendanceRow").removeClass("d-none");
+                    $("#amountRow").addClass("d-none");
+                    $("#PenaltyAmount").val("");
+                }
+                else {
+                    $("#amountRow").addClass("d-none");
+                    $("#attendanceRow").addClass("d-none");
+                    $("#PenaltyAmount").val("");
+                    $("#AttendanceType").val("");
+                }
+            });
+
+            // trigger on page load
+            $("#PenaltyType").trigger("change");
+
+            // Client side validation on submit
+            $("form").submit(function () {
+
+                let penaltyType = $("#PenaltyType").val();
+
+                if (penaltyType === "Amount") {
+                    if (!$("#PenaltyAmount").val() || parseFloat($("#PenaltyAmount").val()) <= 0) {
+                        alert("Please enter valid penalty amount");
+                        return false;
+                    }
+                }
+
+                if (penaltyType === "Attendance") {
+                    if (!$("#AttendanceType").val()) {
+                        alert("Please select attendance type");
+                        return false;
+                    }
+                }
+
+                return true;
+            });
+        });
+    </script>
+}

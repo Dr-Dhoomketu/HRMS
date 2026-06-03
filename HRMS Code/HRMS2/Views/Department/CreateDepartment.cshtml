@@ -1,0 +1,208 @@
+﻿@model DepartmentMaster;
+
+
+<title>Department Form</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato&display=swap" rel="stylesheet">
+@*  *@
+
+<style>
+    .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .checkbox-row {
+        display: flex;
+        gap: 30px;
+        flex-wrap: wrap;
+    }
+</style>
+
+
+<div class="container">
+    <h2>Add Department</h2>
+    <form asp-action="CreateDepartment" method="post">
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="Ref_CompanyId">Company<span>*</span></label>
+                <select asp-for="Ref_CompanyId" id="CompanyDropdown" class="form-control" asp-items="ViewBag.Companies" required>
+                    <option value="">-- Select Company --</option>
+                </select>
+                <span asp-validation-for="Ref_CompanyId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="Ref_LocationId">Location<span>*</span></label>
+                <select asp-for="Ref_LocationId" class="form-control" id="LocationDropdown" required>
+                    <option value="">-- Select Location --</option>
+                </select>
+                @* <select asp-for="Ref_LocationId" class="form-control" asp-items="@(new SelectList(ViewBag.Locations, "LocationId", "LocationName"))">
+                    <option value="">-- Select Location --</option>
+                </select> *@
+                <span asp-validation-for="Ref_LocationId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="DepartmentCode">Department Code<span>*</span></label>
+                <input asp-for="DepartmentCode" class="form-control" value="@ViewBag.NewDepartmentCode" readonly required />
+                <span asp-validation-for="DepartmentCode" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="DepartmentName">Department Name<span>*</span></label>
+                <input asp-for="DepartmentName" class="form-control" required />
+                <span asp-validation-for="DepartmentName" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Description"></label>
+            <textarea asp-for="Description" class="form-control"></textarea>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="FromDate" class="required">From Date<span>*</span></label>
+                <input asp-for="FromDate" type="date" class="form-control" required />
+            </div>
+            <div class="form-group col-md-6">
+                <label asp-for="ToDate">To Date</label>
+                <input asp-for="ToDate" type="date" class="form-control" />
+            </div>
+        </div>
+        @* <div class="checkbox-row">
+            <label>
+                <input asp-for="IsActive" checked /> @Html.DisplayNameFor(m => m.IsActive)
+            </label>
+        </div> *@
+
+        <div class="form-group">
+            <label>Active</label>
+
+            <label class="toggle-switch">
+                <input asp-for="IsActive" type="checkbox" />
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            // ⛔ Completely block enter-key submit
+        $(document).on("keydown", "input", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+            }
+        });
+
+        // LIVE VALIDATION
+        $("input, select").on("keyup change", function () {
+            validateField($(this));
+        });
+
+        // MAIN SUBMIT BLOCKER
+        $("form").on("submit", function (e) {
+
+            e.preventDefault(); // ⛔ STOP browser refresh ALWAYS
+
+            let formValid = true;
+            $(".text-danger").remove();
+
+            $("input, select").each(function () {
+                let msg = validateField($(this), true);
+                if (msg !== "") formValid = false;
+            });
+
+            if (!formValid) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Please fix errors before saving!",
+                    confirmButtonColor: "#d33"
+                });
+                return; // KEEP FORM OPEN
+            }
+
+            // ✔ If everything is valid, NOW submit form manually
+            this.submit();
+        });
+
+            $("#CompanyDropdown").change(function () {
+                var companyId = $(this).val();
+                var locationDropdown = $("#LocationDropdown");
+
+                locationDropdown.empty(); // Clear old options
+                locationDropdown.append('<option value="">-- Select Location --</option>');
+
+                if (companyId) {
+                    $.getJSON('@Url.Action("GetLocationsByCompany", "Department")', { companyId: companyId }, function (data) {
+                        $.each(data, function (i, location) {
+                            locationDropdown.append($('<option/>', {
+                                value: location.locationId,
+                                text: location.locationName
+                            }));
+                        });
+                    });
+                }
+            });
+
+            function validateField(field) {
+
+            let value = field.val();
+            let id = field.attr("id");
+            let errorMsg = "";
+
+            field.next(".text-danger").remove();
+
+            // REQUIRED
+            if (field.prop("required") && value.trim() === "") {
+                errorMsg = field.prev("label").text().replace("*", "").trim() + " is required";
+            }
+
+            // DATE YEAR CHECK
+            if (value && field.attr("type") === "date") {
+                let year = new Date(value).getFullYear();
+                if (year < 1900 || year > 2100) {
+                    errorMsg = field.prev("label").text().replace("*", "").trim() + " has an invalid year";
+                }
+            }
+
+            let fromDate = $("#FromDate").val();
+            let toDate = $("#ToDate").val();
+
+            // FROM DATE FUTURE
+            if (id === "FromDate" && value) {
+                let selected = new Date(value);
+                selected.setHours(0, 0, 0, 0);
+                let today = new Date();
+                today.setHours(0, 0, 0, 0);
+                if (selected > today) {
+                    errorMsg = "From Date cannot be a future date";
+                }
+            }
+
+            // TO DATE ≥ FROM DATE (ONLY ON ToDate)
+            if (id === "ToDate" && fromDate && toDate) {
+                if (new Date(toDate) < new Date(fromDate)) {
+                    errorMsg = "To Date must be greater than or equal to From Date";
+                }
+            }
+
+            if (errorMsg !== "") {
+                field.after('<span class="text-danger">' + errorMsg + '</span>');
+            }
+
+            return errorMsg;
+        }
+
+        });
+    </script>
+}

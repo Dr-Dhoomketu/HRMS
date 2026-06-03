@@ -1,0 +1,151 @@
+﻿@using Microsoft.IdentityModel.Tokens
+@model HRMS2.Models.KRAPeriod
+
+
+<div class="container">
+    <h2>KRA Period Master</h2>
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <form asp-action="Index" method="post" enctype="multipart/form-data">
+
+        <input asp-for="Id" type="hidden" />
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="Ref_CompanyId">Company <span>*</span></label>
+                <select asp-for="Ref_CompanyId"
+                        asp-items="ViewBag.CompanyList"
+                        class="form-control"
+                        id="companyId">
+                    <option value="">-- Select Company --</option>
+                </select>
+                <span asp-validation-for="Ref_CompanyId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Ref_LocationId">Location <span>*</span></label>
+                <select asp-for="Ref_LocationId"
+                        asp-items="ViewBag.LocationList"
+                        class="form-control"
+                        id="locationId">
+                    <option value="">-- Select Location --</option>
+                </select>
+                <span asp-validation-for="Ref_LocationId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="Year">Year <span>*</span></label>
+                <select asp-for="Year" asp-items="ViewBag.YearList" class="form-control">
+                    <option value="">-- Select Year --</option>
+                </select>
+                <span asp-validation-for="Year" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="PeriodTitle">Period Title <span>*</span></label>
+                <input asp-for="PeriodTitle" class="form-control" placeholder="e.g. Q1, Q2, Half-Yearly" />
+                <span asp-validation-for="PeriodTitle" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="PeriodStartDate">Period Start Date <span>*</span></label>
+                <input asp-for="PeriodStartDate" type="date" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="PeriodEndDate">Period End Date <span>*</span></label>
+                <input asp-for="PeriodEndDate" type="date" class="form-control" />
+                <span asp-validation-for="PeriodEndDate" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="KRAStartDate">KRA Start Date <span>*</span></label>
+                <input asp-for="KRAStartDate" type="date" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="KRAEndDate">KRA End Date <span>*</span></label>
+                <input asp-for="KRAEndDate" type="date" class="form-control" />
+                <span asp-validation-for="KRAEndDate" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="ReviewStartDate">Review Start Date</label>
+                <input asp-for="ReviewStartDate" type="date" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="ReviewEndDate">Review End Date</label>
+                <input asp-for="ReviewEndDate" type="date" class="form-control" />
+                <span asp-validation-for="ReviewEndDate" class="text-danger"></span>
+
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="MaxKRA">Max KRA</label>
+                <input asp-for="MaxKRA" type="number" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label>Status</label><br />
+                <label class="toggle-switch">
+                    <input asp-for="Status" type="checkbox" />
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+        </div>
+
+   
+        <button type="submit" class="save-btn">
+            @(Model.Id > 0 ? "Update" : "Save")
+        </button>
+        <button type="button"
+                class="save-btn"
+                onclick="window.location.href='@Url.Action("List", "Quarter")'">
+            Back
+        </button>
+
+    </form>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+              $(document).ready(function () {
+
+        $("#companyId").on("change", function () {
+
+            var companyId = $(this).val();
+            var locationDropdown = $("#locationId");
+
+            locationDropdown.empty()
+                .append('<option value="">-- Select Location --</option>');
+
+            if (!companyId) return;
+
+            $.get('/Quarter/GetLocations',
+                { companyId: companyId },
+                function (data) {
+
+                    console.log("Location Data:", data); 
+
+                    $.each(data, function (i, loc) {
+                        locationDropdown.append(
+                            $('<option>', {
+                                value: loc.value,
+                                text: loc.text
+                            })
+                        );
+                    });
+                });
+        });
+
+    });
+</script>

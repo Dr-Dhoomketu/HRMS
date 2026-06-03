@@ -1,0 +1,241 @@
+﻿
+
+  @model List<KRAListVM>
+
+<style>
+    :root {
+        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    body { background-color: #f8f9fa; font-family: 'Inter', sans-serif; }
+
+    /* Card Styling */
+    .kra-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        background: white;
+    }
+
+    /* Header Styling */
+    .table-header-custom {
+        background: #f1f3f9;
+        color: #495057;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 1px;
+    }
+
+    /* Row Hover & Transitions */
+    .table tbody tr {
+        transition: all 0.2s ease;
+        vertical-align: middle;
+    }
+    .table tbody tr:hover {
+        background-color: #fbfcfe;
+        transform: scale(1.002);
+    }
+
+    /* Status Badges */
+    .badge-soft {
+        padding: 0.5em 0.8em;
+        border-radius: 8px;
+        font-weight: 500;
+    }
+    .badge-soft-success { background: #e6fffa; color: #2d6a4f; }
+    .badge-soft-warning { background: #fffaf0; color: #9c4221; }
+    
+    /* Custom Button Styling */
+    .btn-action {
+        border-radius: 8px;
+        padding: 5px 12px;
+        font-size: 0.85rem;
+        transition: transform 0.1s;
+    }
+    .btn-action:active { transform: translateY(2px); }
+
+</style>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-dark mb-1">Key Result Areas</h3>
+            <p class="text-muted small">Manage and track employee performance goals</p>
+        </div>
+        <a href="@Url.Action("Create", "KRA")" class="btn btn-primary px-4 shadow-sm fw-bold">
+            <i class="fas fa-plus me-2"></i> Create New KRA
+        </a>
+    </div>
+
+    <div class="card kra-card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-header-custom">
+                        <tr>
+                            <th class="ps-4">Employee</th>
+                            <th>Quarter</th>
+                            <th>IDP Status</th>
+                            <th>Behavioral</th>
+                            <th>Status</th>
+                            <th class="text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm me-3 bg-light rounded-circle text-center d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                            <span class="fw-bold text-primary">@item.EmployeeName.Substring(0, 1)</span>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark">@item.EmployeeName</div>
+                                            <small class="text-muted">@item.EmployeeCode</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">@item.Quarter</span>
+                                </td>
+                                <td>
+                                    @if (item.IsKRAEnded && item.CanFillIDP)
+                                    {
+                                        <a href="@Url.Action("IDP", "KRA", new { empId = item.EmployeeId, periodId = item.PeriodId })" class="btn btn-outline-warning btn-sm btn-action">IDP</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small italic">Not Available</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.CanViewBehavioral)
+                                    {
+                                        <a href="@Url.Action("Behavioral", "KRA", new { empId = item.EmployeeId, periodId = item.PeriodId })" class="btn btn-outline-info btn-sm btn-action">Analyze</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-soft-warning text-muted small">Locked</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.ApprovalStatus == "Approved")
+                                    {
+                                        <span class="badge-soft badge-soft-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-soft badge-soft-warning">@item.ApprovalStatus</span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group">
+                                        <a href="@Url.Action("ViewKRA", "KRA", new { empId = item.EmployeeId, periodId = item.PeriodId })" class="btn btn-light btn-sm me-1" title="View Details">
+                                            <i class="fas fa-eye text-primary"></i>
+                                        </a>
+
+                                        @if (item.CanEdit)
+                                        {
+                                            <a href="@Url.Action("Edit", "KRA", new { empId = item.EmployeeId, periodId = item.PeriodId })" class="btn btn-light btn-sm me-1" title="Edit">
+                                                <i class="fas fa-edit text-warning"></i>
+                                            </a>
+                                        }
+
+                                        @if (item.CanApprove)
+                                        {
+                                            <button class="btn btn-light btn-sm me-1 text-success" onclick="openApprovalModal(@item.KRAId, 'Approved')">
+                                                <i class="fas fa-check-circle"></i>
+                                            </button>
+                                            <button class="btn btn-light btn-sm text-danger" onclick="openApprovalModal(@item.KRAId, 'SendBack')">
+                                                <i class="fas fa-undo"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@section Modals {
+<div class="modal fade" id="approvalModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-light">
+                <h5 class="modal-title fw-bold">Process KRA Update</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" id="kraId" />
+                <input type="hidden" id="statusType" />
+                
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Reviewer Remarks</label>
+                    <textarea id="remarks" class="form-control" rows="4" placeholder="Enter feedback for the employee..."></textarea>
+                    <div class="form-text">Provide specific reasons if sending back.</div>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary px-4" id="btnSubmitApproval" onclick="submitApproval()">Confirm Action</button>
+            </div>
+        </div>
+    </div>
+</div>
+}
+@section Scripts {
+<script>
+    function openApprovalModal(kraId, status) {
+        document.getElementById("kraId").value = kraId;
+        document.getElementById("statusType").value = status;
+        document.getElementById("remarks").value = ""; // Clear old remarks
+
+        // Update modal title based on status
+        const title = status === 'Approved' ? 'Approve KRA' : 'Send Back for Revision';
+        document.querySelector(".modal-title").innerText = title;
+        
+        var modal = new bootstrap.Modal(document.getElementById('approvalModal'));
+        modal.show();
+    }
+
+    function submitApproval() {
+        const btn = document.getElementById("btnSubmitApproval");
+        const kraId = document.getElementById("kraId").value;
+        const status = document.getElementById("statusType").value;
+        const remarks = document.getElementById("remarks").value;
+
+        if (!remarks.trim()) {
+            alert("Please provide remarks before submitting.");
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Processing...';
+
+        fetch('/KRA/ApproveSendBack', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                Id: parseInt(kraId),
+                Status: status,
+                Remarks: remarks
+            })
+        })
+        .then(res => res.json())
+        .then(res => {
+            if (res.success) {
+                location.reload();
+            } else {
+                alert("Operation failed. Please try again.");
+                btn.disabled = false;
+                btn.innerText = "Confirm Action";
+            }
+        });
+    }
+</script>
+}

@@ -1,0 +1,222 @@
+﻿@model IEnumerable<HRMS2.Models.TravelReimbursement>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+<div class="page-container">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <div>
+            <h2>Travel Reimbursement</h2>
+            <p class="text-muted">Manage employee reimbursement requests</p>
+        </div>
+
+        <a href="/TravelReimbursement/Create" class="btn-add">+ Add Reimbursement</a>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-card">
+        <div class="table-responsive">
+
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Employee</th>
+                        <th>Duration</th>
+                        <th>City</th>
+                        <th class="text-end">Total</th>
+                        <th>Status</th>
+                        <th class="text-center">File</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>#@item.Id</td>
+
+                                <!-- EMPLOYEE -->
+                                <td>
+                                    <span class="fw-bold">@item.Employee?.EmployeeCode</span>
+                                    <span class="text-muted-small">@item.Employee?.FirstName</span>
+                                    <span class="text-muted-small">
+                                        @item.Employee?.EmploymentDetails?.Designation?.DesignationName
+                                    </span>
+                                </td>
+
+                                <!-- DATE -->
+                                <td>
+                                    <span class="text-muted-small">
+                                        @item.FromDate.ToShortDateString()
+                                    </span>
+                                    →
+                                    <span class="text-muted-small">
+                                        @item.ToDate.ToShortDateString()
+                                    </span>
+                                </td>
+
+                                <!-- CITY -->
+                                <td>
+                                    <span class="badge-soft">
+                                        @item.CityCategoryId
+                                    </span>
+                                </td>
+
+                                <!-- TOTAL -->
+                                <td class="text-end amount">
+                                    ₹@(item.Total?.ToString("N0") ?? "0")
+                                </td>
+
+                                <!-- STATUS -->
+                                <td>
+                                    <span class="badge-status
+                                                @(item.ApprovalStatus == "Approved" ? "success" :
+                                                                                    item.ApprovalStatus == "Pending" ? "warning" : "danger")">
+                                        @item.ApprovalStatus
+                                    </span>
+                                </td>
+
+                                <!-- FILE -->
+                                <td class="text-center">
+                                    @if (!string.IsNullOrEmpty(item.FileUpload))
+                                    {
+                                        <a href="@item.FileUpload" target="_blank">📎</a>
+                                    }
+                                </td>
+
+                                <!-- ACTION -->
+                                <td class="text-center">
+
+                                    @if (item.ApprovalStatus == "Pending")
+                                    {
+                                        <div class="d-flex justify-content-center gap-2">
+
+                                            <!-- EDIT -->
+                                            <a href="/TravelReimbursement/Create/@item.Id"
+                                               class="action-btn"
+                                               title="Edit">
+                                                ✏️
+                                            </a>
+
+                                            <!-- APPROVE -->
+                                            @if (item.CanApprove)
+                                            {
+                                                <button class="action-btn"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#approveModal"
+                                                        data-id="@item.Id"
+                                                        title="Approve">
+                                                    ✓
+                                                </button>
+                                            }
+
+                                        </div>
+                                    }
+                                    else if (item.ApprovalStatus == "Approved")
+                                    {
+                                        <span class="text-success">Approved</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-danger">Rejected</span>
+                                    }
+
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center">No Data Found</td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+    }
+
+    .btn-add {
+        background: #4361ee;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+    }
+
+    .table-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+
+    .table th {
+        font-size: 12px;
+        color: gray;
+    }
+
+    .text-muted-small {
+        display: block;
+        font-size: 12px;
+        color: gray;
+    }
+
+    .badge-soft {
+        background: #eef2ff;
+        padding: 5px 10px;
+        border-radius: 6px;
+    }
+
+    .badge-status {
+        padding: 5px 10px;
+        border-radius: 6px;
+    }
+
+        .badge-status.success {
+            background: #ecfdf5;
+            color: #10b981;
+        }
+
+        .badge-status.warning {
+            background: #fff7ed;
+            color: #f59e0b;
+        }
+
+        .badge-status.danger {
+            background: #fef2f2;
+            color: #ef4444;
+        }
+
+    .action-btn {
+        background: #eef2ff;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .amount {
+        font-weight: 600;
+    }
+</style>

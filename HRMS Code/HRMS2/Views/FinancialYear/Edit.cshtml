@@ -1,0 +1,290 @@
+﻿@model HRMS2.Models.FinancialYearMaster
+
+<link href="https://fonts.googleapis.com/css2?family=Lato&display=swap" rel="stylesheet">
+@*  *@
+
+
+<style>
+    .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .checkbox-row {
+        display: flex;
+        gap: 30px;
+        flex-wrap: wrap;
+    }
+</style>
+
+<div class="container">
+    <h2>Edit Financial Year</h2>
+
+    <form asp-action="Edit" method="post" class="job-form">
+        @* Hidden Primary Key *@
+        <input type="hidden" asp-for="FinId" />
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="Ref_CompanyId">Company<span>*</span></label>
+                <select asp-for="Ref_CompanyId" id="CompanyDropdown" class="form-control"
+                        asp-items="@(new SelectList(ViewBag.Companies, "CompanyId", "CompanyName", Model.Ref_CompanyId))" required>
+                    <option value="">-- Select Company --</option>
+                </select>
+                <span asp-validation-for="Ref_CompanyId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="Ref_LocationId">Location<span>*</span></label>
+                <select asp-for="Ref_LocationId" class="form-control" id="LocationDropdown" required>
+                    <option value="">-- Select Location --</option>
+                </select>
+                <span asp-validation-for="Ref_LocationId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            @* <div class="form-group">
+                <label asp-for="FinancialYear">Financial Year</label>
+                <input asp-for="FinancialYear"
+                       class="form-control"
+                       placeholder="YYYY-YYYY (e.g. 2025-2026)"
+                       pattern="^(19|20)\d{2}-(19|20)\d{2}$"
+                       title="Financial Year must be in YYYY-YYYY format (e.g. 2025-2026)"
+                       autocomplete="off" />
+                <span asp-validation-for="FinancialYear" class="text-danger"></span>
+            </div> *@
+
+            @* <div class="form-group">
+                <label for="FinancialYear">Financial Year<span>*</span></label>
+                <input type="text"
+                       id="FinancialYear"
+                       name="FinancialYear"
+                       class="form-control"
+                       placeholder="YYYY-YYYY (e.g. 2025-2026)"
+                       autocomplete="off" required />
+                <span id="fyError" class="text-danger"></span>
+            </div> *@
+
+            <div class="form-group">
+                <label asp-for="FinancialYear">Financial Year<span>*</span></label>
+
+                <input asp-for="FinancialYear"
+                       class="form-control"
+                       placeholder="YYYY-YYYY (e.g. 2025-2026)"
+                       autocomplete="off" required />
+
+                <span asp-validation-for="FinancialYear" class="text-danger"></span>
+            </div>
+            
+            <div class="form-group">
+                <label asp-for="CountryId">Country<span>*</span></label>
+                <select asp-for="CountryId" class="form-control"
+                        asp-items="@(new SelectList(ViewBag.Countries, "Id", "Name", Model.CountryId))" required>
+                    <option value="">-- Select Country --</option>
+                </select>
+                <span asp-validation-for="CountryId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="StartDate">Start Date<span>*</span></label>
+                <input asp-for="StartDate" type="date" class="form-control" />
+                <span asp-validation-for="StartDate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="EndDate">End Date</label>
+                <input asp-for="EndDate" type="date" class="form-control" />
+                <span asp-validation-for="EndDate" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="CalendarYearStart">Calendar Year Start<span>*</span></label>
+                <input asp-for="CalendarYearStart" type="date" class="form-control" />
+                <span asp-validation-for="CalendarYearStart" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="CalendarYearEnd">Calendar Year End<span>*</span></label>
+                <input asp-for="CalendarYearEnd" type="date" class="form-control" />
+                <span asp-validation-for="CalendarYearEnd" class="text-danger"></span>
+            </div>
+        </div>
+        @* <div class="checkbox-row">
+            <label>
+                <input asp-for="IsActive" /> @Html.DisplayNameFor(m => m.IsActive)
+            </label>
+        </div> *@
+        <div class="form-group">
+            <label>Active</label>
+
+            <label class="toggle-switch">
+                <input asp-for="IsActive" type="checkbox" />
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Update</button>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var companyId = $("#CompanyDropdown").val();
+            var selectedLocationId = '@Model.Ref_LocationId';
+
+            if (companyId) {
+                loadLocations(companyId, selectedLocationId);
+            }
+
+            $("#CompanyDropdown").change(function () {
+                var companyId = $(this).val();
+                loadLocations(companyId, null);
+            });
+
+            function loadLocations(companyId, selectedId) {
+                var locationDropdown = $("#LocationDropdown");
+                locationDropdown.empty();
+                locationDropdown.append('<option value="">-- Select Location --</option>');
+
+                if (companyId) {
+                    $.getJSON('@Url.Action("GetLocationsByCompany", "ArrearType")', { companyId: companyId }, function (data) {
+                        $.each(data, function (i, location) {
+                            locationDropdown.append($('<option/>', {
+                                value: location.locationId,
+                                text: location.locationName,
+                                selected: location.locationId == selectedId
+                            }));
+                        });
+                    });
+                }
+            }
+
+             /* =========================================
+               LIVE VALIDATION EVENTS
+            ==========================================*/
+            $("input, select").on("keyup change blur", function () {
+                validateField($(this));
+            });
+
+
+            /* =========================================
+               FORM SUBMIT BLOCKER
+            ==========================================*/
+            $("form").on("submit", function (e) {
+
+                e.preventDefault();
+                $(".text-danger").remove();
+
+                let isValid = true;
+
+                $("input, select").each(function () {
+                    if (validateField($(this)) !== "") {
+                        isValid = false;
+                    }
+                });
+
+                if (!isValid) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Please fix validation errors!",
+                        confirmButtonColor: "#d33"
+                    });
+                    return;
+                }
+
+                this.submit(); // ✅ finally submit
+            });
+
+
+            /* =========================================
+               COMMON VALIDATION FUNCTION
+            ==========================================*/
+            function validateField(field) {
+
+                let value = field.val()?.trim();
+                let id = field.attr("id");
+                let label = field.closest(".form-group").find("label").text().replace("*", "").trim();
+                let errorMsg = "";
+
+                field.next(".text-danger").remove();
+
+                /* ---------- REQUIRED ---------- */
+                if (field.prop("required") && value === "") {
+                    errorMsg = label + " is required";
+                }
+
+                /* ---------- FINANCIAL YEAR ---------- */
+                if (id === "FinancialYear" && value !== "") {
+
+                    let regex = /^(19|20)\d{2}-(19|20)\d{2}$/;
+                    if (!regex.test(value)) {
+                        errorMsg = "Financial Year format must be YYYY-YYYY (e.g. 2025-2026)";
+                    } else {
+                        let years = value.split("-");
+                        let startYear = parseInt(years[0]);
+                        let endYear = parseInt(years[1]);
+
+                        if (endYear !== startYear + 1) {
+                            errorMsg = "Financial Year must be consecutive (e.g. 2025-2026)";
+                        }
+                    }
+                }
+
+                /* ---------- DATE YEAR RANGE ---------- */
+                if (value && field.attr("type") === "date") {
+                    let year = new Date(value).getFullYear();
+                    if (year < 1900 || year > 2100) {
+                        errorMsg = label + " year is invalid";
+                    }
+                }
+
+                let startDate = $("#StartDate").val();
+                let endDate = $("#EndDate").val();
+                let calStart = $("#CalendarYearStart").val();
+                let calEnd = $("#CalendarYearEnd").val();
+
+                /* ---------- START DATE ---------- */
+                if (id === "StartDate" && value) {
+
+                    let selected = new Date(value);
+                    selected.setHours(0, 0, 0, 0);   // normalize selected date
+
+                    let today = new Date();
+                    today.setHours(0, 0, 0, 0);      // normalize today
+
+                    if (selected > today) {
+                        errorMsg = "Start Date cannot be a future date";
+                    }
+                }
+
+                /* ---------- END DATE ---------- */
+                if (id === "EndDate" && startDate && value) {
+                    if (new Date(value) < new Date(startDate)) {
+                        errorMsg = "End Date must be greater than or equal to Start Date";
+                    }
+                }
+
+                /* ---------- CALENDAR YEAR ---------- */
+                if (id === "CalendarYearEnd" && calStart && value) {
+                    if (new Date(value) < new Date(calStart)) {
+                        errorMsg = "Calendar Year End must be after Calendar Year Start";
+                    }
+                }
+
+                /* ---------- SHOW ERROR ---------- */
+                if (errorMsg !== "") {
+                    field.after('<span class="text-danger">' + errorMsg + '</span>');
+                }
+
+                return errorMsg;
+            }
+        });
+    </script>
+}

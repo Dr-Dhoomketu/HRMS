@@ -1,0 +1,274 @@
+﻿@model HRMS2.Models.RecruitmentPlan
+
+
+
+<div class="container">
+
+    <h2>Create Recruitment Plan</h2>
+
+    @if (TempData["ErrorRec"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorRec"]</div>
+    }
+
+    @if (TempData["SuccessRec"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessRec"]</div>
+    }
+
+    <form asp-action="Create" method="post">
+
+        <!-- ================= HEADER ================= -->
+
+        <input type="hidden" asp-for="Id" />
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>Recruitment Plan Number</label>
+                <input asp-for="RecruitmentPlanNumber" class="form-control" readonly />
+            </div>
+
+            <div class="form-group col-md-6">
+                <label>Company</label>
+                <select asp-for="Company" class="form-control" asp-items="ViewBag.CompanyList">
+                    <option value="">-- Select Company --</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">            
+            <div class="form-group col-md-6">
+                <label>Location</label>
+                <select asp-for="LocationId" class="form-control" asp-items="ViewBag.LocationList">
+                    <option value="">-- Select Location --</option>
+                </select>
+            </div>
+            <div class="form-group col-md-6">
+                <label>Source Country</label>
+                <select asp-for="SourceCountry" class="form-control" asp-items="ViewBag.CountryList">
+                    <option value="">-- Select Country --</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>From Date</label>
+                <input asp-for="FromDate" type="date" class="form-control" />
+            </div>
+
+            <div class="form-group col-md-6">
+                <label>To Date</label>
+                <input asp-for="ToDate" type="date" class="form-control" id="ToDate" />
+            </div>
+        </div>
+
+        <hr />
+
+        <!-- ================= TABLE ================= -->
+
+        <h4>Recruitment Details</h4>
+
+        <table class="table table-bordered" id="tblDetails">
+            <thead>
+                <tr>
+                    <th>Department</th>
+                    <th>Level</th>
+                    <th>Recruitment Type</th>
+                    <th>No Of Vacancy</th>
+                    <th>Fulfilled</th>
+                    <th>Balance</th>
+                    <th>Qualification</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="tblBody">
+                <tr>
+                    <td>
+                        <select name="Details[0].DepartmentId" class="form-control" asp-items="ViewBag.DepartmentList">
+                            <option value="">-- Select --</option>
+                        </select>
+                    </td>
+
+                    <td>
+                        <select name="Details[0].Level" class="form-control" asp-items="ViewBag.LevelList">
+                            <option value="">-- Select --</option>
+                        </select>
+                    </td>
+                    <td>
+                        <select name="Details[0].RecruitmentType" class="form-control">
+                            <option value="">-- Select --</option>
+                            <option>Permanent</option>
+                            <option>Contract</option>
+                            <option>Trainee</option>
+                        </select>
+                    </td>
+                    <td>
+                        <input type="number" name="Details[0].NoOfVacany" class="form-control qty" />
+                    </td>
+
+                    <td>
+                        <input type="number" name="Details[0].VacancyFulfilled" class="form-control fulfilled" />
+                    </td>
+
+                    <td>
+                        <input type="number" name="Details[0].Balance" class="form-control balance" readonly />
+                    </td>
+
+                    <td>
+                        <input type="text" name="Details[0].Qualification" class="form-control" />
+                    </td>
+
+                    <td>
+                        <button type="button" class="btn btn-danger removeRow">X</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <button type="button" id="addRow" class="btn btn-primary">+ Add Row</button>
+
+        <br /><br />
+
+         <button type="submit" class="btn btn-success">Save</button> 
+       
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+
+    </form>
+
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    let index = 1;
+
+    // Add Row
+    $('#addRow').click(function () {
+
+        let row = `
+        <tr>
+            <td>
+                <select name="Details[${index}].DepartmentId" class="form-control">
+                    ${$('#tblBody select:first').html()}
+                </select>
+            </td>
+
+            <td>
+                <select name="Details[${index}].Level" class="form-control">
+                    ${$('#tblBody select:eq(1)').html()}
+                </select>
+            </td>
+                <td>
+        <select name="Details[${index}].RecruitmentType" class="form-control">
+            <option value="">-- Select --</option>
+            <option>Permanent</option>
+            <option>Contract</option>
+            <option>Trainee</option>
+        </select>
+    </td>
+            <td>
+                <input type="number" name="Details[${index}].NoOfVacany" class="form-control qty" />
+            </td>
+
+            <td>
+                <input type="number" name="Details[${index}].VacancyFulfilled" class="form-control fulfilled" />
+            </td>
+
+            <td>
+                <input type="number" name="Details[${index}].Balance" class="form-control balance" readonly />
+            </td>
+
+            <td>
+                <input type="text" name="Details[${index}].Qualification" class="form-control" />
+            </td>
+
+            <td>
+                <button type="button" class="btn btn-danger removeRow">X</button>
+            </td>
+        </tr>`;
+
+        $('#tblBody').append(row);
+        index++;
+    });
+
+    // Remove Row
+    $(document).on('click', '.removeRow', function () {
+        $(this).closest('tr').remove();
+    });
+
+    // Auto Balance
+    $(document).on('input', '.qty, .fulfilled', function () {
+
+        let row = $(this).closest('tr');
+
+        let qty = parseInt(row.find('.qty').val()) || 0;
+        let fulfilled = parseInt(row.find('.fulfilled').val()) || 0;
+
+        row.find('.balance').val(qty - fulfilled);
+    });
+
+        $('#Company, #LocationId').change(function () {
+
+        var companyId = $('#Company').val();
+        var locationId = $('#LocationId').val();
+
+        if (!companyId || !locationId) return;
+
+        $.get('/RecruitmentPlan/GetDepartments',
+            { companyId: companyId, locationId: locationId },
+            function (data) {
+
+                let dropdown = $('select[name="Details[0].DepartmentId"]');
+                dropdown.empty();
+                dropdown.append('<option value="">--Select--</option>');
+
+                $.each(data, function (i, item) {
+                    dropdown.append(`<option value="${item.departmentId}">${item.departmentName}</option>`);
+                });
+            });
+    });
+
+            function validateDates() {
+
+        let fromVal = $('#FromDate').val();
+        let toVal = $('#ToDate').val();
+
+        if (!fromVal || !toVal) return;
+
+        let fromDate = new Date(fromVal);
+        let toDate = new Date(toVal);
+
+        if (toDate < fromDate) {
+
+            // Show error
+            if ($('#dateError').length === 0) {
+                $('#ToDate').after('<small id="dateError" style="color:red;">To Date cannot be smaller than From Date</small>');
+            }
+
+            $('#ToDate').addClass('is-invalid');
+
+        } else {
+            // Remove error
+            $('#dateError').remove();
+            $('#ToDate').removeClass('is-invalid');
+        }
+    }
+
+    // Trigger on change (REAL TIME)
+    $('#FromDate, #ToDate').on('change input', function () {
+        validateDates();
+    });
+
+    // Prevent submit if invalid
+    $('form').submit(function (e) {
+        validateDates();
+
+        if ($('#dateError').length > 0) {
+            e.preventDefault();
+        }
+    });
+
+</script>
+

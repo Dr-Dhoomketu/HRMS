@@ -1,0 +1,307 @@
+﻿@model dynamic
+
+
+
+<style>
+    body {
+        background: #f4f6f9;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #4e73df, #224abe);
+        color: white;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 20px;
+        font-weight: 600;
+    }
+
+    .card-box {
+        background: #fff;
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .table th {
+        background: #4e73df;
+        color: white;
+    }
+
+    .badge-success {
+        background: #28a745;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 10px;
+    }
+
+    .badge-warning {
+        background: #ffc107;
+        padding: 5px 10px;
+        border-radius: 10px;
+    }
+
+    .badge-danger {
+        background: #dc3545;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 10px;
+    }
+</style>
+
+<div class="container mt-3">
+
+    <div class="page-header">📋 Interview Evaluation List</div>
+
+    <div class="text-end mb-2">
+        <a asp-action="Create" class="btn btn-primary">+ Add</a>
+    </div>
+
+    <div class="card-box">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Id</th>
+                    <th>Candidate</th>
+                    <th>Experience</th>
+                    <th>Skill</th>
+                    <th>Decision</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @{
+                    int i = 1;
+                }
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@i</td>
+
+                        <td>@item.Interview.CandidateName</td>
+
+                        <td>@item.Interview.ExperienceMatch</td>
+
+                        <td>@item.Interview.SkillFit</td>
+
+                        <td>
+                            @if (item.Interview.Recommended == "Selected")
+                            {
+                                <span class="badge-success">Selected</span>
+                            }
+                            else if (item.Interview.Recommended == "Hold")
+                            {
+                                <span class="badge-warning">Hold</span>
+                            }
+                            else
+                            {
+                                <span class="badge-danger">Rejected</span>
+                            }
+                        </td>
+
+                        <td>
+
+                            <a asp-action="Create"
+                               asp-route-id="@item.Interview.Id"
+                               class="btn btn-warning btn-sm">
+                                Edit
+                            </a>
+
+                            <a asp-action="Delete"
+                               asp-route-id="@item.Interview.Id"
+                               class="btn btn-danger btn-sm">
+                                Delete
+                            </a>
+
+                            @if (item.Interview.Recommended == "Selected")
+                            {
+                                <a asp-action="OfferLetter"
+                                   asp-route-id="@item.Interview.Id"
+                                   class="btn btn-success btn-sm">
+                                    Offer Letter
+                                </a>
+                            }
+@* 
+                            @if (item.Interview.EmployeeId != null &&
+                                                    item.JoiningDate != null) *@
+                            @if (item.Interview.Recommended == "Selected")
+                            {
+                                <a asp-action="AppointmentTemplate"
+                                   asp-route-id="@item.Interview.Id"
+                                   class="btn btn-info btn-sm">
+                                    Appointment Letter
+                                </a>
+
+                                @if (!string.IsNullOrEmpty(item.Country) &&
+                                                        item.Country.ToLower() == "india")
+                                {
+                                    <a asp-controller="CandidateOnboarding"
+                                       asp-action="Create"
+                                       asp-route-candidateId="@item.Interview.Id"
+                                       class="btn btn-primary btn-sm">
+                                        Onboarding
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a asp-controller="VisaStageMaster"
+                                       asp-action="Index"
+                                       asp-route-tab="visa"
+                                       class="btn btn-dark btn-sm">
+                                        Visa Processing
+                                    </a>
+                                }
+
+                            }
+
+                        </td>
+
+                    </tr>
+
+                    i++;
+                }
+
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+
+
+@* @model IEnumerable<HRMS2.Models.InterviewEvaluation>
+
+
+
+<style>
+    body {
+        background: #f4f6f9;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #4e73df, #224abe);
+        color: white;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 20px;
+        font-weight: 600;
+    }
+
+    .card-box {
+        background: #fff;
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .table th {
+        background: #4e73df;
+        color: white;
+    }
+
+    .badge-success {
+        background: #28a745;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 10px;
+    }
+
+    .badge-warning {
+        background: #ffc107;
+        padding: 5px 10px;
+        border-radius: 10px;
+    }
+
+    .badge-danger {
+        background: #dc3545;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 10px;
+    }
+</style>
+
+<div class="container mt-3">
+
+    <div class="page-header">📋 Interview Evaluation List</div>
+
+    <div class="text-end mb-2">
+        <a asp-action="Create" class="btn btn-primary">+ Add</a>
+    </div>
+
+    <div class="card-box">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>id</th>
+                    <th>Candidate</th>
+                    <th>Experience</th>
+                    <th>Skill</th>
+                    <th>Decision</th>
+                    <th>Action</th>
+
+                </tr>
+            </thead>
+
+            <tbody>
+                @{
+                    int i = 1;
+                }
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@i</td>
+                        <td>@item.CandidateName</td>
+                        <td>@item.ExperienceMatch</td>
+                        <td>@item.SkillFit</td>
+
+                        <td>
+                            @if (item.Recommended == "Selected")
+                            {
+                                <span class="badge-success">Selected</span>
+                            }
+                            else if (item.Recommended == "Hold")
+                            {
+                                <span class="badge-warning">Hold</span>
+                            }
+                            else
+                            {
+                                <span class="badge-danger">Rejected</span>
+                            }
+                        </td>
+
+                        <td>
+                            <a asp-action="Create" asp-route-id="@item.Id" class="btn btn-warning btn-sm">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm">Delete</a>
+                            @if (item.Recommended == "Selected")
+                            {
+                                <a asp-action="OfferLetter"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-success btn-sm">
+                                    Offer Letter
+                                </a>
+                            }
+                            @if (item.EmployeeId != null && item.JoiningDate != null)
+                            {
+                                <a asp-action="AppointmentTemplate"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-info btn-sm">
+                                    Appointment Letter
+                                </a>
+                            }
+
+                        </td>
+
+                    </tr>
+                    i++;
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+ *@

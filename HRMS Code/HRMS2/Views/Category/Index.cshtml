@@ -1,0 +1,82 @@
+﻿@model IEnumerable<CategoryMaster>
+
+@{
+    ViewData["Title"] = "Categories";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="page-container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <h2>Categories</h2>
+        @if (ViewBag.CanAdd)
+        {
+            <a asp-action="CreateCategory" class="btn-add">+ Add Category</a>
+        }
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+        <table class="custom-table dataTableEnable">
+            <thead>
+                <tr>
+                    <th>Category Type</th>
+                    <th>Category Code</th>
+                    <th>Category Name</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>From Date</th>
+                    <th>To Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.CategoryType</td>
+                        <td>@item.CategoryCode</td>
+                        <td>@item.CategoryName</td>
+                        <td>@item.Description</td>
+                        <td class="@(item.IsActive ? "status-active" : "status-inactive")">
+                            @(item.IsActive ? "Active" : "Inactive")
+                        </td>
+                        <td>@item.FromDate?.ToString("dd-MMM-yyyy")</td>
+                        <td>@item.ToDate?.ToString("dd-MMM-yyyy")</td>
+                        <td class="table-actions">
+                            @if (ViewBag.CanEdit)
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.CategoryId">
+                                    <i data-feather="edit"></i>
+                                </a>
+                            }
+                            @if (ViewBag.CanDelete)
+                            {
+                                <a asp-action="Delete" asp-route-id="@item.CategoryId" class="delete-btn"
+                                   onclick="return confirm('Are you sure you want to delete this Category?');">
+                                    <i data-feather="trash-2"></i>
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/feather-icons"></script>
+<script>
+    feather.replace();
+</script>

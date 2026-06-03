@@ -1,0 +1,133 @@
+﻿@model HRMS2.Models.ProjectAssign
+
+<title>Edit Project Assignment</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato&display=swap" rel="stylesheet">
+
+
+<style>
+    .checkbox-row {
+        display: flex;
+        gap: 30px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+    }
+
+    .container {
+        font-family: 'Lato', sans-serif;
+    }
+</style>
+
+<div class="container">
+    <h2>Edit Project Assignment</h2>
+
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="Ref_CompanyId">Company</label>
+                <select asp-for="Ref_CompanyId" id="CompanyDropdown" class="form-control" asp-items="ViewBag.Companies">
+                    <option value="">-- Select Company --</option>
+                </select>
+                <span asp-validation-for="Ref_CompanyId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="Ref_LocationId">Location</label>
+                <select asp-for="Ref_LocationId" class="form-control" id="LocationDropdown" required>
+                    <option value="">-- Select Location --</option>
+                </select>
+                <span asp-validation-for="Ref_LocationId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="EmployeeCode">Employee</label>
+                <select asp-for="EmployeeCode" id="EmployeeDropdown" class="form-control select2" asp-items="ViewBag.Employees">
+                    <option value="">-- Select Employee --</option>
+                </select>
+                <span asp-validation-for="EmployeeCode" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="ProjectId">Project</label>
+                <select asp-for="ProjectId" id="ProjectDropdown" class="form-control select2" asp-items="ViewBag.Projects">
+                    <option value="">-- Select Project --</option>
+                </select>
+                <span asp-validation-for="ProjectId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="FromDate">From Date</label>
+                <input asp-for="FromDate" type="date" class="form-control" />
+                <span asp-validation-for="FromDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="ToDate">To Date</label>
+                <input asp-for="ToDate" type="date" class="form-control" />
+                <span asp-validation-for="ToDate" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="checkbox-row">
+            <label>
+                <input asp-for="IsActive" /> @Html.DisplayNameFor(m => m.IsActive)
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Update</button>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            $('.select2').select2({
+                placeholder: "-- Select --",
+                allowClear: true,
+                width: '100%'
+            });
+
+            var selectedCompanyId = '@Model.Ref_CompanyId';
+            var selectedLocationId = '@Model.Ref_LocationId';
+
+            // Load locations when editing existing project
+            if (selectedCompanyId) {
+                $.getJSON('@Url.Action("GetLocationsByCompany", "ProjectAssign")', { companyId: selectedCompanyId }, function (data) {
+                    var locationDropdown = $("#LocationDropdown");
+                    locationDropdown.empty();
+                    locationDropdown.append('<option value="">-- Select Location --</option>');
+                    $.each(data, function (i, location) {
+                        var selected = location.locationId == selectedLocationId ? 'selected' : '';
+                        locationDropdown.append(`<option value="${location.locationId}" ${selected}>${location.locationName}</option>`);
+                    });
+                });
+            }
+
+            // Handle change
+            $("#CompanyDropdown").change(function () {
+                var companyId = $(this).val();
+                var locationDropdown = $("#LocationDropdown");
+                locationDropdown.empty();
+                locationDropdown.append('<option value="">-- Select Location --</option>');
+
+                if (companyId) {
+                    $.getJSON('@Url.Action("GetLocationsByCompany", "ProjectAssign")', { companyId: companyId }, function (data) {
+                        $.each(data, function (i, location) {
+                            locationDropdown.append($('<option/>', {
+                                value: location.locationId,
+                                text: location.locationName
+                            }));
+                        });
+                    });
+                }
+            });
+        });
+    </script>
+}

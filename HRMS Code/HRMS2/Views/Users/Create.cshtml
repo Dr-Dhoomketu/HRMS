@@ -1,0 +1,658 @@
+﻿@model HRMS2.Models.User
+
+@{
+    bool isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit User" : "Create User";
+}
+
+<style>
+    .select2-container {
+        width: 100% !important;
+    }
+
+    .select2-selection--single {
+        height: 45px !important;
+        padding-top: 7px !important;
+    }
+
+    .form-group {
+        position: relative;
+    }
+
+    .toggle-password {
+        position: absolute;
+        right: 12px;
+        margin-top: 12%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        font-size: 18px;
+        color: #000000;
+    }
+</style>
+
+<div class="container">
+
+    <h2>@(isEdit ? "Edit User" : "User Creation")</h2>
+
+    
+
+    @{
+        var errorMessage = TempData["ErrorMessage"] as string;
+        var successMessage = TempData["SuccessMessage"] as string;
+    }
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div id="alertMessage" class="alert alert-danger">
+            @errorMessage
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <div id="alertMessage" class="alert alert-success">
+            @successMessage
+        </div>
+    }
+
+    <form asp-action="Create" method="post" class="license-form">
+
+        <input type="hidden" asp-for="Id" />
+
+        <!-- Row 1 -->
+        <div class="form-row">
+
+            <div class="form-group">
+                <label asp-for="CorporateCode"></label>
+                <input asp-for="CorporateCode" class="form-control" readonly />
+            </div>
+
+            <div class="form-group">
+                <label>Employee</label>
+
+                <select asp-for="UserID"
+                        class="form-control select2"
+                        asp-items="ViewBag.EmployeeList"
+                        id="ddlEmployee">
+
+                    <option value="">-- Select Employee --</option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <!-- Row 2 -->
+        <div class="form-row">
+
+            <div class="form-group">
+
+                <label>Location</label>
+
+                <input type="text" class="form-control" id="LocationName" readonly />
+
+                <input type="hidden" asp-for="Locationid" id="Locationid" />
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Company</label>
+
+                <input type="text" class="form-control" id="CompanyName" readonly />
+
+                <input type="hidden" asp-for="CompanyId" id="CompanyId" />
+
+            </div>
+
+        </div>
+
+        <!-- Row 3 -->
+
+        <div class="form-row">
+
+            <div class="form-group">
+
+                <label>Department</label>
+
+                <input type="text" class="form-control" id="DepartmentName" readonly />
+
+                <input type="hidden" asp-for="Department" id="Department" />
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Role</label>
+
+                <select asp-for="RoleId"
+                        class="form-control"
+                        asp-items="Model.RoleList">
+
+                    <option value="">-- Select Role --</option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <!-- Row 4 -->
+
+        <div class="form-row">
+
+            <div class="form-group">
+
+                <label>Email</label>
+
+                <input asp-for="Email"
+                       class="form-control"
+                       id="Email"
+                       readonly />
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Mobile</label>
+
+                <input asp-for="MobileNumber"
+                       class="form-control"
+                       id="MobileNumber"
+                       readonly />
+
+            </div>
+
+        </div>
+
+        <!-- Row 5 -->
+
+        <div class="form-row">
+
+            <div class="form-group">
+
+                <label>Password</label>
+
+                <input asp-for="Password"
+                       type="password"
+                       class="form-control"
+                       id="Password"
+                       value="@Model.Password" />
+
+                <span class="toggle-password"
+                      data-target="Password">👁</span>
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Confirm Password</label>
+
+                <input type="password"
+                       class="form-control"
+                       id="ConfirmPassword"
+                       value="@Model.Password" />
+
+                <span class="toggle-password"
+                      data-target="ConfirmPassword">👁</span>
+
+            </div>
+
+        </div>
+
+        <!-- Row 6 -->
+
+        <div class="form-row">
+
+            <div class="form-group">
+
+                <label>User ID</label>
+
+                <input asp-for="UserID"
+                       class="form-control"
+                       id="UserID"
+                       readonly />
+
+            </div>
+
+            <div class="form-group">
+
+                <label>Status</label>
+
+                <select asp-for="IsActive"
+                        class="form-control">
+
+                    <option value="true">Active</option>
+
+                    <option value="false">Inactive</option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <br />
+
+        <div class="form-row">
+
+            <div class="form-group">
+
+                <button type="submit"
+                        class="btn btn-primary">
+
+                    @(isEdit ? "Update" : "Save")
+
+                </button>
+
+            </div>
+
+            <div class="form-group">
+
+                <a asp-action="List"
+                   class="btn btn-secondary">
+
+                    Cancel
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+@section Scripts {
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+
+    <script>
+
+        $(document).ready(function () {
+
+        $('.select2').select2({
+
+        placeholder: "-- Select Employee --",
+
+        allowClear: true,
+
+        width: '100%'
+
+        });
+
+        /* Toggle Password */
+
+        $(".toggle-password").click(function () {
+
+        let id = $(this).data("target");
+
+        let field = $("#" + id);
+
+        field.attr("type",
+
+        field.attr("type") === "password" ? "text" : "password");
+
+        });
+
+        /* Load employee details on change */
+
+        $('#ddlEmployee').change(function () {
+
+        loadEmployeeDetails($(this).val());
+
+        });
+
+        /* Auto load employee data on Edit */
+
+        var empId = $('#ddlEmployee').val();
+
+        if (empId)
+
+        loadEmployeeDetails(empId);
+
+        });
+
+        /* Function to load employee data */
+
+        function loadEmployeeDetails(empId)
+
+        {
+
+        if (!empId)
+
+        return;
+
+        $.get('/Users/GetEmployeeDetails',
+
+        { empId: empId },
+
+        function (data) {
+
+        if (!data)
+
+        return;
+
+        $('#UserID').val(data.empId);
+
+        $('#DepartmentName').val(data.departmentName);
+
+        $('#Department').val(data.departmentId);
+
+        $('#CompanyName').val(data.companyName);
+
+        $('#CompanyId').val(data.companyId);
+
+        $('#LocationName').val(data.locationName);
+
+        $('#Locationid').val(data.locationId);
+
+        $('#Email').val(data.email);
+
+        $('#MobileNumber').val(data.mobile);
+
+        });
+
+        }
+
+        /* Password validation */
+
+        $('form').submit(function () {
+
+        if ($('#Password').val() != $('#ConfirmPassword').val())
+
+        {
+
+        alert('Password and Confirm Password do not match');
+
+        return false;
+
+        }
+
+        });
+
+    </script>
+
+}
+
+
+@* @model HRMS2.Models.User
+
+@{
+    bool isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit User" : "Create User";
+
+
+}
+<style>
+    /* Fix Select2 width & alignment */
+    .select2-container {
+        width: 100% !important;
+    }
+
+    .select2-selection--single {
+        height: 45px !important;
+        padding-top: 7px !important;
+    }
+
+    /* Center the eye icon */
+    .form-group {
+        position: relative;
+    }
+
+    .toggle-password {
+        position: absolute;
+        right: 12px;
+        margin-top: 12%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        font-size: 18px;
+        color: #000000;
+    }
+</style>
+
+
+<div class="container">
+    <h2>@(isEdit ? "Edit User" : "User Creation")</h2>
+    
+    <style>
+        .select2-container .select2-results__options {
+            max-height: 300px !important; /* Increase height */
+        }
+
+        .select2-results__option {
+            padding: 10px !important; /* Increase row height */
+        }
+
+    </style>
+    @{
+        var errorMessage = TempData["ErrorMessage"] as string;
+        var successMessage = TempData["SuccessMessage"] as string;
+    }
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div id="alertMessage" class="alert alert-danger" role="alert">
+            @errorMessage
+        </div>
+
+        <script>
+            // Show for 3 seconds, then redirect to list
+            setTimeout(function () {
+                window.location.href = '@Url.Action("List", "Users")';
+            }, 3000);
+        </script>
+    }
+
+    @if (!string.IsNullOrEmpty(successMessage))
+    {
+        <div id="alertMessage" class="alert alert-success" role="alert">
+            @successMessage
+        </div>
+    }
+
+    <form asp-action="Create" method="post" class="license-form">
+        <input type="hidden" asp-for="Id" />
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="CorporateCode"></label>
+                <input asp-for="CorporateCode" class="form-control" id="CorporateCode" readonly />
+            </div>
+
+            <div class="form-group">
+                <label>Employee</label>
+                <select asp-for="UserID" class="form-control select2" asp-items="ViewBag.EmployeeList" id="ddlEmployee">
+                    <option value="">-- Select Employee --</option>
+                </select>
+            </div>
+        </div>
+        <!-- Row 1 -->
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="Locationid"></label>
+                <select asp-for="Locationid" class="form-control" asp-items="Model.LocationList" id="ddlLocation">
+                    <option value="">-- Select Location --</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="CompanyId" class="control-label"></label>
+                <select asp-for="CompanyId" class="form-control" asp-items="Model.CompanyList" id="ddlCompany">
+                    <option value="">-- Select Company --</option>
+                </select>
+            </div>
+
+
+        </div>
+
+        <!-- Row 2 -->
+        <div class="form-row">
+           
+            <div class="form-group">
+                <label asp-for="Department"></label>
+                <select asp-for="Department" class="form-control" id="ddlDepartment" asp-items="ViewBag.DepartmentList">
+                    <option value="">-- Select Department --</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label asp-for="RoleName"></label>
+                <select asp-for="RoleId" class="form-control" asp-items="Model.RoleList" id="ddlRoleName">
+                    <option value="">-- Select Role --</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Row 3 -->
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="Email"></label>
+                <input asp-for="Email" type="email" class="form-control" id="Email" readonly />
+            </div>
+            <div class="form-group">
+                <label asp-for="MobileNumber"></label>
+                <input asp-for="MobileNumber" type="tel" class="form-control" id="MobileNumber" readonly />
+            </div>
+        </div>
+        <!-- Row 4 -->
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="Password"></label>
+                <input asp-for="Password" type="password" class="form-control" id="Password" value="@Model.Password" />
+                <span class="toggle-password" data-target="Password">👁</span>
+            </div>
+            <div class="form-group">
+                <label>Confirm Password</label>
+                <input type="password" class="form-control" id="ConfirmPassword" value="@Model.Password" />
+                <span class="toggle-password" data-target="ConfirmPassword">👁</span>
+            </div>
+        </div>
+
+        <!-- Row 5 -->
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="UserID"></label>
+                <input asp-for="UserID" class="form-control" id="UserID" readonly />
+            </div>
+            <div class="form-group">
+                <label asp-for="IsActive"></label>
+                <select asp-for="IsActive" class="form-control">
+                    <option value="true">Active</option>
+                    <option value="false">Inactive</option>
+                </select>
+            </div>
+        </div>
+        <br />
+        <!-- Buttons -->
+        <div class="form-row">
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary">@((isEdit) ? "Update" : "Save")</button>
+            </div>
+            <div class="form-group">
+                <a asp-action="List" class="btn btn-secondary">Cancel</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+
+
+@section Scripts {
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            /* ======================
+               Initialize Select2
+               ====================== */
+            $('.select2').select2({
+                placeholder: "-- Select Employee --",
+                allowClear: true,
+                width: '100%'
+            });
+
+            /* ======================
+               Toggle Password Eye
+               ====================== */
+            $(".toggle-password").on("click", function () {
+                let id = $(this).data("target");
+                let field = $("#" + id);
+                field.attr("type", field.attr("type") === "password" ? "text" : "password");
+            });
+
+            /* ======================
+               Load Employee Details
+               ====================== */
+            // $('#ddlEmployee').change(function () {
+            //     var empCode = $(this).val();
+            //     if (!empCode) return;
+
+            //     $.get('/Users/GetEmployeeDetails', { empCode: empCode }, function (data) {
+            //         if (!data) return;
+
+            //         $('#UserID').val(data.empCode);
+            //         //$('#Department').val(data.departmentName);
+            //          $('#ddlDepartment').val(data.departmentId).trigger('change');
+            //         $('#Email').val(data.email);
+            //         $('#MobileNumber').val(data.mobile);
+            //         $('#ddlRoleName').val(data.designation).trigger('change');
+            //         $('#ddlCompany').val(data.companyId).trigger('change');
+            //         $('#ddlLocation').val(data.locationId).trigger('change');
+            //     });
+            // });
+
+                    $('#ddlEmployee').change(function () {
+
+            var empId = $(this).val();
+            if (!empId) return;
+
+            $.get('/Users/GetEmployeeDetails', { empId: empId }, function (data) {
+
+                if (!data) return;
+
+                $('#UserID').val(data.empId);
+                $('#ddlDepartment').val(data.departmentId).trigger('change');
+                $('#Email').val(data.email);
+                $('#MobileNumber').val(data.mobile);
+                $('#ddlCompany').val(data.companyId).trigger('change');
+                $('#ddlLocation').val(data.locationId).trigger('change');
+            });
+        });
+            /* ======================
+               Password Validation
+               ====================== */
+            $('form').submit(function () {
+                if ($('#Password').val() !== $('#ConfirmPassword').val()) {
+                    alert('Password and Confirm Password do not match!');
+                    return false;
+                }
+            });
+
+            /* ======================
+               Auto Fade + Redirect After Submit
+               ====================== */
+            const form = document.querySelector("form.license-form");
+            const alertBox = document.getElementById("alertMessage");
+
+            if (form && alertBox) {
+                form.addEventListener("submit", function () {
+                    setTimeout(function () {
+                        alertBox.classList.add("fade");
+                        alertBox.style.opacity = 0;
+                    }, 2500); // fade out
+
+                    setTimeout(function () {
+                        window.location.href = '@Url.Action("List", "Users")';
+                    }, 3000); // redirect
+                });
+            }
+        });
+    </script>
+}
+
+ *@

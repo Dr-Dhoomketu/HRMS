@@ -1,0 +1,247 @@
+﻿@model IEnumerable<HRMS2.Models.ExpenseAdvance>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+<div class="page-container">
+
+    <div class="page-header">
+        <div>
+            <h2>Expense Advance</h2>
+            <p class="text-muted">Manage employee advance requests</p>
+        </div>
+
+        <a href="/ExpenseAdvance/Create" class="btn-add">+ Add Advance</a>
+    </div>
+
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Employee</th>
+                        <th>City</th>
+                        <th class="text-end">Amount</th>
+                        <th>Status</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>#@item.Id</td>
+
+                                <td>
+                                    <span class="fw-bold">@item.EmployeeCode</span>
+                                    <span class="text-muted-small">@item.EmployeeName</span>
+                                    <span class="text-muted-small">@item.DesignationName</span>
+                                </td>
+
+                                <td>
+                                    <span class="badge-soft">
+                                        @item.CityCategoryName
+                                    </span>
+                                </td>
+
+                                <td class="text-end amount">
+                                    ₹@item.RequestedAmount.ToString("N0")
+                                </td>
+
+                                <td>
+                                    <span class="badge-status
+                                                @(item.ApprovalStatus == "Approved" ? "success" :
+                                                                                    item.ApprovalStatus == "Pending" ? "warning" : "danger")">
+                                        @item.ApprovalStatus
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                @{
+
+                                    bool approvalStarted =
+
+                                    Context.RequestServices
+
+                                    .GetService<HRMS2.Data.HRMSDbContext>()
+
+                                    .ExpenseAdvanceApprovalHistory
+
+                                    .Any(x =>
+
+                                    x.ExpenseAdvanceId
+                                    == item.Id);
+
+                                }
+
+
+                                @if (item.ApprovalStatus == "Pending")
+                                {
+
+                                    <div class="d-flex gap-2">
+
+                                        @if (!approvalStarted)
+                                        {
+                                            <a href="/ExpenseAdvance/Edit/@item.Id"
+                                                   class="action-btn">
+
+                                                ✏️
+
+                                            </a>
+                                        }
+
+
+                                        @if (item.CanApprove)
+                                        {
+                                            <button class="action-btn"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#approveModal"
+                                                    data-id="@item.Id">
+
+                                                ✓
+
+                                            </button>
+                                        }
+
+                                    </div>
+
+                                }
+                                </td>
+                               @*  <td class="text-center">
+
+                                    @if (item.ApprovalStatus == "Pending")
+                                    {
+                                        <div class="d-flex justify-content-center gap-2">
+
+                                            <!-- EDIT BUTTON -->
+                                            <a href="/ExpenseAdvance/Edit/@item.Id" class="action-btn" title="Edit">
+                                                ✏️
+                                            </a>
+
+                                            <!-- APPROVE BUTTON -->
+                                            @if (item.CanApprove)
+                                            {
+                                                <button class="action-btn"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#approveModal"
+                                                        data-id="@item.Id"
+                                                        title="Approve">
+                                                    ✓
+                                                </button>
+                                            }
+
+                                        </div>
+                                    }
+                                    else if (item.ApprovalStatus == "Approved")
+                                    {
+                                        <span class="text-success">Approved</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Rejected</span>
+                                    }
+
+                                </td> *@
+                              @*   <td class="text-center">
+                                    @if (item.CanApprove)
+                                    {
+                                        <button class="action-btn"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#approveModal"
+                                                data-id="@item.Id">
+                                            ✓
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Done</span>
+                                    }
+                                </td> *@
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center">No Data Found</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<style>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 20px;
+    }
+
+    .btn-add {
+        background: #4361ee;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+    }
+
+    .table-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+
+    .table th {
+        font-size: 12px;
+        color: gray;
+    }
+
+    .text-muted-small {
+        display: block;
+        font-size: 12px;
+        color: gray;
+    }
+
+    .badge-soft {
+        background: #eef2ff;
+        padding: 5px 10px;
+        border-radius: 6px;
+    }
+
+    .badge-status {
+        padding: 5px 10px;
+        border-radius: 6px;
+    }
+
+        .badge-status.success {
+            background: #ecfdf5;
+            color: #10b981;
+        }
+
+        .badge-status.warning {
+            background: #fff7ed;
+            color: #f59e0b;
+        }
+
+        .badge-status.danger {
+            background: #fef2f2;
+            color: #ef4444;
+        }
+
+    .action-btn {
+        background: #eef2ff;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 6px;
+    }
+</style>

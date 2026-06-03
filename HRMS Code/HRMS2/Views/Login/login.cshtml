@@ -1,0 +1,188 @@
+﻿
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Value HR Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="~/css/stylenewlgin.css" rel="stylesheet" />
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        .hidden {
+            display: none;
+        }
+
+        .password-box {
+            position: relative;
+        }
+
+            .password-box i {
+                position: absolute;
+                right: 10px;
+                top: 50%;
+                transform: translateY(-50%);
+                cursor: pointer;
+            }
+
+        .error {
+            color: #b00020;
+            margin-bottom: 10px;
+        }
+
+        .success {
+            color: #155724;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <section class="hero">
+        <div class="container">
+
+            <!-- ================= LOGIN PANEL ================= -->
+            <div class="login-panel" id="loginForm">
+                <img src="~/images/image.png" class="logo">
+
+                <h2>Sign In</h2>
+                <p class="subtitle">Please enter your details to sign in</p>
+
+                @if (ViewBag.ErrorMessage != null)
+                {
+                    <div class="error">@ViewBag.ErrorMessage</div>
+                }
+
+                <form method="post" asp-controller="Login" asp-action="Login">
+                    <label>Username</label>
+                    <input type="text" name="username" placeholder="Username" required />
+
+                    <label>Password</label>
+                    <div class="password-box">
+                        <input type="password" name="password" id="password" placeholder="Password" required />
+                        <i class="fa-solid fa-eye" onclick="togglePass('password',this)"></i>
+                    </div>
+
+                    <div class="options">
+                        <a onclick="openReset()">Forgot Password ?</a>
+                    </div>
+
+                    <button type="submit" class="signin-btn">Sign In</button>
+                </form>
+
+                <p class="powered">
+                    Powered by
+                    <a href="https://vtsinfosoft.com/" target="_blank" class="vts-link">
+                        VTS Infosoft
+                    </a>
+                </p>
+            </div>
+
+            <!-- ================= RESET PASSWORD PANEL ================= -->
+            <div class="login-panel hidden" id="resetForm">
+                <img src="~/images/image.png" class="logo">
+
+                <h2>Reset Password</h2>
+                <p class="subtitle">Create a new password for your account</p>
+
+                @if (ViewBag.SuccessMessage != null)
+                {
+                    <div class="success">@ViewBag.SuccessMessage</div>
+                }
+
+                <form method="post" asp-controller="Login" asp-action="ResetPassword">
+                    <label>Username</label>
+                    <input type="text" name="Username" placeholder="Username" required />
+
+                    <label>New Password</label>
+                    <div class="password-box">
+                        <input type="password" name="NewPassword" id="newPass" placeholder="New Password" required />
+                        <i class="fa-solid fa-eye" onclick="togglePass('newPass',this)"></i>
+                    </div>
+
+                    <label>Confirm Password</label>
+                    <div class="password-box">
+                        <input type="password" name="ConfirmPassword" id="confirmPass" placeholder="Confirm Password" required />
+                        <i class="fa-solid fa-eye" onclick="togglePass('confirmPass',this)"></i>
+                    </div>
+
+                    <div class="options">
+                        <a onclick="backToLogin()">Back to Sign In</a>
+                    </div>
+
+                    <button type="submit" class="signin-btn">Reset Password</button>
+                </form>
+
+                <p class="powered">
+                    Powered by
+                    <a href="https://vtsinfosoft.com/" target="_blank" class="vts-link">
+                        VTS Infosoft
+                    </a>
+                </p>
+            </div>
+
+        </div>
+    </section>
+    <script>
+        function openReset() {
+            document.getElementById("loginForm").classList.add("hidden");
+            document.getElementById("resetForm").classList.remove("hidden");
+        }
+
+        function backToLogin() {
+            document.getElementById("resetForm").classList.add("hidden");
+            document.getElementById("loginForm").classList.remove("hidden");
+        }
+
+        function togglePass(id, el) {
+            const input = document.getElementById(id);
+            if (input.type === "password") {
+                input.type = "text";
+                el.classList.replace("fa-eye", "fa-eye-slash");
+            } else {
+                input.type = "password";
+                el.classList.replace("fa-eye-slash", "fa-eye");
+            }
+        }
+
+        const loginForm = document.querySelector('#loginForm form');
+        const loginBtn = document.getElementById('loginBtn');
+
+        loginForm.addEventListener('submit', function () {
+
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Please wait...';
+
+        });
+    </script>
+  @*   <script>
+        function openReset() {
+            document.getElementById("loginForm").classList.add("hidden");
+            document.getElementById("resetForm").classList.remove("hidden");
+        }
+
+        function backToLogin() {
+            document.getElementById("resetForm").classList.add("hidden");
+            document.getElementById("loginForm").classList.remove("hidden");
+        }
+
+        function togglePass(id, el) {
+            const input = document.getElementById(id);
+            if (input.type === "password") {
+                input.type = "text";
+                el.classList.replace("fa-eye", "fa-eye-slash");
+            } else {
+                input.type = "password";
+                el.classList.replace("fa-eye-slash", "fa-eye");
+            }
+        }
+    </script> *@
+
+</body>
+</html>

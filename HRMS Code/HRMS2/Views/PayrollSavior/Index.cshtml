@@ -1,0 +1,539 @@
+﻿@model HRMS2.ViewModels.PayrollCalculationViewModel_Agro
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<!-- Font Awesome for Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    :root {
+        --primary: #2f4f8f;
+        --primary-dark: #7C3AED;
+        --secondary: #10B981;
+        --dark: #1F2937;
+        --light-bg: #F9FAFB;
+        --glass: rgba(255, 255, 255, 0.95);
+        --border-radius: 12px;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: #f3f4f6;
+        color: var(--dark);
+    }
+
+    .payroll-container {
+        padding: 2rem;
+        max-width: 1400px;
+        margin: auto;
+    }
+
+    /* Card Styling */
+    .glass-card {
+        background: var(--glass);
+        backdrop-filter: blur(10px);
+        border-radius: var(--border-radius);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .page-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 2rem;
+    }
+
+    .header-icon {
+        background: var(--primary);
+        color: white;
+        padding: 12px;
+        border-radius: 10px;
+        font-size: 1.5rem;
+    }
+
+    /* Form Elements */
+    .form-label {
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: #4B5563;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 1px solid #D1D5DB;
+        padding: 0.6rem 1rem;
+        transition: all 0.2s;
+    }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+        }
+
+    /* Buttons */
+    .btn {
+        padding: 0.7rem 1.5rem;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary {
+        background-color: var(--primary);
+        border: none;
+    }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+    .btn-success {
+        background-color: var(--secondary);
+        border: none;
+    }
+
+        .btn-success:hover {
+            background-color: #059669;
+            transform: translateY(-1px);
+        }
+
+    /* Custom Table Styling */
+    .table-container {
+        border-radius: var(--border-radius);
+        overflow: hidden;
+        border: 1px solid #E5E7EB;
+        background: white;
+    }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+    }
+
+        .custom-table thead th {
+            background: #F8FAFC;
+            color: #475569;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            padding: 1rem;
+            border-bottom: 2px solid #E2E8F0;
+            position: sticky;
+            top: 0;
+        }
+
+        .custom-table tbody tr {
+            border-bottom: 1px solid #F1F5F9;
+            transition: background 0.2s;
+        }
+
+            .custom-table tbody tr:hover {
+                background-color: #F5F3FF;
+            }
+
+        .custom-table td {
+            padding: 1rem;
+            vertical-align: middle;
+        }
+
+    /* Specific Column UI */
+    .emp-badge {
+        background: #EDE9FE;
+        color: var(--primary-dark);
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-weight: 700;
+        font-size: 0.8rem;
+    }
+
+    .net-pay-amount {
+        color: var(--secondary);
+        font-weight: 800;
+        font-size: 1rem;
+    }
+
+    .table-scroll {
+        overflow-x: auto;
+        border-radius: 8px;
+    }
+
+    /* Debug Alert */
+    .alert-info {
+        background-color: #DBEAFE;
+        border: none;
+        color: #1E40AF;
+        border-left: 5px solid #3B82F6;
+        border-radius: 8px;
+    }
+</style>
+
+<div class="payroll-container">
+    <div class="page-header">
+        <div class="header-icon"><i class="fas fa-calculator"></i></div>
+        <h2 class="fw-bold m-0">Payroll Management</h2>
+    </div>
+
+    @if (TempData["Debug"] != null)
+    {
+        <div class="alert alert-info d-flex align-items-center">
+            <i class="fas fa-info-circle me-2"></i> @TempData["Debug"]
+        </div>
+    }
+
+    <form method="post">
+        <!-- Configuration Card -->
+        <div class="glass-card">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label" asp-for="Ref_CompanyId">Company</label>
+                    <select asp-for="Ref_CompanyId" asp-items="Model.Companies" class="form-select">
+                        <option value="">-- Select Company --</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label" asp-for="Ref_LocationId">Location</label>
+                    <select asp-for="Ref_LocationId" asp-items="Model.Locations" class="form-select">
+                        <option value="">-- Select Location --</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Category</label>
+                    <select asp-for="EmployeeCategory" asp-items="Model.Categories" class="form-select">
+                        <option value="">-- Select Category --</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Month</label>
+                    <select asp-for="Month" class="form-select">
+                        @for (int i = 1; i <= 12; i++)
+                        {
+                            <option value="@i">@System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(i)</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Year</label>
+                    <select asp-for="Year" class="form-select">
+                        @for (int y = DateTime.Now.Year - 5; y <= DateTime.Now.Year + 1; y++)
+                        {
+                            <option value="@y">@y</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-top d-flex gap-2">
+                <button type="submit" formaction="/PayrollSavior/CalculatePayrollUnified" class="btn btn-primary">
+                    <i class="fas fa-user-check"></i> Calculate Attendance
+                </button>
+
+                <button type="submit" formaction="/PayrollSavior/CalculateSalary" class="btn btn-success">
+                    <i class="fas fa-coins"></i> Calculate Salary
+                </button>
+
+                <button type="submit" formaction="/PayrollSavior/PostPayroll" class="btn btn-dark ms-auto" @(Model.Employees.Any() ? "" : "disabled")>
+                    <i class="fas fa-cloud-upload-alt"></i> Post Payroll
+                </button>
+                @if (Model.Employees != null && Model.Employees.Any())
+                {
+                    <a class="btn btn-warning"
+                           href="/PayrollSavior/ExportAttendance?month=@Model.Month&year=@Model.Year&companyId=@Model.Ref_CompanyId&locationId=@Model.Ref_LocationId">
+                        <i class="fas fa-file-excel"></i> Export Attendance
+                    </a>
+                }
+                @if (Model.SalaryRows != null && Model.SalaryRows.Any())
+                {
+                    <a class="btn btn-success"
+                           href="/PayrollSavior/ExportSalary?month=@Model.Month&year=@Model.Year">
+                        <i class="fas fa-file-excel"></i> Export Salary
+                    </a>
+                }
+            </div>
+        </div>
+
+        @if (Model.Employees != null && Model.Employees.Any())
+        {
+            <!-- Attendance Section -->
+            <div class="glass-card">
+                <h5 class="fw-bold mb-3 text-muted"><i class="fas fa-calendar-alt me-2"></i>Attendance Summary</h5>
+                <div class="table-scroll table-container">
+                    <table class="custom-table">
+                        <thead>
+                            <tr>
+                                <th>Emp Code</th>
+                                <th>Name</th>
+                                <th>Present</th>
+                                <th>Absent</th>
+                                <th>Half</th>
+                                <th>Holiday</th>
+                                <th>WeekOff</th>
+                                <th>Leave</th>
+                                <th>Total Pay Days</th>
+                                <th>Remark</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var emp in Model.Employees)
+                            {
+                                <tr>
+                                    <td><span class="emp-badge">@emp.EmployeeCode</span></td>
+                                    <td class="fw-semibold">@emp.EmployeeName</td>
+                                    <td class="text-center">@emp.PresentDays</td>
+                                    <td class="text-center text-danger">@emp.AbsentDays</td>
+                                    <td class="text-center">@emp.HalfDays</td>
+                                    <td class="text-center">@emp.Holidays</td>
+                                    <td class="text-center">@emp.WeekOffs</td>
+                                    <td class="text-center">@emp.LeaveDays</td>
+                                    <td class="text-center fw-bold">@emp.TotalPayDays</td>
+                                    <td class="small text-muted">@emp.SandwichRemark</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            @if (Model.SalaryRows != null && Model.SalaryRows.Any())
+            {
+                var earningHeads = Model.SalaryRows.SelectMany(x => x.Earnings.Keys).Distinct().ToList();
+                var deductionHeads = Model.SalaryRows.SelectMany(x => x.Deductions.Keys).Distinct().ToList();
+                var statutoryHeads = Model.SalaryRows.SelectMany(x => x.EmployerContributions.Keys).Distinct().ToList();
+
+                <!-- Salary Section -->
+                <div class="glass-card">
+                    <h5 class="fw-bold mb-3 text-muted"><i class="fas fa-file-invoice-dollar me-2"></i>Detailed Salary Breakdown</h5>
+                    <div class="table-scroll table-container">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Emp Code</th>
+                                    <th>Name</th>
+                                    @foreach (var h in earningHeads)
+                                    {
+                                        <th>@h</th>
+                                    }
+                                    <th class="table-primary text-primary">Gross</th>
+                                    @foreach (var h in deductionHeads)
+                                    {
+                                        <th>@h</th>
+                                    }
+                                    <th class="table-danger text-danger">Total Ded.</th>
+                                    <th class="bg-success text-white">Net Pay</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var s in Model.SalaryRows)
+                                {
+                                    <tr>
+                                        <td><span class="emp-badge">@s.EmployeeCode</span></td>
+                                        <td class="fw-semibold">@s.EmployeeName</td>
+                                        @foreach (var h in earningHeads)
+                                        {
+                                            <td>@(s.Earnings.ContainsKey(h) ? s.Earnings[h].ToString("N2") : "0.00")</td>
+                                        }
+                                        <td class="fw-bold">@s.TotalEarnings.ToString("N2")</td>
+                                        @foreach (var h in deductionHeads)
+                                        {
+                                            <td>@(s.Deductions.ContainsKey(h) ? s.Deductions[h].ToString("N2") : "0.00")</td>
+                                        }
+                                        <td class="fw-bold text-danger">@s.TotalDeductions.ToString("N2")</td>
+                                        <td class="net-pay-amount">@s.NetPay.ToString("N2")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        }
+    </form>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+
+    /* ================= COMPANY CHANGE ================= */
+
+    $("#Ref_CompanyId").on("change", function () {
+
+    var companyId = $(this).val();
+
+    // RESET LOCATION
+    $("#Ref_LocationId")
+    .empty()
+    .append('<option value="">-- Select Location --</option>');
+
+    // RESET CATEGORY
+    $("#EmployeeCategory")
+    .empty()
+    .append('<option value="">-- Select Category --</option>');
+
+    if (!companyId)
+    return;
+
+    // LOAD LOCATIONS
+    $.ajax({
+    url: '/PayrollSavior/GetLocations',
+    type: 'GET',
+    data: { companyId: companyId },
+    success: function (data) {
+
+    $.each(data, function (i, loc) {
+
+    $("#Ref_LocationId").append(
+    `<option value="${loc.value}">
+    ${loc.text}
+    </option>`
+    );
+
+    });
+
+    },
+    error: function () {
+    alert("Failed to load locations.");
+    }
+    });
+
+    });
+
+
+    /* ================= LOCATION CHANGE ================= */
+
+    $("#Ref_LocationId").on("change", function () {
+
+    loadCategories();
+
+    });
+
+
+    /* ================= LOAD CATEGORIES ================= */
+
+    function loadCategories() {
+
+    var companyId = $("#Ref_CompanyId").val();
+    var locationId = $("#Ref_LocationId").val();
+
+    var selectedCategory = "@Model.EmployeeCategory";
+
+    $("#EmployeeCategory")
+    .empty()
+    .append('<option value="">-- Select Category --</option>');
+
+    if (!companyId || !locationId)
+    return;
+
+    $.ajax({
+    url: '/PayrollSavior/GetCategories',
+    type: 'GET',
+    data: {
+    companyId: companyId,
+    locationId: locationId
+    },
+
+    success: function (data) {
+
+    $.each(data, function (i, cat) {
+
+    var selected =
+    cat.value == selectedCategory
+    ? "selected"
+    : "";
+
+    $("#EmployeeCategory").append(
+    `<option value="${cat.value}" ${selected}>
+    ${cat.text}
+    </option>`
+    );
+
+    });
+
+    },
+
+    error: function () {
+    alert("Failed to load categories.");
+    }
+    });
+    }
+
+
+    /* ================= EDIT MODE LOAD ================= */
+
+    var companyId = $("#Ref_CompanyId").val();
+    var locationId = $("#Ref_LocationId").val();
+
+    if (companyId && locationId) {
+
+    loadCategories();
+
+    }
+
+    });
+</script>
+@* <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+
+    /* ================= COMPANY → LOCATION ================= */
+    $("#Ref_CompanyId").on("change", function () {
+
+    var companyId = parseInt($(this).val());
+    var selectedLocation = "@Model.Ref_LocationId";
+
+    $("#Ref_LocationId")
+    .empty()
+    .append('<option value="">-- Select Location --</option>');
+
+    if (!companyId) return;
+
+    $.get("/PayrollSavior/GetLocations", { companyId: companyId }, function (data) {
+
+    $.each(data, function (i, loc) {
+    var selected = loc.value == selectedLocation ? "selected" : "";
+    $("#Ref_LocationId").append(
+    `<option value="${loc.value}" ${selected}>${loc.text}</option>`
+    );
+    });
+    });
+    });
+
+
+    loadCategories(); //  load once on page load only
+
+    function loadCategories() {
+
+    var selectedCategory = "@Model.EmployeeCategory";
+
+    $("#EmployeeCategory")
+    .empty()
+    .append('<option value="">-- Select Category --</option>');
+
+    $.get("/PayrollSavior/GetCategories", function (data) {
+
+    $.each(data, function (i, cat) {
+    var selected = cat.value == selectedCategory ? "selected" : "";
+    $("#EmployeeCategory").append(
+    `<option value="${cat.value}" ${selected}>${cat.text}</option>`
+    );
+    });
+    });
+    }
+
+    });
+</script> *@

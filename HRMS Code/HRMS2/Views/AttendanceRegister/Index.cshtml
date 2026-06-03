@@ -1,0 +1,333 @@
+﻿@*  
+
+     @model AttendanceRegisterVM
+@{
+    int daysInMonth = DateTime.DaysInMonth(Model.Year, Model.Month);
+}
+
+
+<form method="get">
+    <div class="row mb-3">
+                <div class="col-md-2">
+                    <label>Month</label>
+                    <select name="month" class="form-control">
+                        @for (int m = 1; m <= 12; m++)
+                        {
+                            <option value="@m" selected="@(Model.Month == m)">
+                                @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)
+                            </option>
+                        }
+                    </select>
+                </div>
+
+        <div class="col-md-2">
+            <label>Year</label>
+            <select name="year" class="form-control">
+                @for (int y = DateTime.Now.Year - 5; y <= DateTime.Now.Year + 1; y++)
+                {
+                    <option value="@y" selected="@(Model.Year == y)">@y</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label>Employee</label>
+            <select name="empCode" class="form-control">
+                <option value="">All Employees</option>
+                @foreach (var e in (IEnumerable<SelectListItem>)ViewBag.Employees)
+                {
+                    <option value="@e.Value"
+                            selected="@(Model.SelectedEmpCode == e.Value)">
+                        @e.Text
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label>Department</label>
+            <select name="department" class="form-control">
+                <option value="">All Departments</option>
+                @foreach (var d in (List<string>)ViewBag.Departments)
+                {
+                    <option value="@d"
+                            selected="@(Model.Department == d)">
+                        @d
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+            <button class="btn btn-primary w-100">Generate</button>
+        </div>
+    </div>
+</form>
+
+
+
+@foreach (var emp in Model.Register)
+{
+    <h6 class="mt-4 fw-bold">
+        @emp.EmpCode - @emp.EmpName
+    </h6>
+
+    <div class="table-responsive">
+        <table class="table table-bordered table-sm text-center">
+            <tr>
+                <th>Days</th>
+                @for (int d = 1; d <= daysInMonth; d++)
+                {
+                    <th>@d.ToString("00")</th>
+                }
+            </tr>
+
+            <tr>
+                <td>IN</td>
+                @for (int d = 1; d <= daysInMonth; d++)
+                {
+                    <td>
+                        @(emp.Days.ContainsKey(d) && emp.Days[d].InTime.HasValue
+                            ? DateTime.Today.Add(emp.Days[d].InTime.Value).ToString("HH:mm")
+                            : "NULL")
+                    </td>
+                }
+            </tr>
+
+            <tr>
+                <td>OUT</td>
+                @for (int d = 1; d <= daysInMonth; d++)
+                {
+                    <td>
+                        @(emp.Days.ContainsKey(d) && emp.Days[d].OutTime.HasValue
+                            ? DateTime.Today.Add(emp.Days[d].OutTime.Value).ToString("HH:mm")
+                            : "NULL")
+                    </td>
+                }
+            </tr>
+
+            <tr>
+                <td>Status</td>
+                @for (int d = 1; d <= daysInMonth; d++)
+                {
+                    <td class="fw-bold">
+                        @(emp.Days.ContainsKey(d) ? emp.Days[d].Status : "")
+                    </td>
+                }
+            </tr>
+        </table>
+    </div>
+
+    <div class="small text-muted mb-4">
+        @foreach (var s in emp.StatusCounts.OrderBy(x => x.Key))
+        {
+            <span class="me-3">
+                <strong>@s.Key</strong> @s.Value.ToString("0.00")
+            </span>
+        }
+        <strong class="ms-3">
+            TOTAL @emp.Total.ToString("0.00")
+        </strong>
+    </div>
+}
+ *@
+@model AttendanceRegisterVM
+@{
+    int daysInMonth = DateTime.DaysInMonth(Model.Year, Model.Month);
+}
+
+<style>
+    :root {
+        --primary-clr: #2563eb;
+        --border-clr: #e2e8f0;
+        --p-clr: #10b981; /* Green for Present */
+        --a-clr: #ef4444; /* Red for Absent */
+        --wo-clr: #6366f1; /* Indigo for Weekly Off */
+        --hlf-clr: #f59e0b; /* Orange for Half Day */
+    }
+
+    .attendance-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        border: 1px solid var(--border-clr);
+        padding: 24px;
+        margin-bottom: 2rem;
+    }
+
+    /* Filter Bar */
+    .filter-bg {
+        background: #f8fafc;
+        padding: 20px;
+        border-radius: 12px;
+        border: 1px solid var(--border-clr);
+        margin-bottom: 25px;
+    }
+    .form-label-sm { font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase; }
+
+    /* Sticky First Column */
+    .table-responsive { max-height: 600px; border-radius: 8px; }
+    .table-modern { font-size: 0.8rem; border-collapse: separate; border-spacing: 0; }
+    .table-modern th, .table-modern td { padding: 10px 8px; border: 1px solid var(--border-clr); }
+
+    .sticky-col {
+        position: sticky; left: 0; background: #f8fafc;
+        z-index: 5; font-weight: 700; color: #475569;
+        min-width: 60px;
+    }
+
+    /* Status Coloring */
+    .status-badge {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-weight: 800;
+        font-size: 0.75rem;
+    }
+    .st-P { color: var(--p-clr); }
+    .st-A { color: var(--a-clr); background: #fef2f2; }
+    .st-WO { color: var(--wo-clr); background: #eef2ff; }
+    .st-HLF { color: var(--hlf-clr); background: #fffbeb; }
+
+    /* Summary Bar */
+    .summary-bar {
+        background: #f1f5f9;
+        padding: 8px 16px;
+        border-radius: 0 0 12px 12px;
+        display: flex;
+        gap: 20px;
+        font-size: 0.85rem;
+    }
+    .text-null { color: #cbd5e1; font-style: italic; font-size: 0.7rem; }
+</style>
+
+<div class="container-fluid py-4">
+    <h4 class="mb-4 fw-bold"><i class="bi bi-calendar-check me-2 text-primary"></i>Attendance Register</h4>
+
+    <form method="get" class="filter-bg shadow-sm">
+        <div class="row g-3">
+            <div class="col-md-2">
+                <label class="form-label-sm">Month</label>
+                <select name="month" class="form-select border-0 shadow-sm">
+                    @for (int m = 1; m <= 12; m++)
+                    {
+                        <option value="@m" selected="@(Model.Month == m)">
+                            @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label-sm">Year</label>
+                <select name="year" class="form-select border-0 shadow-sm">
+                    @for (int y = DateTime.Now.Year - 5; y <= DateTime.Now.Year + 1; y++)
+                    {
+                        <option value="@y" selected="@(Model.Year == y)">@y</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label-sm">Employee</label>
+                <select name="empCode" class="form-select border-0 shadow-sm">
+                    <option value="">All Employees</option>
+                    @foreach (var e in (IEnumerable<SelectListItem>)ViewBag.Employees)
+                    {
+                        <option value="@e.Value" selected="@(Model.SelectedEmpCode == e.Value)">@e.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label-sm">Department</label>
+                <select name="department" class="form-select border-0 shadow-sm">
+                    <option value="">All Departments</option>
+                    @foreach (var d in (List<string>)ViewBag.Departments)
+                    {
+                        <option value="@d" selected="@(Model.Department == d)">@d</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-primary w-100 shadow-sm fw-bold">Generate</button>
+            </div>
+        </div>
+    </form>
+
+    @foreach (var emp in Model.Register)
+    {
+        <div class="attendance-card">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="m-0 fw-bold text-dark">
+                    <span class="badge bg-primary me-2">@emp.EmpCode</span> @emp.EmpName
+                </h6>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-modern text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="sticky-col">Days</th>
+                            @for (int d = 1; d <= daysInMonth; d++)
+                            {
+                                <th>@d.ToString("00")</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="sticky-col">IN</td>
+                            @for (int d = 1; d <= daysInMonth; d++)
+                            {
+                                <td>
+                                    @if (emp.Days.ContainsKey(d) && emp.Days[d].InTime.HasValue)
+                                    {
+                                        @DateTime.Today.Add(emp.Days[d].InTime.Value.ToTimeSpan()).ToString("HH:mm")
+                                    }
+                                    else
+                                    {
+
+                                        <span class="text-null">-</span>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                        <tr>
+                            <td class="sticky-col">OUT</td>
+                            @for (int d = 1; d <= daysInMonth; d++)
+                            {
+                                <td>
+                                    @if (emp.Days.ContainsKey(d) && emp.Days[d].OutTime.HasValue)
+                                    {
+                                        @DateTime.Today.Add(emp.Days[d].OutTime.Value.ToTimeSpan()).ToString("HH:mm")
+                                    }
+                                    else
+                                    {
+
+                                        <span class="text-null">-</span>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                        <tr>
+                            <td class="sticky-col">Status</td>
+                            @for (int d = 1; d <= daysInMonth; d++)
+                            {
+                                var status = emp.Days.ContainsKey(d) ? emp.Days[d].Status : "";
+                                <td class="fw-bold">
+                                    <span class="status-badge st-@status">@status</span>
+                                </td>
+                            }
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="summary-bar mt-2">
+                @foreach (var s in emp.StatusCounts.OrderBy(x => x.Key))
+                {
+                    <span><strong>@s.Key:</strong> @s.Value.ToString("0.0")</span>
+                }
+                <span class="ms-auto text-primary fw-bold">TOTAL: @emp.Total.ToString("0.0")</span>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,273 @@
+﻿@model HRMS2.Models.Employee
+<partial name="_EmployeeStepper"
+		 model="new EmployeeStepperViewModel
+		 {
+			 Step = 1,
+			 EmployeeId = Model.Id,
+			 Status = Model.Status
+		 }" />
+<div class="container">
+	<form asp-action="SaveEmployeeDetails" enctype="multipart/form-data" method="post">
+		<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+		<div class="row row-cols-md-4 row-cols-1">
+			<h4 class="col-md-12">Employee Details</h4>
+			<hr class="col-md-12" />
+			<input asp-for="Id" hidden readonly />
+			<input asp-for="GovernmentIdDocumentPath" type="hidden" />
+			<input asp-for="EmployeePhotoPath" type="hidden" />
+
+			<div class="col mb-3">
+				<label asp-for="EmployeeCode" class="form-label"></label>
+				<input asp-for="EmployeeCode" class="form-control" readonly />
+				<span asp-validation-for="EmployeeCode" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="FirstName" class="form-label"></label><span class="text-danger">*</span>
+				<input asp-for="FirstName" class="form-control" placeholder="Enter First Name" />
+				<span asp-validation-for="FirstName" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="MiddleName" class="form-label"></label>
+				<input asp-for="MiddleName" class="form-control" placeholder="Enter Middle Name" />
+				<span asp-validation-for="MiddleName" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="LastName" class="form-label"></label>
+				<input asp-for="LastName" class="form-control" placeholder="Enter Last Name" />
+				<span asp-validation-for="LastName" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="DateOfBirth" class="form-label"></label><span class="text-danger">*</span>
+				<input asp-for="DateOfBirth" class="form-control dateInput" placeholder="Select Date"
+					   value="@(Model.DateOfBirth == DateOnly.MinValue ? "" : Model.DateOfBirth.ToString("yyyy-MM-dd"))" />
+				<span asp-validation-for="DateOfBirth" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="Gender" class="form-label"></label><span class="text-danger">*</span>
+				<select asp-for="Gender" class="form-select" asp-items="ViewBag.Gender">
+					<option selected disabled value="">Select Gender</option>
+				</select>
+				<span asp-validation-for="Gender" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="BloodGroup" class="form-label"></label>
+				<select asp-for="BloodGroup" class="form-select" asp-items="ViewBag.BloodGroup">
+					<option selected value="">Select BloodGroup</option>
+				</select>
+				<span asp-validation-for="BloodGroup" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="Nationality" class="form-label"></label><span class="text-danger">*</span>
+				<select asp-for="Nationality" class="form-select" asp-items="ViewBag.Nationality">
+					<option></option>
+				</select>
+				<span asp-validation-for="Nationality" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="Religion" class="form-label"></label>
+				<input asp-for="Religion" class="form-control" placeholder="Enter Religion" />
+				<span asp-validation-for="Religion" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="MaritalStatus" class="form-label"></label>
+				<select asp-for="MaritalStatus" class="form-select" asp-items="ViewBag.MaritalStatus">
+					<option selected value="">Select Martial Status</option>
+				</select>
+				<span asp-validation-for="MaritalStatus" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="AnniversaryDate" class="form-label"></label>
+				<input asp-for="AnniversaryDate" class="form-control dateInput" placeholder="Select Date" />
+				<span asp-validation-for="AnniversaryDate" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="Height" class="form-label">Height (In cm)</label>
+				<input asp-for="Height" class="form-control only-numbers" placeholder="Enter Height in CMs" />
+				<span asp-validation-for="Height" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="Weight" class="form-label">Weight (In kg)</label>
+				<input asp-for="Weight" class="form-control only-decimals" type="number" placeholder="Enter Weight in KGs" />
+				<span asp-validation-for="Weight" class="text-danger"></span>
+			</div>
+
+			<div class="col mb-3">
+				<label asp-for="ContactNumber" class="form-label">
+					ContactNumber<span class="text-danger">*</span>
+				</label>
+
+				<div class="input-group">
+					<select asp-for="CountryCode"
+							asp-items="ViewBag.CountryCode"
+							class="form-select"
+							id="countryCodeSelect"
+							style="max-width:90px; background-color: #f8f9fa;" required>
+						<option selected disabled value="">Code</option>
+					</select>
+
+					<input asp-for="ContactNumber"
+						   class="form-control only-numbers"
+						   placeholder="Enter Contact Number" />
+				</div>
+
+				<span asp-validation-for="ContactNumber" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="AlternateContactNumber" class="form-label"></label>
+				<input asp-for="AlternateContactNumber" class="form-control only-numbers" placeholder="Enter Alternate Contact Number" />
+				<span asp-validation-for="AlternateContactNumber" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="PersonalEmail" class="form-label"></label><span class="text-danger">*</span>
+				<input asp-for="PersonalEmail" class="form-control" placeholder="Enter Personal Email" />
+				<span asp-validation-for="PersonalEmail" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="WorkEmail" class="form-label"></label>
+				<input asp-for="WorkEmail" class="form-control" placeholder="Enter Work Email" />
+				<span asp-validation-for="WorkEmail" class="text-danger"></span>
+			</div>
+			<h4 class="col-md-12">Identity Details</h4>
+			<hr class="col-md-12" />
+			<div class="col-md-6 mb-3">
+				<label asp-for="GovernmentIdType" class="form-label"></label><span class="text-danger">*</span>
+				<select asp-for="GovernmentIdType" class="form-select" asp-items="ViewBag.GovernmentIdType">
+					<option selected disabled value="">Select Government ID Type</option>
+				</select>
+				<span asp-validation-for="GovernmentIdType" class="text-danger"></span>
+			</div>
+			<div class="col-md-6 mb-3">
+				<label asp-for="GovernmentIdNumber" class="form-label"></label><span class="text-danger">*</span>
+				<input asp-for="GovernmentIdNumber" class="form-control" placeholder="Enter Selected Id Value" />
+				<span asp-validation-for="GovernmentIdNumber" class="text-danger"></span>
+			</div>
+			<div class="col-md-6 mb-3">
+				<label asp-for="GovernmentIdDocumentPath" class="form-label"></label>
+				<span class="text-primary ms-1"
+					  data-bs-toggle="tooltip"
+					  data-bs-title="Upload a government-issued ID (JPG, JPEG, PNG, or PDF, max 1MB)">
+					<i data-feather="help-circle" style="width:15px; height:15px;"></i>
+				</span>
+				<input name="GovernmentIdDocument"
+					   type="file"
+					   class="form-control"
+					   accept=".jpg,.jpeg,.png,.pdf"
+					   onchange="previewFile(this, 'govPreview','gov')" />
+				<span asp-validation-for="GovernmentIdDocumentPath" class="text-danger"></span>
+
+				<div id="govPreview" class="mt-2"></div>
+			</div>
+
+			<div class="col-md-6 mb-3">
+				<label asp-for="EmployeePhotoPath" class="form-label"></label>
+				<span class="text-primary ms-1"
+					  data-bs-toggle="tooltip"
+					  data-bs-title="Upload an Employee Photo (JPG, JPEG, or PNG, max 1MB)">
+					<i data-feather="help-circle" style="width:15px; height:15px;"></i>
+				</span>
+				<input name="EmployeePhoto"
+					   type="file"
+					   class="form-control"
+					   accept="image/*"
+					   onchange="previewFile(this, 'photoPreview')" />
+				<span asp-validation-for="EmployeePhotoPath" class="text-danger"></span>
+
+				<div id="photoPreview" class="mt-2"></div>
+			</div>
+			<h4 class="col-md-12">Address Details</h4>
+			<hr class="col-md-12" />
+			<div class="col-md-6 mb-3">
+				<h5>Current Address</h5>
+				<div class="row row-cols-1">
+					<div class="col mb-3">
+						<label asp-for="CurrentAddress.AddressLine" class="form-label"></label>
+						<textarea rows="3" asp-for="CurrentAddress.AddressLine" class="form-control" placeholder="Enter Adress Line"></textarea>
+						<span asp-validation-for="CurrentAddress.AddressLine" class="text-danger"></span>
+					</div>
+					<div class="col mb-3">
+						<label asp-for="CurrentAddress.Country" class="form-label"></label>
+						<select asp-for="CurrentAddress.Country" class="form-select" asp-items="ViewBag.Country">
+							<option selected value="">Select Country</option>
+						</select>
+						<span asp-validation-for="CurrentAddress.Country" class="text-danger"></span>
+					</div>
+					<div class="col mb-3">
+						<label asp-for="CurrentAddress.State" class="form-label"></label>
+						<select asp-for="CurrentAddress.State" class="form-select" asp-items="ViewBag.CurrentState">
+							<option selected value="">Select State</option>
+						</select>
+						<span asp-validation-for="CurrentAddress.State" class="text-danger"></span>
+					</div>
+					<div class="col mb-3">
+						<label asp-for="CurrentAddress.City" class="form-label"></label>
+						<select asp-for="CurrentAddress.City" class="form-select" asp-items="ViewBag.CurrentCity">
+							<option selected value="">Select City</option>
+						</select>
+						<span asp-validation-for="CurrentAddress.City" class="text-danger"></span>
+					</div>
+					<div class="col mb-3">
+						<label asp-for="CurrentAddress.PinCode" class="form-label"></label>
+						<input asp-for="CurrentAddress.PinCode" class="form-control" placeholder="Enter PinCode" />
+						<span asp-validation-for="CurrentAddress.PinCode" class="text-danger"></span>
+					</div>
+					<div class="form-check mx-3">
+						<input class="form-check-input" type="checkbox" id="sameAddress">
+						<label class="form-check-label" for="sameAddress">
+							Check if Permanent Address is same
+						</label>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-6 mb-3">
+				<h5>Permanent Address</h5>
+				<div class="row row-cols-1">
+					<div class="col mb-3">
+						<label asp-for="PermanentAddress.AddressLine" class="form-label"></label>
+						<textarea rows="3" asp-for="PermanentAddress.AddressLine" class="form-control" placeholder="Enter Address Line"></textarea>
+						<span asp-validation-for="PermanentAddress.AddressLine" class="text-danger"></span>
+					</div>
+					<div class="col mb-3">
+						<label asp-for="PermanentAddress.Country" class="form-label"></label>
+						<select asp-for="PermanentAddress.Country" class="form-select" asp-items="ViewBag.Country">
+							<option selected value="">Select Country</option>
+						</select>
+						<span asp-validation-for="PermanentAddress.Country" class="text-danger"></span>
+					</div>
+					<div class="col mb-3">
+						<label asp-for="PermanentAddress.State" class="form-label"></label>
+						<select asp-for="PermanentAddress.State" class="form-select" asp-items="ViewBag.PermanentState">
+							<option selected value="">Select State</option>
+						</select>
+						<span asp-validation-for="PermanentAddress.State" class="text-danger"></span>
+					</div>
+					<div class="col mb-3">
+						<label asp-for="PermanentAddress.City" class="form-label"></label>
+						<select asp-for="PermanentAddress.City" class="form-select" asp-items="ViewBag.PermanentCity">
+							<option selected value="">Select City</option>
+						</select>
+						<span asp-validation-for="PermanentAddress.City" class="text-danger"></span>
+					</div>
+					<div class="col mb-3">
+						<label asp-for="PermanentAddress.PinCode" class="form-label"></label>
+						<input asp-for="PermanentAddress.PinCode" class="form-control" placeholder="Enter PinCode" />
+						<span asp-validation-for="PermanentAddress.PinCode" class="text-danger"></span>
+					</div>
+				</div>
+			</div>
+			<div class="col-md-12 d-flex justify-content-between mb-3">
+				<div>
+					<a asp-action="Index" class="btn btn-secondary">Back to List</a>
+				</div>
+				<input type="submit" value="Save & Next" class="btn btn-primary" />
+			</div>
+		</div>
+	</form>
+</div>
+@section Scripts {
+	<script src="~/js/Employee/employeeDetails.js"></script>
+	<partial name="_ValidationScriptsPartial" />
+}
+
+
+
+

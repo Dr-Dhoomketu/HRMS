@@ -1,0 +1,380 @@
+﻿
+<div class="payroll-container">
+    <div class="header-section">
+        <h2>Expense Management</h2>
+        <p class="subtitle">Select a category to proceed with your request.</p>
+    </div>
+
+    <!-- Buttons -->
+    <div class="tab-navigation">
+        <button class="tab-btn active" onclick="openTab(event, 'AdvanceTab')">Advance</button>
+        <button class="tab-btn" onclick="openTab(event, 'ReimbursementTab')">Reimbursement</button>
+    </div>
+
+    <!-- Tab Contents -->
+    <div id="AdvanceTab" class="tab-content active">
+        <div id="advanceContent"></div>
+    </div>
+
+    <div id="ReimbursementTab" class="tab-content">
+        <div id="reimbursementContent"></div>
+    </div>
+
+</div>
+@section Modals {
+    <div class="modal fade" id="approveModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <form id="approvalForm">
+                    <div class="modal-header">
+                        <h5>Expense Approval</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <input type="hidden" id="recordId" />
+
+                        <div>
+                            <input type="radio" name="status" value="Approved" required /> Approve
+                            <input type="radio" name="status" value="Rejected" /> Reject
+                        </div>
+
+                        <div class="mt-2">
+                            <textarea id="remarks" class="form-control"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success">Submit</button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+}
+<style>
+    :root {
+        --primary: #4f46e5;
+        --success: #16a34a;
+        --text-main: #1e293b;
+        --text-muted: #64748b;
+        --border: #e2e8f0;
+    }
+
+    .payroll-container {
+        width: 100%;
+        max-width: 1400px; /* BIGGER */
+        margin: 2rem auto;
+        padding: 0 20px;
+    }
+
+    .header-section {
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+
+    h2 {
+        font-weight: 700;
+        color: var(--text-main);
+        margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+        color: var(--text-muted);
+    }
+
+    /* Tabs Layout */
+    .tab-navigation {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .tab-btn {
+        padding: 0.8rem 2rem;
+        border: 1px solid var(--border);
+        background: white;
+        border-radius: 50px;
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--text-muted);
+        transition: 0.3s;
+    }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+    .tab-content {
+        display: none;
+        animation: fadeIn 0.4s ease;
+    }
+
+        .tab-content.active {
+            display: block;
+        }
+
+    /* Card & Buttons */
+    .card {
+        background: white;
+        padding: 2.5rem;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+        text-align: center;
+    }
+
+    .icon-header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .step-badge {
+        background: #f1f5f9;
+        color: var(--primary);
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        font-weight: bold;
+    }
+
+    .action-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    .btn {
+        width: 100%;
+        padding: 0.85rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.2s;
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: white;
+    }
+
+    .btn-success {
+        background: var(--success);
+        color: white;
+    }
+
+    .btn:hover {
+        opacity: 0.9;
+    }
+
+
+</style>
+
+<script>
+    let isAdvanceLoaded = false;
+    let isReimbursementLoaded = false;
+
+    function openTab(evt, tabId) {
+        let contents = document.getElementsByClassName("tab-content");
+        for (let i = 0; i < contents.length; i++)
+            contents[i].classList.remove("active");
+
+        let buttons = document.getElementsByClassName("tab-btn");
+        for (let i = 0; i < buttons.length; i++)
+            buttons[i].classList.remove("active");
+
+        document.getElementById(tabId).classList.add("active");
+        evt.currentTarget.classList.add("active");
+
+        if (tabId === "AdvanceTab") {
+            loadAdvanceData();
+        }
+
+        if (tabId === "ReimbursementTab") {
+            loadReimbursementData();
+        }
+    }
+
+       function loadAdvanceData() {
+        const container = document.getElementById('advanceContent');
+
+        container.innerHTML = "Loading...";
+
+        fetch('/ExpenseAdvance/List')
+            .then(res => res.text())
+            .then(html => {
+                container.innerHTML = html; // ALWAYS SHOW PAGE
+            })
+            .catch(() => {
+                container.innerHTML = "<p style='color:red'>Error loading</p>";
+            });
+    }
+
+    function loadReimbursementData() {
+        const container = document.getElementById('reimbursementContent');
+
+        container.innerHTML = "Loading...";
+
+        fetch('/TravelReimbursement/List')
+            .then(res => res.text())
+            .then(html => {
+                container.innerHTML = html; // ALWAYS SHOW PAGE
+            })
+            .catch(() => {
+                container.innerHTML = "<p style='color:red'>Error loading</p>";
+            });
+    }
+    // Load Advance by default
+    document.addEventListener("DOMContentLoaded", function () {
+        loadAdvanceData();
+    });
+
+    // Approval Modal
+         document.addEventListener(
+    'show.bs.modal',
+
+    function(event)
+    {
+
+    if(event.target.id
+    ==="approveModal")
+    {
+
+    const button=
+    event.relatedTarget;
+
+
+    document
+    .getElementById(
+    "recordId")
+
+    .value=
+
+    button.getAttribute(
+    "data-id");
+
+
+    // RESET OLD VALUES
+
+    document
+    .getElementById(
+    "remarks")
+
+    .value="";
+
+
+    document
+    .querySelectorAll(
+    'input[name="status"]')
+
+    .forEach(
+    x=>x.checked=false);
+
+    }
+
+    });
+    // document.addEventListener('show.bs.modal', function (event) {
+    //     if (event.target.id === 'approveModal') {
+    //         const button = event.relatedTarget;
+    //         document.getElementById('recordId').value =
+    //             button.getAttribute('data-id');
+    //     }
+    // });
+
+    document.addEventListener("submit", function (e) {
+        if (e.target && e.target.id === "approvalForm") {
+
+            e.preventDefault();
+
+            const id = document.getElementById('recordId').value;
+            const status = document.querySelector('input[name="status"]:checked')?.value;
+            const remarks = document.getElementById('remarks').value;
+
+            if (!status) {
+                alert("Select status");
+                return;
+            }
+
+            //  CHECK WHICH TAB IS ACTIVE
+            const isReimbursementTab = document.getElementById("ReimbursementTab").classList.contains("active");
+
+            const url = isReimbursementTab
+                ? '/TravelReimbursement/ApproveReject'
+                : '/ExpenseAdvance/ApproveReject';
+
+            fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    id: parseInt(id),
+                    status: status,
+                    remarks: remarks
+                })
+            })
+            .then(res => res.json())
+              .then(r => {
+
+        if (r.success)
+        {
+            alert("Updated successfully");
+
+            var modal =
+            bootstrap.Modal.getInstance(
+            document.getElementById(
+            'approveModal'));
+
+            modal.hide();
+
+
+            // CLEAR OLD DATA
+
+            document.getElementById(
+            "remarks").value="";
+
+            document
+            .querySelectorAll(
+            'input[name="status"]')
+
+            .forEach(
+            x=>x.checked=false);
+
+
+            document
+            .getElementById(
+            "recordId").value="";
+
+
+            // RELOAD GRID
+
+            if(isReimbursementTab)
+                loadReimbursementData();
+
+            else
+                loadAdvanceData();
+        }
+
+        else
+        {
+            alert(r.message);
+        }
+
+    });
+        }
+    });
+
+</script>
+

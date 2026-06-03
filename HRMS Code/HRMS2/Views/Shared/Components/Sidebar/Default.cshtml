@@ -1,0 +1,298 @@
+@model IEnumerable<HRMS2.Models.Module>
+@{
+    var cp = Context.Request.Path.Value ?? "";
+    
+    var statusCodeFeature = Context.Features.Get<Microsoft.AspNetCore.Diagnostics.IStatusCodeReExecuteFeature>();
+    if (statusCodeFeature != null)
+    {
+        cp = statusCodeFeature.OriginalPath;
+    }
+    else
+    {
+        var exceptionFeature = Context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerPathFeature>();
+        if (exceptionFeature != null)
+        {
+            cp = exceptionFeature.Path;
+        }
+    }
+
+    if (cp == "/") cp = "/Home/Index";
+
+    // Helper to match URLs robustly
+    bool IsMatch(string current, string target) {
+        if (string.IsNullOrEmpty(target)) return false;
+        var c = current.Split('?')[0].TrimEnd('/').ToLower();
+        var t = target.Split('?')[0].TrimEnd('/').ToLower();
+        if (!t.StartsWith("/")) t = "/" + t;
+        
+        if (c == t) return true;
+        if (c + "/index" == t || t + "/index" == c) return true;
+        if (c.StartsWith(t + "/")) return true;
+        
+        // If target ends with /index, allow matching the controller prefix
+        if (t.EndsWith("/index")) {
+            var prefix = t.Substring(0, t.Length - 6);
+            if (prefix.Length > 1 && c.StartsWith(prefix + "/")) return true;
+            if (prefix.Length > 1 && c == prefix) return true;
+        }
+
+        // If current ends with /list, allow matching the controller prefix
+        if (c.EndsWith("/list") || c.EndsWith("/create") || c.EndsWith("/upsert")) {
+            var prefix = c.Substring(0, c.LastIndexOf('/'));
+            if (t.StartsWith(prefix)) return true;
+        }
+
+        return false;
+    }
+
+    // Smart breadcrumb: Home > Module > Page
+    string bcModule = "", bcPage = "";
+    if (IsMatch(cp, "/Home") || IsMatch(cp, "/Home/Index")) { bcModule = "Dashboard"; bcPage = "My Dashboard"; }
+    else if (IsMatch(cp, "/TeamDashboard")) { bcModule = "Dashboard"; bcPage = "Team Dashboard"; }
+    else if (IsMatch(cp, "/HRDashboard")) { bcModule = "Dashboard"; bcPage = "HR Dashboard"; }
+    else {
+        foreach (var mod in Model) {
+            foreach (var sub in mod.SubModules) {
+                foreach (var pg in sub.Pages) {
+                    if (IsMatch(cp, pg.PageURL)) {
+                        bcModule = mod.ModuleName; bcPage = pg.PageName; break;
+                    }
+                }
+                if (!string.IsNullOrEmpty(bcPage)) break;
+            }
+            if (!string.IsNullOrEmpty(bcPage)) break;
+        }
+    }
+
+    // Icon map using Bootstrap Icons (bi-*) — always loads from CDN
+    string GetIcon(string name) {
+        if (string.IsNullOrEmpty(name)) return "bi-folder";
+        var n = name.ToLower();
+        if (n.Contains("master") || n.Contains("setup") || n.Contains("config")) return "bi-gear";
+        if (n.Contains("employee")) return "bi-people";
+        if (n.Contains("attendance")) return "bi-calendar-check";
+        if (n.Contains("leave")) return "bi-calendar-x";
+        if (n.Contains("payroll") || n.Contains("salary")) return "bi-cash-coin";
+        if (n.Contains("recruit")) return "bi-person-plus";
+        if (n.Contains("report")) return "bi-bar-chart";
+        if (n.Contains("compliance") || n.Contains("gosi") || n.Contains("esi") || n.Contains("pf")) return "bi-shield-check";
+        if (n.Contains("asset")) return "bi-laptop";
+        if (n.Contains("expense") || n.Contains("travel")) return "bi-receipt";
+        if (n.Contains("performance") || n.Contains("kra") || n.Contains("pms")) return "bi-trophy";
+        if (n.Contains("admin") || n.Contains("permission") || n.Contains("role")) return "bi-lock";
+        if (n.Contains("loan")) return "bi-credit-card";
+        if (n.Contains("project")) return "bi-kanban";
+        if (n.Contains("notification")) return "bi-bell";
+        if (n.Contains("shift")) return "bi-clock";
+        if (n.Contains("location")) return "bi-geo-alt";
+        if (n.Contains("company") || n.Contains("corporate")) return "bi-building";
+        if (n.Contains("department")) return "bi-diagram-3";
+        if (n.Contains("designation")) return "bi-person-badge";
+        if (n.Contains("holiday")) return "bi-calendar-heart";
+        if (n.Contains("user")) return "bi-person-gear";
+        if (n.Contains("document")) return "bi-file-earmark";
+        if (n.Contains("settlement") || n.Contains("separation")) return "bi-box-arrow-right";
+        if (n.Contains("gate") || n.Contains("pass")) return "bi-door-open";
+        if (n.Contains("overtime") || n.Contains("ot")) return "bi-clock-history";
+        if (n.Contains("onduty") || n.Contains("on duty")) return "bi-briefcase";
+        if (n.Contains("compensatory")) return "bi-arrow-repeat";
+        if (n.Contains("penalty")) return "bi-exclamation-triangle";
+        if (n.Contains("lookup")) return "bi-list-ul";
+        if (n.Contains("number") || n.Contains("series")) return "bi-hash";
+        if (n.Contains("currency")) return "bi-currency-exchange";
+        if (n.Contains("financial") || n.Contains("year")) return "bi-calendar-range";
+        if (n.Contains("week")) return "bi-calendar-week";
+        if (n.Contains("quarter")) return "bi-calendar3";
+        if (n.Contains("category")) return "bi-tag";
+        if (n.Contains("grade")) return "bi-award";
+        if (n.Contains("skill")) return "bi-lightbulb";
+        if (n.Contains("contractor")) return "bi-person-workspace";
+        if (n.Contains("deputation")) return "bi-arrow-left-right";
+        if (n.Contains("muster") || n.Contains("register")) return "bi-journal-text";
+        if (n.Contains("mis")) return "bi-clipboard-data";
+        if (n.Contains("visa") || n.Contains("iqama")) return "bi-passport";
+        if (n.Contains("warning") || n.Contains("letter")) return "bi-envelope-exclamation";
+        if (n.Contains("appraisal") || n.Contains("behavioral")) return "bi-star";
+        if (n.Contains("idp") || n.Contains("development")) return "bi-graph-up-arrow";
+        if (n.Contains("candidate") || n.Contains("interview")) return "bi-person-check";
+        if (n.Contains("job") || n.Contains("vacancy")) return "bi-briefcase-fill";
+        if (n.Contains("resume") || n.Contains("bank")) return "bi-file-person";
+        if (n.Contains("onboard")) return "bi-person-plus-fill";
+        if (n.Contains("deduction") || n.Contains("arrear")) return "bi-dash-circle";
+        if (n.Contains("policy")) return "bi-file-ruled";
+        if (n.Contains("module")) return "bi-grid";
+        return "bi-folder";
+    }
+}
+
+<!-- Auto Breadcrumb -->
+@if (!string.IsNullOrEmpty(bcPage))
+{
+    <nav id="autoBreadcrumb" style="display:none;align-items:center;gap:6px;font-size:.8rem;color:#64748B;margin-bottom:16px;">
+        <a href="/Home/Index" style="color:#64748B;text-decoration:none;" onmouseover="this.style.color='#3B82F6'" onmouseout="this.style.color='#64748B'">
+            <i class="bi bi-house"></i>
+        </a>
+        <span style="color:#CBD5E1;font-size:.7rem;">›</span>
+        @if (!string.IsNullOrEmpty(bcModule))
+        {
+            <a href="#" onclick="expandSidebarModule('@bcModule');return false;" style="color:#64748B;text-decoration:none;" onmouseover="this.style.color='#3B82F6'" onmouseout="this.style.color='#64748B'">@bcModule</a>
+            <span style="color:#CBD5E1;font-size:.7rem;">›</span>
+        }
+        <span style="color:#0F172A;font-weight:600;">@bcPage</span>
+    </nav>
+}
+
+<nav class="sidebar" id="sidebar">
+    <!-- Logo -->
+    <div style="height:64px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid #EEF2F7;background:#fff;flex-shrink:0;gap:10px;overflow:hidden;">
+        <div style="width:40px;height:40px;min-width:40px;max-width:40px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+            <img src="~/images/logo.png" alt="VHRMS" style="width:40px;height:40px;object-fit:contain;display:block;flex-shrink:0;" />
+        </div>
+        <div style="display:flex;flex-direction:column;overflow:hidden;min-width:0;">
+            <span style="font-size:.9rem;font-weight:800;color:#1B2850;white-space:nowrap;letter-spacing:-.2px;line-height:1.2;">ValueHR</span>
+            <span style="font-size:.58rem;font-weight:600;color:#94A3B8;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;">HR Management</span>
+        </div>
+    </div>
+
+    <!-- Search -->
+    <div class="sidebar-search-wrap" style="padding:10px 12px 6px;flex-shrink:0;position:relative;">
+        <div style="position:relative;border-radius:10px;">
+            <i class="ti ti-search" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#94A3B8;font-size:.85rem;pointer-events:none;transition:color .2s;z-index:1;"></i>
+            <input type="text" id="sidebarSearch" placeholder="Quick find (Ctrl+K)..."
+                   style="width:100%;padding:9px 12px 9px 32px;background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:10px;font-size:.8rem;font-weight:500;font-family:'Inter',sans-serif;color:#0F172A;outline:none;transition:all .25s;box-sizing:border-box;position:relative;z-index:2;background-clip:padding-box;"
+                   onfocus="this.style.background='#fff';this.style.borderColor='#3B82F6';this.style.boxShadow='0 0 0 3px rgba(59,130,246,.1)';this.previousElementSibling.style.color='#3B82F6';"
+                   onblur="this.style.background='#F8FAFC';this.style.borderColor='#E2E8F0';this.style.boxShadow='none';this.previousElementSibling.style.color='#94A3B8';"
+                   oninput="filterSidebarMenu(this.value)" />
+        </div>
+        <!-- Inline search results — sits directly below input, no fixed positioning -->
+        <div id="sidebarSearchResults" style="display:none;position:absolute;top:calc(100% - 2px);left:12px;right:12px;background:#fff;border:1px solid #E2E8F0;border-radius:10px;box-shadow:0 8px 24px rgba(15,23,42,0.1);z-index:1100;max-height:320px;overflow-y:auto;padding:6px 0;"></div>
+        <script>
+            document.addEventListener('keydown', function(e) {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                    e.preventDefault();
+                    var s = document.getElementById('sidebarSearch');
+                    if (s) {
+                        s.focus();
+                        if (document.body.classList.contains('sidebar-collapsed')) {
+                            document.body.classList.remove('sidebar-collapsed');
+                            localStorage.setItem('sidebarCollapsed', 'false');
+                        }
+                    }
+                }
+            });
+        </script>
+    </div>
+
+    <!-- Navigation -->
+    <div class="sidebar-menu">
+        <ul class="nav-links" id="sidebarNavLinks">
+
+            <!-- DASHBOARD -->
+            <li class="submenu sidebar-item @(cp.StartsWith("/Home")||cp=="/"||cp.StartsWith("/TeamDashboard")||cp.StartsWith("/HRDashboard")?"subdrop":"")">
+                <a href="#">
+                    <i class="bi bi-speedometer2"></i>
+                    <span class="menu-text">Dashboard</span>
+                    <i class="bi bi-chevron-down menu-arrow"></i>
+                </a>
+                <ul class="submenu-list">
+                    <li class="@(cp=="/Home/Index"||cp=="/"?"active":"")">
+                        <a asp-controller="Home" asp-action="Index">
+                            <i class="bi bi-person-circle"></i>
+                            <span>My Dashboard</span>
+                        </a>
+                    </li>
+                    @if (User.IsInRole("Supervisor")||User.IsInRole("HOD")||User.IsInRole("HR")||User.IsInRole("HR Manager")||User.IsInRole("Admin")||User.IsInRole("Super Admin"))
+                    {
+                        <li class="@(cp.StartsWith("/TeamDashboard")?"active":"")">
+                            <a asp-controller="TeamDashboard" asp-action="Index">
+                                <i class="bi bi-people"></i>
+                                <span>Team Dashboard</span>
+                            </a>
+                        </li>
+                    }
+                    @if (User.IsInRole("HR")||User.IsInRole("HR Manager")||User.IsInRole("Admin")||User.IsInRole("Super Admin"))
+                    {
+                        <li class="@(cp.StartsWith("/HRDashboard")?"active":"")">
+                            <a asp-controller="HRDashboard" asp-action="Dashboard">
+                                <i class="bi bi-pie-chart"></i>
+                                <span>HR Dashboard</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </li>
+
+            <!-- DYNAMIC MODULES -->
+            @foreach (var module in Model.OrderBy(m => m.ModuleName))
+            {
+                var modulePathMatch = module.SubModules
+                    .SelectMany(s => s.Pages)
+                    .Any(p => IsMatch(cp, p.PageURL));
+
+                var iconClass = !string.IsNullOrEmpty(module.ModuleIcon) && module.ModuleIcon.StartsWith("bi-")
+                    ? module.ModuleIcon
+                    : GetIcon(module.ModuleName);
+
+                <li class="submenu sidebar-item @(modulePathMatch?"subdrop":"")" data-module="@module.ModuleName.ToLower()">
+                    <a href="#">
+                        <i class="bi @iconClass"></i>
+                        <span class="menu-text">@module.ModuleName</span>
+                        <i class="bi bi-chevron-down menu-arrow"></i>
+                    </a>
+                    <ul class="submenu-list">
+                        @foreach (var sub in module.SubModules.OrderBy(s => s.SubModuleName))
+                        {
+                            if (sub.Pages.Any())
+                            {
+                                var subMatch = sub.Pages.Any(p => IsMatch(cp, p.PageURL));
+                                if (sub.Pages.Count == 1)
+                                {
+                                    var pg = sub.Pages.First();
+                                    var isAct = IsMatch(cp, pg.PageURL);
+                                    <li class="@(isAct?"active":"")" data-search="@sub.SubModuleName.ToLower() @pg.PageName.ToLower()">
+                                        <a href="@pg.PageURL">
+                                            <i class="bi bi-dot"></i>
+                                            <span>@pg.PageName</span>
+                                        </a>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li class="submenu @(subMatch?"subdrop":"")" data-search="@sub.SubModuleName.ToLower()">
+                                        <a href="#">
+                                            <i class="bi bi-dot"></i>
+                                            <span>@sub.SubModuleName</span>
+                                            <i class="bi bi-chevron-down menu-arrow"></i>
+                                        </a>
+                                        <ul class="nested-submenu">
+                                            @foreach (var pg in sub.Pages.OrderBy(p => p.PageName))
+                                            {
+                                                var isAct = IsMatch(cp, pg.PageURL);
+                                                <li class="@(isAct?"active":"")" data-search="@pg.PageName.ToLower()">
+                                                    <a href="@pg.PageURL">
+                                                        <i class="bi bi-circle" style="font-size:.45rem;"></i>
+                                                        <span>@pg.PageName</span>
+                                                    </a>
+                                                </li>
+                                            }
+                                        </ul>
+                                    </li>
+                                }
+                            }
+                        }
+                    </ul>
+                </li>
+            }
+        </ul>
+    </div>
+
+    <!-- Footer -->
+    <div class="sidebar-footer">
+        <a asp-controller="Login" asp-action="Logout">
+            <i class="bi bi-box-arrow-left"></i>
+            <span>Logout</span>
+        </a>
+    </div>
+</nav>
+
+<!-- Search Results div is now inline inside .sidebar-search-wrap -->

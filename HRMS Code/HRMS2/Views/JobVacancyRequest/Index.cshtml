@@ -1,0 +1,144 @@
+﻿@model IEnumerable<HRMS2.Models.JobVacancyRequest>
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="page-container">
+
+    <div class="page-header">
+        <h2>Job Vacancy List</h2>
+        <a asp-action="Create" class="btn-add">+ Add Job Vacancy</a>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="custom-table dataTableEnable">
+
+            <thead>
+                <tr>
+                    <th>Job Code</th>
+                    <th>Job Title</th>
+                    <th>Company</th>
+                    <th>Location</th>
+                    <th>Country</th>
+                    <th>Department</th>
+                    <th>Designation</th>
+                    <th>Recruitment Plan</th>
+                    <th>Quota</th>
+                    <th>Vacancies</th>
+                    <th>Deadline</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.JobCode</td>
+                        <td>@item.JobTitle</td>
+                        <td>@item.CompanyName</td>
+                        <td>@item.LocationName</td>
+                        <td>@item.Country</td>
+                        <td>@item.Department</td>
+                        <td>@item.Designation</td>
+                        <td>@item.RecruitmentPlanNumber</td>                      
+                        <td>@(item.QuotaAvailable == 1 ? "Yes" : "No")</td>
+                        <td>@item.NoOfVacancies</td>
+                        <td>@item.ApplicationDeadline?.ToString("dd-MMM-yyyy")</td>
+
+                        <td class="table-actions">
+
+                            <a asp-action="Create" asp-route-id="@item.Id">
+                                <i data-feather="edit"></i>
+                            </a>
+                            <a href="javascript:void(0);"
+                               onclick="DeleteJob(@item.Id)">
+                                <i data-feather="trash-2"></i>
+                            </a>
+
+                           @*  <a asp-action="Delete"
+                               asp-route-id="@item.Id"
+                               class="delete-btn"
+                               onclick="return confirm('Are you sure you want to delete this vacancy?');">
+                                <i data-feather="trash-2"></i>
+                            </a> *@
+                            <a asp-area="Recruitment"
+                               asp-controller="JobVacancyRequest"
+                               asp-action="Search"
+                               asp-route-jobCode="@item.JobCode"
+                               asp-route-plan="@item.RecruitmentPlanId"
+                               title="Search Resume">
+                                <i data-feather="search"></i>
+                            </a>
+                           @*  <a asp-controller="ResumeBank"
+                               asp-action="Search"
+                               asp-route-jobCode="@item.JobCode"
+                               asp-route-plan="@item.RecruitmentPlanId"
+                               title="Search Resume">
+                                <i data-feather="search"></i>
+                            </a> *@
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/feather-icons"></script>
+<script>
+    feather.replace();
+</script>
+
+
+<script src="https://unpkg.com/feather-icons"></script>
+
+<script>
+    feather.replace();
+</script>
+
+<script>
+
+    function DeleteJob(id) {
+
+        if (confirm("Are you sure you want to delete this vacancy?")) {
+
+            $.ajax({
+                url: '/JobVacancyRequest/Delete',
+                type: 'POST',
+                data: { id: id },
+
+                success: function (response) {
+
+                    if (response.success) {
+
+                        alert(response.message);
+
+                        location.reload();
+                    }
+                    else {
+
+                        alert(response.message);
+                    }
+                },
+
+                error: function () {
+
+                    alert("Something went wrong.");
+                }
+            });
+        }
+    }
+
+</script>

@@ -1,0 +1,346 @@
+﻿@{
+    var modules = ViewBag.Modules as List<HRMS2.Models.Module>;
+    var permissions = ViewBag.Permissions as List<HRMS2.Models.Permission>;
+    var assigned = ViewBag.AssignedPermissions as List<HRMS2.Models.ModulePermission>;
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="page-container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <h2>Module Permissions</h2>
+    </div>
+
+    <!-- Role Dropdown -->
+    <form method="get" asp-action="MPermission">
+        <div class="col-md-4 mb-3">
+            <label>Select Role</label>
+            <select name="roleId" class="form-control" asp-items="ViewBag.Roles" onchange="this.form.submit()">
+                <option value="">-- Select Role --</option>
+            </select>
+        </div>
+    </form>
+
+    @if (ViewBag.SelectedRole != null && ViewBag.SelectedRole > 0)
+    {
+        <form method="post" asp-action="MPermission">
+            <input type="hidden" name="RoleID" value="@ViewBag.SelectedRole" />
+
+            <div class="table-wrapper">
+                <table class="custom-table dataTableEnable">
+
+                    <thead>
+                        <tr>
+                            <th>Module</th>
+                            @foreach (var perm in permissions)
+                            {
+                                <th class="text-center">@perm.PermissionName</th>
+                            }
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var module in modules)
+                        {
+                            <tr>
+                                <td>@module.ModuleName</td>
+
+                                @foreach (var perm in permissions)
+                                {
+                                    bool isChecked = assigned.Any(a =>
+                                    a.ModuleID == module.ModuleID &&
+                                    a.PermissionID == perm.PermissionID);
+
+                                    <td class="text-center">
+                                        <input type="checkbox"
+                                               class="perm-checkbox"
+                                               data-module="@module.ModuleID"
+                                               data-permission="@perm.PermissionName"
+                                               name="Permissions[@module.ModuleID]"
+                                               value="@perm.PermissionID"
+                                               @(isChecked ? "checked" : "") />
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <button type="submit" class="btn btn-primary mt-3">Save</button>
+        </form>
+    }
+</div>
+
+
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            // Object to store previous checkbox states for each module when NoAccess is checked
+            var previousStates = {};
+
+            $(document).on('change', '.perm-checkbox', function () {
+                var moduleId = $(this).data('module');
+                var permissionName = $(this).data('permission').toLowerCase();
+                var checkboxes = $('input[data-module="' + moduleId + '"]');
+
+                // ===== FULL CONTROL LOGIC =====
+                if (permissionName === "fullcontrol" || permissionName === "full control") {
+                    if ($(this).is(':checked')) {
+                        checkboxes.each(function () {
+                            if ($(this).data('permission').toLowerCase() !== "noaccess" &&
+                                $(this).data('permission').toLowerCase() !== "no access") {
+                                $(this).prop('checked', true);
+                            }
+                        });
+                    } else {
+                        checkboxes.prop('checked', false);
+                    }
+                }
+
+                // ===== NO ACCESS LOGIC =====
+                else if (permissionName === "noaccess" || permissionName === "no access") {
+                    if ($(this).is(':checked')) {
+                        // store previous states before unchecking
+                        previousStates[moduleId] = [];
+                        checkboxes.each(function () {
+                            var perm = $(this).data('permission').toLowerCase();
+                            if (perm !== "noaccess" && perm !== "no access") {
+                                if ($(this).is(':checked')) {
+                                    previousStates[moduleId].push($(this).val());
+                                }
+                                $(this).prop('checked', false);
+                                $(this).prop('disabled', true); // 🔒 disable all other permissions
+                            }
+                        });
+                    } else {
+                        // restore previous checked states and re-enable others
+                        if (previousStates[moduleId]) {
+                            checkboxes.each(function () {
+                                var perm = $(this).data('permission').toLowerCase();
+                                if (perm !== "noaccess" && perm !== "no access") {
+                                    $(this).prop('disabled', false); // 🔓 re-enable
+                                    var permValue = $(this).val();
+                                    if (previousStates[moduleId].includes(permValue)) {
+                                        $(this).prop('checked', true);
+                                    }
+                                }
+                            });
+                        } else {
+                            // if no saved state, just re-enable all others
+                            checkboxes.each(function () {
+                                var perm = $(this).data('permission').toLowerCase();
+                                if (perm !== "noaccess" && perm !== "no access") {
+                                    $(this).prop('disabled', false);
+                                }
+                            });
+                        }
+                    }
+                }
+
+                // ===== OTHER PERMISSION LOGIC =====
+                else {
+                    // If any other permission is unchecked, also uncheck FullControl
+                    if (!$(this).is(':checked')) {
+                        checkboxes.each(function () {
+                            if ($(this).data('permission').toLowerCase() === "fullcontrol" ||
+                                $(this).data('permission').toLowerCase() === "full control") {
+                                $(this).prop('checked', false);
+                            }
+                        });
+                    }
+
+                    // If any permission other than NoAccess is checked,
+                    // ensure NoAccess is unchecked and enabled.
+                    checkboxes.each(function () {
+                        var perm = $(this).data('permission').toLowerCase();
+                        if (perm === "noaccess" || perm === "no access") {
+                            $(this).prop('checked', false);
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}
+
+
+
+
+
+
+@* @{
+    var modules = ViewBag.Modules as List<HRMS2.Models.Module>;
+    var permissions = ViewBag.Permissions as List<HRMS2.Models.Permission>;
+    var assigned = ViewBag.AssignedPermissions as List<HRMS2.Models.ModulePermission>;
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="page-container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <h2>Module Permissions</h2>
+    </div>
+
+    <!-- Role Dropdown -->
+    <form method="get" asp-action="MPermission">
+        <div class="col-md-4 mb-3">
+            <label>Select Role</label>
+            <select name="roleId" class="form-control" asp-items="ViewBag.Roles" onchange="this.form.submit()">
+                <option value="">-- Select Role --</option>
+            </select>
+        </div>
+    </form>
+
+    @if (ViewBag.SelectedRole != null && ViewBag.SelectedRole > 0)
+    {
+        <form method="post" asp-action="MPermission">
+            <input type="hidden" name="RoleID" value="@ViewBag.SelectedRole" />
+
+            <div class="table-wrapper">
+                <table class="custom-table dataTableEnable">
+
+                    <thead>
+                        <tr>
+                            <th>Module</th>
+                            @foreach (var perm in permissions)
+                            {
+                                <th class="text-center">@perm.PermissionName</th>
+                            }
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var module in modules)
+                        {
+                            <tr>
+                                <td>@module.ModuleName</td>
+
+                                @foreach (var perm in permissions)
+                                {
+                                    bool isChecked = assigned.Any(a =>
+                                    a.ModuleID == module.ModuleID &&
+                                    a.PermissionID == perm.PermissionID);
+
+                                    <td class="text-center">
+                                        <input type="checkbox"
+                                               class="perm-checkbox"
+                                               data-module="@module.ModuleID"
+                                               data-permission="@perm.PermissionName"
+                                               name="Permissions[@module.ModuleID]"
+                                               value="@perm.PermissionID"
+                                               @(isChecked ? "checked" : "") />
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <button type="submit" class="btn btn-primary mt-3">Save</button>
+        </form>
+    }
+</div>
+
+
+
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            // Object to store previous checkbox states for each module when NoAccess is checked
+            var previousStates = {};
+
+            $(document).on('change', '.perm-checkbox', function () {
+                var moduleId = $(this).data('module');
+                var permissionName = $(this).data('permission').toLowerCase();
+                var checkboxes = $('input[data-module="' + moduleId + '"]');
+
+                // ===== FULL CONTROL LOGIC =====
+                if (permissionName === "fullcontrol" || permissionName === "full control") {
+                    if ($(this).is(':checked')) {
+                        checkboxes.each(function () {
+                            if ($(this).data('permission').toLowerCase() !== "noaccess" &&
+                                $(this).data('permission').toLowerCase() !== "no access") {
+                                $(this).prop('checked', true);
+                            }
+                        });
+                    } else {
+                        checkboxes.prop('checked', false);
+                    }
+                }
+
+                // ===== NO ACCESS LOGIC =====
+                else if (permissionName === "noaccess" || permissionName === "no access") {
+                    if ($(this).is(':checked')) {
+                        // store previous states before unchecking
+                        previousStates[moduleId] = [];
+                        checkboxes.each(function () {
+                            var perm = $(this).data('permission').toLowerCase();
+                            if (perm !== "noaccess" && perm !== "no access") {
+                                if ($(this).is(':checked')) {
+                                    previousStates[moduleId].push($(this).val());
+                                }
+                                $(this).prop('checked', false);
+                                $(this).prop('disabled', true); // 🔒 disable all other permissions
+                            }
+                        });
+                    } else {
+                        // restore previous checked states and re-enable others
+                        if (previousStates[moduleId]) {
+                            checkboxes.each(function () {
+                                var perm = $(this).data('permission').toLowerCase();
+                                if (perm !== "noaccess" && perm !== "no access") {
+                                    $(this).prop('disabled', false); // 🔓 re-enable
+                                    var permValue = $(this).val();
+                                    if (previousStates[moduleId].includes(permValue)) {
+                                        $(this).prop('checked', true);
+                                    }
+                                }
+                            });
+                        } else {
+                            // if no saved state, just re-enable all others
+                            checkboxes.each(function () {
+                                var perm = $(this).data('permission').toLowerCase();
+                                if (perm !== "noaccess" && perm !== "no access") {
+                                    $(this).prop('disabled', false);
+                                }
+                            });
+                        }
+                    }
+                }
+
+                // ===== OTHER PERMISSION LOGIC =====
+                else {
+                    // If any other permission is unchecked, also uncheck FullControl
+                    if (!$(this).is(':checked')) {
+                        checkboxes.each(function () {
+                            if ($(this).data('permission').toLowerCase() === "fullcontrol" ||
+                                $(this).data('permission').toLowerCase() === "full control") {
+                                $(this).prop('checked', false);
+                            }
+                        });
+                    }
+
+                    // If any permission other than NoAccess is checked,
+                    // ensure NoAccess is unchecked and enabled.
+                    checkboxes.each(function () {
+                        var perm = $(this).data('permission').toLowerCase();
+                        if (perm === "noaccess" || perm === "no access") {
+                            $(this).prop('checked', false);
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}
+  *@

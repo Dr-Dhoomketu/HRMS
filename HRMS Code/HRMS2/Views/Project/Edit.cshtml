@@ -1,0 +1,240 @@
+﻿@model HRMS2.Models.ProjectMaster
+
+<title>Edit Project</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Lato&display=swap" rel="stylesheet">
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<div class="container">
+    <h2>Edit Project</h2>
+
+    <form asp-action="Edit" method="post" class="job-form">
+        <input type="hidden" asp-for="ProjectId" />
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>Company<span>*</span></label>
+                <select asp-for="Ref_CompanyId" id="CompanyDropdown"
+                        class="form-control" asp-items="ViewBag.Companies" required>
+                    <option value="">-- Select Company --</option>
+                </select>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label>Location<span>*</span></label>
+                <select asp-for="Ref_LocationId" id="LocationDropdown"
+                        class="form-control" required>
+                    <option value="">-- Select Location --</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>Project Code<span>*</span></label>
+                <input asp-for="ProjectCode" class="form-control" readonly required />
+            </div>
+
+            <div class="form-group col-md-6">
+                <label>Project Manager<span>*</span></label>
+                <select asp-for="ProjectManager"
+                        class="form-control"
+                        asp-items="ViewBag.Employees">
+                    <option value="">-- Select Project Manager --</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label class="required">Start Date<span>*</span></label>
+                <input asp-for="StartDate" id="FromDate"
+                       type="date" class="form-control" required />
+            </div>
+
+            <div class="form-group col-md-6">
+                <label>End Date</label>
+                <input asp-for="EndDate" id="ToDate"
+                       type="date" class="form-control" />
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Description</label>
+            <textarea asp-for="ProjectDescription"
+                      class="form-control" required></textarea>
+        </div>
+
+       @*  <div class="form-group">
+            <label>
+                <input asp-for="IsActive" /> Active
+            </label>
+        </div> *@
+        <div class="form-group">
+            <label>Active</label>
+
+            <label class="toggle-switch">
+                <input asp-for="IsActive" type="checkbox" />
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Update</button>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            // ===============================
+            // SELECT2 INIT
+            // ===============================
+            $('.select2').select2({
+                placeholder: "-- Select --",
+                allowClear: true,
+                width: '100%'
+            });
+
+            // ===============================
+            // LOAD LOCATION ON EDIT
+            // ===============================
+            var selectedCompanyId = '@Model.Ref_CompanyId';
+            var selectedLocationId = '@Model.Ref_LocationId';
+
+            if (selectedCompanyId) {
+                loadLocations(selectedCompanyId, selectedLocationId);
+            }
+
+            // ===============================
+            // COMPANY CHANGE
+            // ===============================
+            $("#CompanyDropdown").on("change", function () {
+                let companyId = $(this).val();
+                loadLocations(companyId, null);
+            });
+
+            function loadLocations(companyId, selectedLocationId) {
+
+                let locationDropdown = $("#LocationDropdown");
+                locationDropdown.empty();
+                locationDropdown.append('<option value="">-- Select Location --</option>');
+
+                if (!companyId) return;
+
+                $.getJSON('@Url.Action("GetLocationsByCompany", "Project")',
+                    { companyId: companyId },
+                    function (data) {
+                        $.each(data, function (i, location) {
+                            let selected = selectedLocationId == location.locationId ? "selected" : "";
+                            locationDropdown.append(
+                                `<option value="${location.locationId}" ${selected}>${location.locationName}</option>`
+                            );
+                        });
+                    }
+                );
+            }
+
+            // ===============================
+            // BLOCK ENTER KEY
+            // ===============================
+            $(document).on("keydown", "input", function (e) {
+                if (e.key === "Enter") e.preventDefault();
+            });
+
+            // ===============================
+            // LIVE VALIDATION
+            // ===============================
+            $("input, select").on("change", function () {
+                validateField($(this), false);
+            });
+
+            // ===============================
+            // FORM SUBMIT
+            // ===============================
+            $("form").on("submit", function (e) {
+
+                e.preventDefault();
+                let isValid = true;
+                $(".custom-error").remove();
+
+                $("input, select").each(function () {
+                    let msg = validateField($(this), true);
+                    if (msg !== "") isValid = false;
+                });
+
+                if (!isValid) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Please fix errors before saving!",
+                        confirmButtonColor: "#d33"
+                    });
+                    return;
+                }
+
+                this.submit();
+            });
+        });
+
+        // ===============================
+        // VALIDATION FUNCTION
+        // ===============================
+        function validateField(field, onSubmit) {
+
+            let value = field.val();
+            let id = field.attr("id");
+            let errorMsg = "";
+
+            field.next(".custom-error").remove();
+
+            // REQUIRED
+            if (field.prop("required") && !value) {
+                errorMsg = field.prev("label").text() + " is required";
+            }
+
+            let fromDate = $("#FromDate").val();
+            let toDate = $("#ToDate").val();
+
+            // INVALID YEAR
+            if (value && field.attr("type") === "date") {
+                let year = new Date(value).getFullYear();
+                if (year < 1900 || year > 2100) {
+                    errorMsg = "Invalid year selected";
+                }
+            }
+
+            // FROM DATE FUTURE CHECK (only on change)
+            if (id === "FromDate" && value && !onSubmit) {
+                let selected = new Date(value);
+                let today = new Date();
+                today.setHours(0,0,0,0);
+                if (selected > today) {
+                    errorMsg = "Start Date cannot be a future date";
+                }
+            }
+
+            // TO DATE >= FROM DATE (NO DUPLICATE)
+            if ((id === "ToDate" || onSubmit) && fromDate && toDate) {
+
+                $("#ToDate").next(".custom-error").remove();
+
+                if (new Date(toDate) < new Date(fromDate)) {
+                    errorMsg = "End Date must be greater than or equal to Start Date";
+                    $("#ToDate").after('<span class="text-danger custom-error">' + errorMsg + '</span>');
+                    return errorMsg;
+                }
+            }
+
+            if (errorMsg) {
+                field.after('<span class="text-danger custom-error">' + errorMsg + '</span>');
+            }
+
+            return errorMsg;
+        }
+    </script>
+}
+

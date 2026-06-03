@@ -1,0 +1,264 @@
+﻿@* @model BehavioralPageVM
+
+<form asp-action="SaveBehavioral" method="post">
+    <input type="hidden" name="empId" value="@Model.EmpId" />
+    <input type="hidden" name="periodId" value="@Model.PeriodId" />
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Sr No</th>
+                <th>Title</th>
+                <th>Description</th>
+
+                <th>Self Rating</th>
+                <th>Self Remark</th>
+
+                @if (Model.IsReportingHOD || Model.IsAdmin)
+                {
+                    <th>HOD Rating</th>
+                    <th>HOD Remark</th>
+                }
+
+                @if (Model.IsAdmin)
+                {
+                    <th>Admin Rating</th>
+                    <th>Admin Remark</th>
+                }
+            </tr>
+        </thead>
+
+        <tbody>
+            @for (int i = 0; i < Model.Data.Count; i++)
+            {
+                <tr>
+                    <td>@Model.Data[i].SrNo</td>
+                    <td>@Model.Data[i].Title</td>
+                    <td>@Model.Data[i].Description</td>
+
+                    <input type="hidden" name="data[@i].TemplateId" value="@Model.Data[i].TemplateId" />
+
+                  
+                    <td>
+                        <input name="data[@i].SelfRating"
+                               value="@Model.Data[i].SelfRating"
+                               class="form-control"
+                        @(Model.IsEmployee || Model.IsAdmin ? "" : "readonly") />
+                    </td>
+
+                    <td>
+                        <input name="data[@i].SelfRemark"
+                               value="@Model.Data[i].SelfRemark"
+                               class="form-control"
+                        @(Model.IsEmployee || Model.IsAdmin ? "" : "readonly") />
+                    </td>
+
+                   
+                    @if (Model.IsReportingHOD || Model.IsAdmin)
+                    {
+                        <td>
+                            <input name="data[@i].HODRating"
+                                   value="@Model.Data[i].HODRating"
+                                   class="form-control"
+                            @(Model.IsReportingHOD || Model.IsAdmin ? "" : "readonly") />
+                        </td>
+
+                        <td>
+                            <input name="data[@i].HODRemark"
+                                   value="@Model.Data[i].HODRemark"
+                                   class="form-control"
+                            @(Model.IsReportingHOD || Model.IsAdmin ? "" : "readonly") />
+                        </td>
+                    }
+
+                
+                    @if (Model.IsAdmin)
+                    {
+                        <td>
+                            <input name="data[@i].adminRating"
+                                   value="@Model.Data[i].adminRating"
+                                   class="form-control" />
+                        </td>
+
+                        <td>
+                            <input name="data[@i].adminRemark"
+                                   value="@Model.Data[i].adminRemark"
+                                   class="form-control" />
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button type="submit" class="btn btn-success">Save</button>
+</form> *@
+
+                                   @model BehavioralPageVM
+
+<style>
+    :root {
+        --self-bg: #f0f7ff;
+        --self-border: #007bff;
+        --hod-bg: #fff9f0;
+        --hod-border: #ff9800;
+        --admin-bg: #f5f5f5;
+        --admin-border: #6c757d;
+    }
+
+    body { background-color: #f4f7f6; }
+
+    .assessment-card {
+        border: none;
+        border-radius: 15px;
+        transition: transform 0.2s ease;
+        overflow: hidden;
+    }
+
+    .competency-header {
+        background: white;
+        border-bottom: 2px solid #eee;
+        padding: 1.5rem;
+    }
+
+    .rating-section {
+        padding: 1.25rem;
+        border-radius: 10px;
+        margin-bottom: 10px;
+    }
+
+    /* Role Specific Styling */
+    .section-self { background-color: var(--self-bg); border-left: 5px solid var(--self-border); }
+    .section-hod { background-color: var(--hod-bg); border-left: 5px solid var(--hod-border); }
+    .section-admin { background-color: var(--admin-bg); border-left: 5px solid var(--admin-border); }
+
+    .role-label {
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .form-control-custom {
+        border-radius: 8px;
+        border: 1px solid #ced4da;
+        padding: 0.6rem;
+    }
+
+    .form-control-custom:focus {
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+    }
+
+    .sticky-submit {
+        position: sticky;
+        bottom: 20px;
+        z-index: 100;
+        background: white;
+        padding: 15px;
+        border-radius: 50px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+</style>
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h2 class="fw-bold">Behavioral Competency Assessment</h2>
+        <p class="text-muted">Please provide honest ratings and constructive remarks for each competency.</p>
+    </div>
+
+    <form asp-action="SaveBehavioral" method="post">
+        <input type="hidden" name="empId" value="@Model.EmpId" />
+        <input type="hidden" name="periodId" value="@Model.PeriodId" />
+
+        @for (int i = 0; i < Model.Data.Count; i++)
+        {
+            <div class="card assessment-card shadow-sm mb-5">
+                <div class="competency-header">
+                    <div class="d-flex align-items-start">
+                        <span class="badge bg-primary me-3 mt-1">@Model.Data[i].SrNo</span>
+                        <div>
+                            <h5 class="fw-bold mb-1 text-dark">@Model.Data[i].Title</h5>
+                            <p class="text-muted small mb-0">@Model.Data[i].Description</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body bg-white p-4">
+                    <div class="row g-4">
+                        <input type="hidden" name="data[@i].TemplateId" value="@Model.Data[i].TemplateId" />
+
+                        <div class="col-md-4">
+                            <div class="rating-section section-self h-100">
+                                <span class="role-label text-primary">Your Self Assessment</span>
+                                <div class="mb-3">
+                                    <label class="small fw-bold">Rating (1-5)</label>
+                                    <input type="number" name="data[@i].SelfRating" min="1" max="5"
+                                           value="@Model.Data[i].SelfRating"
+                                           class="form-control form-control-custom"
+                                           @(Model.IsEmployee || Model.IsAdmin ? "" : "readonly") />
+                                </div>
+                                <div>
+                                    <label class="small fw-bold">Your Remarks</label>
+                                    <textarea name="data[@i].SelfRemark" rows="2"
+                                              class="form-control form-control-custom"
+                                              @(Model.IsEmployee || Model.IsAdmin ? "" : "readonly") placeholder="Why this rating?">@Model.Data[i].SelfRemark</textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (Model.IsReportingHOD || Model.IsAdmin)
+                        {
+                            <div class="col-md-4">
+                                <div class="rating-section section-hod h-100">
+                                    <span class="role-label text-warning">Manager/HOD Review</span>
+                                    <div class="mb-3">
+                                        <label class="small fw-bold">HOD Rating</label>
+                                        <input type="number" name="data[@i].HODRating" min="1" max="5"
+                                               value="@Model.Data[i].HODRating"
+                                               class="form-control form-control-custom"
+                                               @(Model.IsReportingHOD || Model.IsAdmin ? "" : "readonly") />
+                                    </div>
+                                    <div>
+                                        <label class="small fw-bold">HOD Remarks</label>
+                                        <textarea name="data[@i].HODRemark" rows="2"
+                                                  class="form-control form-control-custom"
+                                                  @(Model.IsReportingHOD || Model.IsAdmin ? "" : "readonly") placeholder="Manager feedback...">@Model.Data[i].HODRemark</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        @if (Model.IsAdmin)
+                        {
+                            <div class="col-md-4">
+                                <div class="rating-section section-admin h-100">
+                                    <span class="role-label text-secondary">Final HR Review</span>
+                                    <div class="mb-3">
+                                        <label class="small fw-bold">Final Rating</label>
+                                        <input type="number" name="data[@i].adminRating" min="1" max="5"
+                                               value="@Model.Data[i].adminRating"
+                                               class="form-control form-control-custom" />
+                                    </div>
+                                    <div>
+                                        <label class="small fw-bold">Final Remarks</label>
+                                        <textarea name="data[@i].adminRemark" rows="2"
+                                                  class="form-control form-control-custom" placeholder="summary...">@Model.Data[i].adminRemark</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="sticky-submit d-flex justify-content-between align-items-center mt-4 border">
+            <span class="text-muted ms-3 small d-none d-md-block">Ensure all competencies are reviewed before saving.</span>
+            <button type="submit" class="btn btn-success btn-lg px-5 shadow-sm rounded-pill fw-bold">
+                <i class="fas fa-save me-2"></i> Save
+            </button>
+        </div>
+    </form>
+</div>

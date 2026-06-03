@@ -1,0 +1,199 @@
+﻿@model HRMS2.Models.WeekOff
+<link href="https://fonts.googleapis.com/css2?family=Lato&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.js"></script>
+
+<div class="container">
+    <h2>Edit Week Off</h2>
+
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <!-- Company Only (Country Removed) -->
+        <div class="form-row">
+
+            <div class="form-group col-md-12">
+                <label asp-for="CompanyId"></label>
+                <select asp-for="CompanyId" asp-items="ViewBag.Companies" class="form-control" id="companyDropdown">
+                    <option value="">-- Select Company --</option>
+                </select>
+                <span asp-validation-for="CompanyId" class="text-danger"></span>
+            </div>
+
+        </div>
+
+        <!-- Location & Category -->
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="LocationId"></label>
+                <select asp-for="LocationId" asp-items="ViewBag.Locations" class="form-control" id="locationDropdown">
+                    <option value="">-- Select Location --</option>
+                </select>
+                <span asp-validation-for="LocationId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="CategoryId"></label>
+                <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-control" id="CategoryId">
+                    <option value="">-- Select Category --</option>
+                </select>
+                <span asp-validation-for="CategoryId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <!-- Grade & Week Off Count -->
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="GradeId"></label>
+                <select asp-for="GradeId" asp-items="ViewBag.Grades" class="form-control" id="GradeId">
+                    <option value="">-- Select Grade --</option>
+                </select>
+                <span asp-validation-for="GradeId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label>Number of Week Offs</label>
+                <input asp-for="WeeklyOffNumber" type="number" min="1" max="2" class="form-control" id="weekOffCount" />
+                <span id="weekOffError" class="text-danger"></span>
+            </div>
+        </div>
+
+        <!-- Dates -->
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="Fromdate"></label>
+                <input asp-for="Fromdate" type="date" class="form-control" id="fromDate" />
+                <span asp-validation-for="Fromdate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="Todate"></label>
+                <input asp-for="Todate" type="date" class="form-control" id="toDate" />
+                <span asp-validation-for="Todate" class="text-danger"></span>
+            </div>
+        </div>
+
+        <!-- Week Off Days -->
+        <div class="form-row" id="weekOffSection">
+            <div class="form-group col-md-6" id="weekOffDay1">
+                <label>Week Off Day 1</label>
+                <select asp-for="WeekOffDay1" class="form-control">
+                    <option value="">-- Select Day --</option>
+                    <option>Sunday</option>
+                    <option>Monday</option>
+                    <option>Tuesday</option>
+                    <option>Wednesday</option>
+                    <option>Thursday</option>
+                    <option>Friday</option>
+                    <option>Saturday</option>
+                </select>
+            </div>
+
+            <div id="weekOffDay2" class="form-group col-md-6" @(Model.WeeklyOffNumber == 2 ? "" : "style=\"display:none\"")>
+                <label>Week Off Day 2</label>
+                <select asp-for="WeekOffDay2" class="form-control">
+                    <option value="">-- Select Day --</option>
+                    <option>Sunday</option>
+                    <option>Monday</option>
+                    <option>Tuesday</option>
+                    <option>Wednesday</option>
+                    <option>Thursday</option>
+                    <option>Friday</option>
+                    <option>Saturday</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" class="save-btn">Update</button>
+        <a asp-action="List" class="save-btn" style="background-color:#CC66CC">Back</a>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+
+        function loadCategoriesAndGrades() {
+            var companyId = $("#companyDropdown").val();
+            var locationId = $("#locationDropdown").val();
+
+            $("#CategoryId").empty().append('<option value="">-- Select Category --</option>');
+            $("#GradeId").empty().append('<option value="">-- Select Grade --</option>');
+
+            if (companyId && locationId) {
+
+                // Load Categories
+                $.getJSON('/Week/GetCategoriesByCompanyAndLocation',
+                    { companyId: companyId, locationId: locationId },
+                    function (data) {
+                        $.each(data, function (i, item) {
+                            $("#CategoryId").append(
+                                $('<option>', {
+                                    value: item.categoryId,
+                                    text: item.categoryName
+                                })
+                            );
+                        });
+                    });
+
+                // Load Grades
+                $.getJSON('/Week/GetGradesByCompanyAndLocation',
+                    { companyId: companyId, locationId: locationId },
+                    function (data) {
+                        $.each(data, function (i, grade) {
+                            $("#GradeId").append(
+                                $('<option>', {
+                                    value: grade.gradeId,
+                                    text: grade.gradeName
+                                })
+                            );
+                        });
+                    });
+            }
+        }
+
+        // Company → reload locations + clear cat/grade
+        $("#companyDropdown").change(function () {
+            var companyId = $(this).val();
+
+            $("#locationDropdown").empty().append('<option value="">-- Select Location --</option>');
+            $("#CategoryId").empty().append('<option value="">-- Select Category --</option>');
+            $("#GradeId").empty().append('<option value="">-- Select Grade --</option>');
+
+            if (companyId) {
+                $.getJSON('/Week/GetLocationsByCompany', { companyId: companyId }, function (data) {
+                    $.each(data, function (i, item) {
+                        $("#locationDropdown").append(
+                            '<option value="' + item.locationId + '">' + item.locationName + '</option>'
+                        );
+                    });
+                });
+            }
+        });
+
+        // Location → load category & grade
+        $("#locationDropdown").change(function () {
+            loadCategoriesAndGrades();
+        });
+
+
+
+
+        // Week Off Count Logic
+        $("#weekOffCount").on("input change", function () {
+
+            var count = parseInt($(this).val());
+
+            if (count < 1) $(this).val(1);
+            if (count > 2) $(this).val(2);
+
+            if (count == 2) {
+                $("#weekOffDay2").show();
+            } else {
+                $("#weekOffDay2").hide();
+            }
+        });
+
+    </script>
+}

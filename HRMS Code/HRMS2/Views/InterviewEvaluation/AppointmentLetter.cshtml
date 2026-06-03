@@ -1,0 +1,504 @@
+﻿@model HRMS2.ViewModels.OfferLetterVM
+
+<style>
+    body {
+        font-family: Calibri;
+        background: #f5f6fa;
+    }
+
+    .btn-area {
+        width: 800px;
+        margin: 20px auto 10px auto;
+        text-align: right;
+    }
+
+    .letter {
+        width: 800px;
+        margin: auto;
+        padding: 40px 50px;
+        background: #fff;
+        box-shadow: 0 0 10px rgba(0,0,0,0.15);
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+
+    table, th, td {
+        border: 1px solid black;
+    }
+
+    th, td {
+        padding: 6px;
+        font-size: 14px;
+    }
+
+    @@media print {
+
+        body {
+            background: white;
+        }
+
+        .btn-area {
+            display: none;
+        }
+
+        .letter {
+            width: 100%;
+            box-shadow: none;
+            padding: 0;
+        }
+    }
+</style>
+
+<div class="btn-area">
+    <button onclick="window.print()" class="btn btn-primary">Print</button>
+    <button onclick="downloadPDF()" class="btn btn-success">Download</button>
+</div>
+
+<div id="letter" class="letter">
+
+    <!-- COMPANY HEADER -->
+    <div style="border-bottom:1px solid #000;padding-bottom:8px;margin-bottom:15px;">
+
+        <div style="display:flex;align-items:center;">
+
+            <!-- LOGO LEFT -->           
+          @*   <div style="width:120px;">
+                <img src="@Url.Content(Model.CompanyLogo)" style="height:70px" />
+            </div> *@
+            <div style="width:120px;">
+                @if (!string.IsNullOrEmpty(Model.CompanyLogo))
+                {
+                    <img src="@Model.CompanyLogo" style="height:70px" />
+                }
+            </div>
+
+            <!-- HEADER CENTER -->
+            <div style="flex:1;text-align:center;">
+
+                @{
+                    var header = (Model.CompanyHeader ?? "").Split('\n');
+                }
+
+                <div style="font-weight:600;font-size:16px;">
+                    @header.FirstOrDefault()
+                </div>
+
+                @for (int i = 1; i < header.Length; i++)
+                {
+                    <div>@header[i]</div>
+                }
+
+            </div>
+
+            <div style="width:120px;"></div>
+
+        </div>
+
+    </div>
+
+    <!-- TITLE -->
+    <div style="text-align:center;font-size:18px;font-weight:600">
+        @Model.Title
+    </div>
+
+    <br />
+
+    <!-- DATE -->
+    <div style="text-align:right">
+        Date : @Model.Date
+    </div>
+
+    <br />
+
+    <!-- CANDIDATE BLOCK -->
+    @Html.Raw(
+            (Model.CandidateBlock ?? "")
+            .Replace("{CandidateName}", Model.CandidateName ?? "")
+            .Replace("{FirstName}", Model.FirstName ?? "")
+            .Replace("{Position}", Model.Position ?? "")
+            .Replace("{JoiningDate}", Model.JoiningDate ?? "")
+            .Replace("\n", "<br/>")
+            )
+
+    <br />
+
+    <!-- CONTENT -->
+    @Html.Raw(
+            (Model.Content ?? "")
+            .Replace("{FirstName}", Model.FirstName ?? "")
+            .Replace("{Position}", Model.Position ?? "")
+            .Replace("{JoiningDate}", Model.JoiningDate ?? "")
+            .Replace("{Date}", Model.Date ?? "")
+            .Replace("\n", "<br/>")
+            )
+
+    <br />
+
+    <!-- DOCUMENT LIST -->
+    @{
+        var docs = (Model.DocumentList ?? "")
+        .Split('\n', StringSplitOptions.RemoveEmptyEntries);
+    }
+
+    <ul>
+        @foreach (var d in docs)
+        {
+            <li>@d</li>
+        }
+    </ul>
+
+    <br />
+
+    <!-- FOOTER -->
+    <div>
+        @Html.Raw((Model.FooterText ?? "").Replace("\n", "<br/>"))
+    </div>
+
+    <br /><br />
+
+    <!-- SIGNATURE -->
+    <div>
+        With Best Wishes,<br />
+        Yours Sincerely<br /><br />
+        @Html.Raw((Model.SignatureBlock ?? "").Replace("\n", "<br/>"))
+    </div>
+
+    <br /><br />
+
+    <!-- SALARY ANNEXURE -->
+    <h4>Salary Annexure</h4>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Particulars</th>
+                <th>Monthly</th>
+                <th>Annual</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <tr>
+                <td>Basic</td>
+                <td>@Model.BasicMonthly</td>
+                <td>@Model.BasicAnnual</td>
+            </tr>
+
+            <tr>
+                <td>HRA</td>
+                <td>@Model.HRAMonthly</td>
+                <td>@Model.HRAAnnual</td>
+            </tr>
+
+            <tr>
+                <td>Professional Pursuit Allowance</td>
+                <td>@Model.PPAMonthly</td>
+                <td>@Model.PPAAnnual</td>
+            </tr>
+
+            <tr>
+                <td>Functional Allowance</td>
+                <td>@Model.FunctionalMonthly</td>
+                <td>@Model.FunctionalAnnual</td>
+            </tr>
+
+            <tr>
+                <td>Special Allowance</td>
+                <td>@Model.SpecialMonthly</td>
+                <td>@Model.SpecialAnnual</td>
+            </tr>
+
+            <tr>
+                <td><b>Gross Fixed (A)</b></td>
+                <td><b>@Model.GrossMonthly</b></td>
+                <td><b>@Model.GrossAnnual</b></td>
+            </tr>
+
+            <tr>
+                <td>Provident Fund</td>
+                <td>@Model.PFMonthly</td>
+                <td>@Model.PFAnnual</td>
+            </tr>
+
+            <tr>
+                <td>ESI</td>
+                <td>@Model.ESIMonthly</td>
+                <td>@Model.ESIAnnual</td>
+            </tr>
+
+            <tr>
+                <td><b>Total Deduction (B)</b></td>
+                <td><b>@Model.DeductionMonthly</b></td>
+                <td><b>@Model.DeductionAnnual</b></td>
+            </tr>
+
+            <tr>
+                <td><b>Take Home (A-B)</b></td>
+                <td><b>@Model.TakeHomeMonthly</b></td>
+                <td><b>@Model.TakeHomeAnnual</b></td>
+            </tr>
+
+        </tbody>
+
+    </table>
+
+</div>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+    function downloadPDF() {
+
+        var element = document.getElementById('letter');
+
+        var opt = {
+            margin: 0.3,
+            filename: 'AppointmentLetter.pdf',
+            image: { type: 'jpeg', quality: 1 },
+            html2canvas: { scale: 2, useCORS: true },
+            jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+        };
+
+        html2pdf().set(opt).from(element).save();
+    }
+</script>
+
+
+@* @model HRMS2.ViewModels.OfferLetterVM
+
+<style>
+    body {
+        font-family: Calibri;
+        background: #f5f6fa;
+    }
+
+    .btn-area {
+        width: 794px;
+        margin: 20px auto 10px auto;
+        text-align: right;
+    }
+
+    .letter {
+        width: 794px;
+        margin: auto;
+        padding: 40px;
+        background: #fff;
+        box-shadow: 0 0 10px rgba(0,0,0,0.15);
+        border-radius: 6px;
+    }
+
+    .header {
+        text-align: center;
+        margin-bottom: 15px;
+    }
+
+    .logo {
+        height: 70px;
+        margin-bottom: 5px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+
+    table, th, td {
+        border: 1px solid black;
+    }
+
+    th, td {
+        padding: 6px;
+        font-size: 14px;
+    }
+
+    h3 {
+        margin-top: 10px;
+        margin-bottom: 15px;
+    }
+
+    h4 {
+        margin-top: 30px;
+    }
+
+    @@media print {
+
+        body {
+            background: white;
+        }
+
+        .btn-area {
+            display: none;
+        }
+
+        .letter {
+            width: 100%;
+            box-shadow: none;
+            padding: 0;
+        }
+
+        table {
+            page-break-inside: auto;
+        }
+
+        tr {
+            page-break-inside: avoid;
+            page-break-after: auto;
+        }
+    }
+</style>
+
+<div class="btn-area">
+    <button onclick="window.print()" class="btn btn-primary">Print</button>
+    <button onclick="downloadPDF()" class="btn btn-success">Download</button>
+</div>
+
+<div id="letter" class="letter">
+
+    <div class="header">
+
+        @if (!string.IsNullOrEmpty(Model.CompanyLogo))
+        {
+            <img src="@Model.CompanyLogo" class="logo" />
+        }
+
+        <div style="white-space:pre-line;font-weight:600">
+            @Model.CompanyHeader
+        </div>
+
+    </div>
+
+    <h3 style="text-align:center">@Model.Title</h3>
+
+    <div style="white-space:pre-line">
+        @Html.Raw(Model.CandidateBlock)
+    </div>
+
+    <br />
+
+    <div style="white-space:pre-line">
+        @Html.Raw(Model.Content)
+    </div>
+
+    <br />
+
+    <div style="white-space:pre-line">
+        @Html.Raw(Model.DocumentList)
+    </div>
+
+    <br />
+
+    <div style="white-space:pre-line">
+        @Html.Raw(Model.FooterText)
+    </div>
+
+    <br />
+
+    <div style="white-space:pre-line">
+        @Html.Raw(Model.SignatureBlock)
+    </div>
+
+    <h4>Salary Annexure</h4>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Particulars</th>
+                <th>Monthly</th>
+                <th>Annual</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            <tr>
+                <td>Basic</td>
+                <td>@Model.BasicMonthly</td>
+                <td>@Model.BasicAnnual</td>
+            </tr>
+
+            <tr>
+                <td>HRA</td>
+                <td>@Model.HRAMonthly</td>
+                <td>@Model.HRAAnnual</td>
+            </tr>
+
+            <tr>
+                <td>Professional Pursuit Allowance</td>
+                <td>@Model.PPAMonthly</td>
+                <td>@Model.PPAAnnual</td>
+            </tr>
+
+            <tr>
+                <td>Functional Allowance</td>
+                <td>@Model.FunctionalMonthly</td>
+                <td>@Model.FunctionalAnnual</td>
+            </tr>
+
+            <tr>
+                <td>Special Allowance</td>
+                <td>@Model.SpecialMonthly</td>
+                <td>@Model.SpecialAnnual</td>
+            </tr>
+
+            <tr>
+                <td><b>Gross Fixed (A)</b></td>
+                <td><b>@Model.GrossMonthly</b></td>
+                <td><b>@Model.GrossAnnual</b></td>
+            </tr>
+
+            <tr>
+                <td>Provident Fund</td>
+                <td>@Model.PFMonthly</td>
+                <td>@Model.PFAnnual</td>
+            </tr>
+
+            <tr>
+                <td>ESI</td>
+                <td>@Model.ESIMonthly</td>
+                <td>@Model.ESIAnnual</td>
+            </tr>
+
+            <tr>
+                <td><b>Total Deduction (B)</b></td>
+                <td><b>@Model.DeductionMonthly</b></td>
+                <td><b>@Model.DeductionAnnual</b></td>
+            </tr>
+
+            <tr>
+                <td><b>Take Home (A-B)</b></td>
+                <td><b>@Model.TakeHomeMonthly</b></td>
+                <td><b>@Model.TakeHomeAnnual</b></td>
+            </tr>
+
+        </tbody>
+    </table>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+    function downloadPDF() {
+
+        var element = document.getElementById('letter');
+
+        var opt = {
+            margin: 0.3,
+            filename: 'AppointmentLetter.pdf',
+            image: { type: 'jpeg', quality: 1 },
+            html2canvas: { scale: 2, useCORS: true },
+            jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
+            pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+        };
+
+        html2pdf().set(opt).from(element).save();
+    }
+</script>
+ *@

@@ -1,0 +1,143 @@
+﻿@model EmployeeStepperViewModel
+
+<style>
+	.stepper-wrapper {
+		overflow-x: auto;
+		overflow-y: hidden;
+		white-space: nowrap;
+		padding: 10px 0;
+	}
+
+	.stepper-container {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		padding: 20px;
+		min-width: max-content;
+	}
+
+	.step-circle {
+		min-width: 110px;
+		min-height: 110px;
+		max-width: 110px;
+		max-height: 110px;
+		border-radius: 25%;
+		border: 3px solid #000;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-weight: bold;
+		text-align: center;
+		white-space: normal;
+		flex-shrink: 0;
+	}
+
+	.step-arrow {
+		font-size: 50px;
+		font-weight: bold;
+		flex-shrink: 0;
+	}
+
+	/* Hide scrollbar (optional) */
+	.stepper-wrapper::-webkit-scrollbar {
+		height: 6px;
+	}
+</style>
+<div class="d-flex justify-content-between">
+	<h3 class="fw-bold mb-4">Employee Master</h3>
+	@if (Model.EmployeeId != 0 && Model.Step == 1)
+	{
+		<div>
+			<button id="toggleStatusBtn"
+					class="btn mb-4 @(Model.Status == "Active" ? "btn-danger" : "btn-success")"
+					type="button"
+					data-id="@Model.EmployeeId"
+					data-status="@Model.Status">
+        
+				@(Model.Status == "Active" ? "Disable Employee" : "Enable Employee")
+			</button>
+			<a asp-controller="Employees" asp-action="Transfer" asp-route-id="@Model.EmployeeId" class="btn btn-primary mb-4">Transfer Employee</a>
+		</div>
+	}
+</div>
+<hr />
+@if (TempData["SuccessMessage"] != null)
+{
+	<div class="alert alert-success alert-dismissible fade show" role="alert">
+		@TempData["SuccessMessage"]
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+	</div>
+}
+@if (TempData["Error"] != null)
+{
+	<div class="alert alert-danger">@TempData["Error"]</div>
+}
+<div class="stepper-wrapper">
+	<div class="stepper-container">
+
+		<a class="btn step-circle @(Model.Step == 1 ? "btn-warning current-step" : Model.Step > 1 ? "btn-success" : "btn-light")" href="@(Model.EmployeeId != 0 ? Url.Action("EmployeeDetails", "Employees", new { id = Model.EmployeeId }) : "#")">
+			Employee Details
+		</a>
+		<div class="step-arrow">→</div>
+
+		<a class="btn step-circle @(Model.Step == 2 ? "btn-warning current-step" : Model.Step > 2 ? "btn-success" : "btn-light")" href="@(Model.EmployeeId != 0 ? Url.Action("EmploymentDetails", "Employees", new { employeeId = Model.EmployeeId }) : "#")">
+			Employment Details
+		</a>
+		<div class="step-arrow">→</div>
+
+		<a class="btn step-circle @(Model.Step == 3 ? "btn-warning current-step" : Model.Step > 3 ? "btn-success" : "btn-light")" href="@(Model.EmployeeId != 0 ? Url.Action("EmergencyContactDetails", "Employees", new { employeeId = Model.EmployeeId }) : "#")">
+			Emergency Contact Details
+		</a>
+		<div class="step-arrow">→</div>
+
+		<a class="btn step-circle @(Model.Step == 4 ? "btn-warning current-step" : Model.Step > 4 ? "btn-success" : "btn-light")" href="@(Model.EmployeeId != 0 ? Url.Action("QualificationDetails", "Employees", new { employeeId = Model.EmployeeId }) : "#")">
+			Qualification Details
+		</a>
+		<div class="step-arrow">→</div>
+
+		<a class="btn step-circle @(Model.Step == 5 ? "btn-warning current-step" : Model.Step > 5 ? "btn-success" : "btn-light")" href="@(Model.EmployeeId != 0 ? Url.Action("ExperienceDetails", "Employees", new { employeeId = Model.EmployeeId }) : "#")">
+			Experience Details
+		</a>
+		<div class="step-arrow">→</div>
+
+		<a class="btn step-circle @(Model.Step == 6 ? "btn-warning current-step" : Model.Step > 6 ? "btn-success" : "btn-light")" href="@(Model.EmployeeId != 0 ? Url.Action("RelativeDetails", "Employees", new { employeeId = Model.EmployeeId }) : "#")">
+			Relatives Details
+		</a>
+		<div class="step-arrow">→</div>
+
+		<a class="btn step-circle @(Model.Step == 7 ? "btn-warning current-step" : Model.Step > 7 ? "btn-success" : "btn-light")" href="@(Model.EmployeeId != 0 ? Url.Action("BankDetails", "Employees", new { employeeId = Model.EmployeeId }) : "#")">
+			Bank Details
+		</a>
+		<div class="step-arrow">→</div>
+
+		<a class="btn step-circle @(Model.Step == 8 ? "btn-warning current-step" : Model.Step > 8 ? "btn-success" : "btn-light")" href="@(Model.EmployeeId != 0 ? Url.Action("DocumentDetails", "Employees", new { employeeId = Model.EmployeeId }) : "#")">
+			Documents Upload
+		</a>
+		<div class="step-arrow">→</div>
+
+		<a class="btn step-circle @(Model.Step == 9 ? "btn-warning current-step" : Model.Step > 9 ? "btn-success" : "btn-light")" href="@(Model.EmployeeId != 0 ? Url.Action("VaccinationDetails", "Employees", new { employeeId = Model.EmployeeId }) : "#")">
+			Vaccination Details
+		</a>
+
+	</div>
+</div>
+
+<script>
+	window.addEventListener("load", function () {
+		const wrapper = document.querySelector(".stepper-wrapper");
+		const current = document.querySelector(".current-step");
+
+		if (!wrapper || !current) return;
+
+		const scrollLeft =
+			current.offsetLeft -
+			wrapper.clientWidth / 2 +
+			current.clientWidth / 2;
+
+		wrapper.scrollTo({
+			left: scrollLeft,
+			behavior: "smooth"
+		});
+	});
+</script>
+

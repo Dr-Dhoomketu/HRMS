@@ -1,0 +1,77 @@
+﻿@model IEnumerable<HRMS2.Models.VacationRejoin>
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+<style>
+    .page-header {
+        display: flex !important;
+        justify-content: flex-end !important;
+        align-items: center !important;
+        gap: 12px !important;
+        margin-bottom: 10px;
+    }
+
+    .btn-add {
+        margin: 0 !important;
+        font-weight: 600;
+    }
+
+    .table-actions i {
+        margin-right: 6px;
+        cursor: pointer;
+    }
+</style>
+
+<div class="page-container">
+    <h2>Vacation Rejoining Records</h2>
+
+    <div class="page-header">
+        <a asp-action="Index" class="btn-add">+ Add Rejoining</a>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="custom-table dataTableEnable">
+            <thead>
+                <tr>
+                    <th>Emp Code</th>
+                    <th>Name</th>
+                    <th>Rejoin Date</th>
+                    <th>Updated Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.EmpCode</td>
+                        <td>@item.EmpName</td>
+                        <td>@item.RejoinDate.ToString("yyyy-MM-dd")</td>
+                        <td>@item.UpdatedDate.ToString("yyyy-MM-dd")</td>
+
+                        <td class="table-actions">
+
+                            <!-- EDIT -->
+                            <a asp-action="Edit" asp-route-id="@item.Id" title="Edit">
+                                <i data-feather="edit"></i>
+                            </a>
+
+                            <!-- DELETE -->
+                            <a asp-action="Delete" asp-route-id="@item.Id"
+                               onclick="return confirm('Are you sure?');"
+                               title="Delete">
+                                <i data-feather="trash-2"></i>
+                            </a>
+
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://unpkg.com/feather-icons"></script>
+<script>
+    feather.replace();
+</script>

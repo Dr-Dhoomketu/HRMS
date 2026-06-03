@@ -1,0 +1,32 @@
+﻿@model IEnumerable<OfferLetterTemplate>
+
+<h2>Offer Letter Templates</h2>
+
+<a asp-action="Create" class="btn btn-primary">
+    Create New Template
+</a>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Template Name</th>
+            <th></th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.TemplateName</td>
+                <td>
+                    <a asp-action="Preview"
+                       asp-route-id="@item.Id"
+                       class="btn btn-success">
+                        Preview
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

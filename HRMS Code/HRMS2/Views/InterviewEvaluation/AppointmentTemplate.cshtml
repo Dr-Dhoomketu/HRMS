@@ -1,0 +1,309 @@
+﻿@model HRMS2.ViewModels.OfferLetterVM
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+<div class="container mt-3">
+
+    <div class="alert alert-info">
+        Allowed Placeholders:
+        {CandidateName} {FirstName} {Position} {JoiningDate} {Date}
+    </div>
+
+    <form method="post">
+
+        <input type="hidden" asp-for="CandidateName" />
+        <input type="hidden" asp-for="FirstName" />
+        <input type="hidden" asp-for="Position" />
+        <input type="hidden" asp-for="JoiningDate" />
+
+        <label>Company Header</label>
+<textarea asp-for="CompanyHeader" class="form-control" rows="3"></textarea>
+
+        <label>Title</label>
+        <input asp-for="Title" class="form-control" />
+
+        <label>Candidate Block</label>
+<textarea asp-for="CandidateBlock"
+          class="form-control"
+          rows="4"></textarea>
+
+        <label>Content</label>
+<textarea asp-for="Content"
+          class="form-control"
+          rows="6"></textarea>
+
+        <label>Terms & Conditions</label>
+<textarea asp-for="DocumentList"
+          class="form-control"
+          rows="10"></textarea>
+
+        <label>Footer</label>
+<textarea asp-for="FooterText"
+          class="form-control"
+          rows="4"></textarea>
+
+        <label>Signature</label>
+<textarea asp-for="SignatureBlock"
+          class="form-control"
+          rows="4"></textarea>
+
+        <hr />
+
+        <h4 class="mt-4">Salary Annexure</h4>
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Particulars</th>
+                    <th width="150">Monthly</th>
+                    <th width="150">Annual</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>Basic</td>
+                    <td><input asp-for="BasicMonthly" class="form-control salary" type="number" /></td>
+                    <td><input asp-for="BasicAnnual" class="form-control" readonly /></td>
+                </tr>
+
+                <tr>
+                    <td>HRA</td>
+                    <td><input asp-for="HRAMonthly" class="form-control salary" type="number" /></td>
+                    <td><input asp-for="HRAAnnual" class="form-control" readonly /></td>
+                </tr>
+
+                <tr>
+                    <td>Professional Pursuit Allowance</td>
+                    <td><input asp-for="PPAMonthly" class="form-control salary" type="number" /></td>
+                    <td><input asp-for="PPAAnnual" class="form-control" readonly /></td>
+                </tr>
+
+                <tr>
+                    <td>Functional Allowance</td>
+                    <td><input asp-for="FunctionalMonthly" class="form-control salary" type="number" /></td>
+                    <td><input asp-for="FunctionalAnnual" class="form-control" readonly /></td>
+                </tr>
+
+                <tr>
+                    <td>Special Allowance</td>
+                    <td><input asp-for="SpecialMonthly" class="form-control salary" type="number" /></td>
+                    <td><input asp-for="SpecialAnnual" class="form-control" readonly /></td>
+                </tr>
+
+                <tr class="table-light">
+                    <td><b>Gross Fixed (A)</b></td>
+                    <td><input asp-for="GrossMonthly" class="form-control" readonly /></td>
+                    <td><input asp-for="GrossAnnual" class="form-control" readonly /></td>
+                </tr>
+
+                <tr>
+                    <td>Provident Fund</td>
+                    <td><input asp-for="PFMonthly" class="form-control deduction" type="number" /></td>
+                    <td><input asp-for="PFAnnual" class="form-control" readonly /></td>
+                </tr>
+
+                <tr>
+                    <td>ESI</td>
+                    <td><input asp-for="ESIMonthly" class="form-control deduction" type="number" /></td>
+                    <td><input asp-for="ESIAnnual" class="form-control" readonly /></td>
+                </tr>
+
+                <tr class="table-light">
+                    <td><b>Total Deduction (B)</b></td>
+                    <td><input asp-for="DeductionMonthly" class="form-control" readonly /></td>
+                    <td><input asp-for="DeductionAnnual" class="form-control" readonly /></td>
+                </tr>
+
+                <tr class="table-success">
+                    <td><b>Take Home (A-B)</b></td>
+                    <td><input asp-for="TakeHomeMonthly" class="form-control" readonly /></td>
+                    <td><input asp-for="TakeHomeAnnual" class="form-control" readonly /></td>
+                </tr>
+
+            </tbody>
+        </table>
+
+        <br />
+        <button type="submit"
+                formaction="/InterviewEvaluation/AppointmentLetter"
+                class="btn btn-primary">
+            Preview
+        </button>
+
+        <button type="submit"
+                formaction="/InterviewEvaluation/SaveAppointmentTemplate"
+                class="btn btn-success">
+            Save Template
+        </button>
+
+    </form>
+
+</div>
+
+<script>
+
+    function calculate(){
+
+    let basic = Number(document.querySelector("[name='BasicMonthly']").value||0);
+    let hra = Number(document.querySelector("[name='HRAMonthly']").value||0);
+    let ppa = Number(document.querySelector("[name='PPAMonthly']").value||0);
+    let functional = Number(document.querySelector("[name='FunctionalMonthly']").value||0);
+    let special = Number(document.querySelector("[name='SpecialMonthly']").value||0);
+
+    let gross = basic + hra + ppa + functional + special;
+
+    document.querySelector("[name='GrossMonthly']").value = gross;
+    document.querySelector("[name='GrossAnnual']").value = gross * 12;
+
+    document.querySelector("[name='BasicAnnual']").value = basic*12;
+    document.querySelector("[name='HRAAnnual']").value = hra*12;
+    document.querySelector("[name='PPAAnnual']").value = ppa*12;
+    document.querySelector("[name='FunctionalAnnual']").value = functional*12;
+    document.querySelector("[name='SpecialAnnual']").value = special*12;
+
+    let pf = Number(document.querySelector("[name='PFMonthly']").value||0);
+    let esi = Number(document.querySelector("[name='ESIMonthly']").value||0);
+
+    let deduction = pf + esi;
+
+    document.querySelector("[name='DeductionMonthly']").value = deduction;
+    document.querySelector("[name='DeductionAnnual']").value = deduction * 12;
+
+    document.querySelector("[name='PFAnnual']").value = pf * 12;
+    document.querySelector("[name='ESIAnnual']").value = esi * 12;
+
+    let takehome = gross - deduction;
+
+    document.querySelector("[name='TakeHomeMonthly']").value = takehome;
+    document.querySelector("[name='TakeHomeAnnual']").value = takehome * 12;
+
+    }
+
+    document.querySelectorAll("input").forEach(x=>{
+    x.addEventListener("keyup",calculate);
+    });
+
+</script>
+
+
+@* @model HRMS2.ViewModels.OfferLetterVM
+
+<div class="alert alert-info">
+    Allowed Placeholders:
+    {CandidateName} {FirstName} {Position} {JoiningDate} {Date}
+    {Department} {Salary} {CompanyName}
+</div>
+
+<form method="post">
+
+    <input type="hidden" asp-for="CandidateName" />
+    <input type="hidden" asp-for="FirstName" />
+    <input type="hidden" asp-for="Position" />
+    <input type="hidden" asp-for="JoiningDate" />
+    <input type="hidden" asp-for="CompanyLogo" />
+
+    <label>Company Header</label>
+    <textarea asp-for="CompanyHeader" class="form-control" rows="3"></textarea>
+
+    <label>Title</label>
+    <input asp-for="Title" class="form-control" />
+
+    <label>Candidate Block</label>
+    <textarea asp-for="CandidateBlock"
+              class="form-control"
+              rows="4"
+              placeholder="Mr. {CandidateName}
+
+Sub: Appointment to the post of {Position}">
+</textarea>
+
+    <label>Opening Paragraph</label>
+    <textarea asp-for="Content"
+              class="form-control"
+              rows="6"
+              placeholder="Dear {FirstName},
+
+We are pleased to appoint you as {Position} in our company.
+You will join on {JoiningDate}.
+"></textarea>
+
+    <label>Terms & Conditions</label>
+    <textarea asp-for="DocumentList"
+              class="form-control"
+              rows="12"
+              placeholder="1) CTC:
+2) Reporting:
+3) Duties:
+4) Posting:
+5) Probation:
+"></textarea>
+
+    <label>Footer / Acceptance Block</label>
+    <textarea asp-for="FooterText"
+              class="form-control"
+              rows="6"
+              placeholder="For Company
+
+Human Resources
+Authorized Signatory">
+</textarea>
+
+    <label>Signature Block</label>
+    <textarea asp-for="SignatureBlock"
+              class="form-control"
+              rows="4"
+              placeholder="Signature:
+
+Name:
+Designation:
+Date Of Joining:
+Department:">
+</textarea>
+
+    <hr />
+
+    <h4>Salary Annexure Template</h4>
+
+    <textarea asp-for="SalaryTable"
+              class="form-control"
+              rows="18"
+              placeholder="Basic|{BasicMonthly}|{BasicAnnual}
+HRA|{HRAMonthly}|{HRAAnnual}
+Professional Pursuit Allowance|{PPAMonthly}|{PPAAnnual}
+Functional Allowance|{FunctionalMonthly}|{FunctionalAnnual}
+Special Allowance|{SpecialMonthly}|{SpecialAnnual}
+Gross Fixed (A)|{GrossMonthly}|{GrossAnnual}
+Provident Fund|{PFMonthly}|{PFAnnual}
+Employee state Insurance|{ESIMonthly}|{ESIAnnual}
+Leave Travel Allowance|{LTAMonthly}|{LTAAnnual}
+Leave Encashment|{LEMonthly}|{LEAnnual}
+Total Deductions (B)|{DeductionMonthly}|{DeductionAnnual}
+Performance based variable (C)|{VarMonthly}|{VarAnnual}
+Monthly CTC (D)|{CTCMonthly}|{CTCAnnual}
+Mediclaim|{MediclaimMonthly}|{MediclaimAnnual}
+Fuel reimbursement|{FuelMonthly}|{FuelAnnual}
+Gratuity|{GratuityMonthly}|{GratuityAnnual}
+Laptop|-|-
+Take Home (A-B)|{TakeHomeMonthly}|{TakeHomeAnnual}
+Cost to Company|{CTC}|{CTC}">
+</textarea>
+
+    <br />
+
+    <button type="submit"
+            formaction="/InterviewEvaluation/AppointmentLetter"
+            class="btn btn-primary">
+        Preview
+    </button>
+
+    <button type="submit"
+            formaction="/InterviewEvaluation/SaveAppointmentTemplate"
+            class="btn btn-success">
+        Save Template
+    </button>
+
+</form>
+
+ *@

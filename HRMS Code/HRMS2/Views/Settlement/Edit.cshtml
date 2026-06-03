@@ -1,0 +1,320 @@
+﻿@model HRMS2.Models.VacationSettlementModel
+
+
+<div class="container">
+    <h2>Edit Vacation Settlement</h2>
+
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Employee <span>*</span></label>
+                <select asp-for="EmpCode"
+                        asp-items="@(ViewBag.Employees as IEnumerable<SelectListItem>)"
+                        class="form-control select2"
+                        id="EmpCode">
+                    <option value="">-- Select Employee --</option>
+                </select>
+
+
+            </div>
+
+            <div class="form-group">
+                <label>Name</label>
+                <input id="EmpName" name="EmployeeName" class="form-control" value="@Model.EmployeeName" />
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Vacation Type</label>
+                <input asp-for="VacationType" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label>Actual Vacation Due Date</label>
+                <input asp-for="ActualDueDate" id="ActualDueDate" type="date" class="form-control" readonly />
+
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Vacation Settlement From<span>*</span></label>
+                <input asp-for="FromDate" id="FromDate" type="date" class="form-control" readonly />
+
+            </div>
+
+            <div class="form-group">
+                <label>Vacation Settlement To<span>*</span></label>
+                <input asp-for="ToDate" type="date" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label>Leave days<span>*</span></label>
+                <input asp-for="Leavedays" class="form-control" />
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Leave Salary</label>
+                <input asp-for="LeaveSalary" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label>Leave Salary Amount</label>
+                <input asp-for="LeaveSalaryAmount" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label>Ticket Charges</label>
+                <input asp-for="TicketCharges" class="form-control" />
+            </div>
+
+            <div class="form-group">
+                <label>Total</label>
+                <input asp-for="Total" class="form-control" />
+            </div>
+        </div>
+
+        <div class="form-group" style="width:100%">
+            <label>Remarks</label>
+            <textarea asp-for="Remarks" rows="4" class="form-control"></textarea>
+        </div>
+        <input type="hidden" id="EmployeeName" name="EmployeeName" />
+        <input type="hidden" id="CompanyId" name="CompanyId" />
+        <input type="hidden" id="LocationId" name="LocationId" />
+
+
+
+        <br />
+
+        <button type="submit" class="save-btn">Update</button>
+        <a asp-action="List" class="save-btn" style="margin-left:10px; background-color:#EC4899;">Back</a>
+
+    </form>
+</div>
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+                    var existingEmpCode = '@Model.EmpCode';
+
+        if (existingEmpCode) {
+            $('#EmpCode').val(existingEmpCode).trigger('change.select2');
+        }
+
+            console.log("✅ Settlement JS Loaded");
+
+            // ================= SELECT2 INIT =================
+            $('#EmpCode').select2({
+                width: '100%',
+                placeholder: '-- Select Employee --',
+                allowClear: true
+            });
+
+            // ================= EMPLOYEE CHANGE =================
+            $('#EmpCode').on('change', function () {
+
+                var empCode = $(this).val();
+                console.log("👉 Selected EmpCode:", empCode);
+
+                // RESET IF EMPTY
+                if (!empCode) {
+                    $('#EmpName').val('');
+                    $('#EmployeeName').val('');
+                    $('#CompanyId').val('');
+                    $('#LocationId').val('');
+                    $('#CategoryId').val('');
+                    $('#FromDate').val('');
+                    $('#ActualDueDate').val('');
+                    return;
+                }
+
+                // ================= EMPLOYEE DETAILS =================
+                $.ajax({
+                    url: '@Url.Action("GetEmployeeDetails", "Settlement")',
+                    type: 'GET',
+                    data: { empCode: empCode },
+                    success: function (data) {
+                        console.log("🧾 Employee Details:", data);
+
+                        if (!data) return;
+
+                        $('#EmpName').val(data.name);
+                        $('#EmployeeName').val(data.name);
+                        $('#CompanyId').val(data.company);
+                        $('#LocationId').val(data.location);
+                        $('#CategoryId').val(data.category);
+                    },
+                    error: function (err) {
+                        console.error("❌ Employee API Error", err);
+                    }
+                });
+
+                // ================= DOJ + LAST CREDIT DATE =================
+                $.ajax({
+                    url: '@Url.Action("GetSettlementDates", "Settlement")',
+                    type: 'GET',
+                    data: { empCode: empCode },
+                    success: function (data) {
+                        console.log("📅 Settlement Dates:", data);
+
+                        if (!data) return;
+
+                        if (data.doj) {
+                            $('#FromDate').val(data.doj);
+                        }
+
+                        if (data.lastCreditDate) {
+                            $('#ActualDueDate').val(data.lastCreditDate);
+                        }
+                    },
+                    error: function (err) {
+                        console.error("❌ Settlement Date API Error", err);
+                    }
+                });
+
+            });
+
+            // ================= LEAVE SALARY CALCULATION =================
+            const leaveSalary = $('#LeaveSalary');
+            const leaveSalaryAmount = $('#LeaveSalaryAmount');
+            const ticketCharges = $('#TicketCharges');
+            const total = $('#Total');
+
+            function calculateLeaveSalaryAmount() {
+                let formula = leaveSalary.val();
+
+                if (!formula) {
+                    leaveSalaryAmount.val('');
+                    calculateTotal();
+                    return;
+                }
+
+                try {
+                    let result = eval(formula); // example: 2100/30*15
+                    if (!isNaN(result)) {
+                        leaveSalaryAmount.val(result.toFixed(2));
+                    }
+                } catch (e) {
+                    leaveSalaryAmount.val('');
+                }
+
+                calculateTotal();
+            }
+
+            function calculateTotal() {
+                let salaryAmt = parseFloat(leaveSalaryAmount.val()) || 0;
+                let ticketAmt = parseFloat(ticketCharges.val()) || 0;
+                total.val((salaryAmt + ticketAmt).toFixed(2));
+            }
+
+            leaveSalary.on('input', calculateLeaveSalaryAmount);
+            ticketCharges.on('input', calculateTotal);
+
+        });
+    </script>
+}
+
+
+@* @section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+
+                const ddlEmp = document.getElementById("EmpCode");
+        const txtName = document.getElementById("EmpName");
+        const hidCompany = document.getElementById("CompanyId");
+        const hidLocation = document.getElementById("LocationId");
+        const hidCategory = document.getElementById("CategoryId");
+
+           ddlEmp.addEventListener("change", function () {
+            const code = this.value;
+
+            if (!code) {
+                txtName.value = "";
+                document.getElementById("EmployeeName").value = "";
+                hidCompany.value = "";
+                hidLocation.value = "";
+                hidCategory.value = "";
+                return;
+            }
+
+            const url = '@Url.Action("GetEmployee", "VacationRejoin")' + '?empCode=' + encodeURIComponent(code);
+
+            fetch(url)
+                .then(r => r.json())
+                .then(data => {
+                    if (!data) {
+                        alert("Employee not found");
+                        return;
+                    }
+
+                    txtName.value = data.name || "";
+                    document.getElementById("EmployeeName").value = data.name || "";
+
+                    hidCompany.value = data.company || 0;
+                    hidLocation.value = data.location || 0;
+                    hidCategory.value = data.category || 0;
+                })
+                .catch(err => {
+                    console.error("Fetch error", err);
+                    alert("Error fetching employee details.");
+                });
+        });
+
+              $('#EmpCode').select2({
+            width: '100%',
+            placeholder: '-- Select Employee --',
+            allowClear: true
+        });
+
+
+            const leaveSalary = document.getElementById("LeaveSalary");
+            const leaveSalaryAmount = document.getElementById("LeaveSalaryAmount");
+            const ticketCharges = document.getElementById("TicketCharges");
+            const total = document.getElementById("Total");
+
+            function calculateLeaveSalaryAmount() {
+                let formula = leaveSalary.value;
+
+                if (!formula) {
+                    leaveSalaryAmount.value = "";
+                    calculateTotal();
+                    return;
+                }
+
+                try {
+                    let result = eval(formula); 
+
+                    if (!isNaN(result)) {
+                        leaveSalaryAmount.value = result.toFixed(2);
+                    }
+                } catch (e) {
+                    leaveSalaryAmount.value = "";
+                }
+
+                calculateTotal();
+            }
+
+            function calculateTotal() {
+                let salaryAmt = parseFloat(leaveSalaryAmount.value) || 0;
+                let ticketAmt = parseFloat(ticketCharges.value) || 0;
+
+                total.value = (salaryAmt + ticketAmt).toFixed(2);
+            }
+
+            leaveSalary.addEventListener("input", calculateLeaveSalaryAmount);
+            ticketCharges.addEventListener("input", calculateTotal);
+
+        }); 
+    </script>
+
+ 
+    @if (TempData["Error"] != null)
+    {
+        <script>alert("@TempData["Error"]");</script>
+    }
+} *@

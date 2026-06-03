@@ -1,0 +1,283 @@
+﻿@model HRMS2.Models.NotificationRuleVM
+
+@{
+    ViewData["Title"] = "Create Rule";
+}
+
+<form asp-action="Create" method="post">
+
+    <partial name="_Form" />
+
+</form>
+
+@section Scripts {
+
+    <script>
+
+        $(document).ready(function () {
+
+            let rowIndex = 1;
+
+            // =====================================
+            // Add Row
+            // =====================================
+            $("#addRowBtn").click(function () {
+
+                // Copy DocumentType options
+                let docOptions = '';
+                $(".docType:first option").each(function () {
+                    docOptions += `<option value="${$(this).val()}">${$(this).text()}</option>`;
+                });
+
+                let row = `
+                <tr>
+
+                    <td><input name="Rules[${rowIndex}].RuleName" class="form-control" /></td>
+
+                    <td>
+                        <select name="Rules[${rowIndex}].DocumentType"
+                                class="form-control docType">
+                            ${docOptions}
+                        </select>
+                    </td>
+
+                    <td>
+                        <select name="Rules[${rowIndex}].RuleScope" class="form-control ruleScope">
+                            <option>All Status</option>
+                            <option>Status Specific</option>
+                        </select>
+                    </td>
+
+                    <td>
+                        <input type="hidden"
+                               name="Rules[${rowIndex}].Statuses"
+                               class="statusValue"
+                               value="" />
+
+                        <select class="form-control statusDropdown" multiple></select>
+                    </td>
+
+                    <td>
+                        <select name="Rules[${rowIndex}].RecipientType"
+                                class="form-control recipientType">
+                            <option value="">Select</option>
+                        </select>
+                    </td>
+
+                    <td>
+                        <select name="Rules[${rowIndex}].FrequencyType" class="form-control">
+                            <option>One-time</option>
+                            <option>Daily</option>
+                            <option>Weekly</option>
+                        </select>
+                    </td>
+
+                    <td><input name="Rules[${rowIndex}].IntervalValue" value="1" class="form-control" /></td>
+
+                    <td>
+                        <select name="Rules[${rowIndex}].IntervalUnit" class="form-control">
+                            <option>Hours</option>
+                        </select>
+                    </td>
+
+                    <td><input name="Rules[${rowIndex}].RepeatCount" value="1" class="form-control" /></td>
+
+                    <td><input name="Rules[${rowIndex}].DelayHours" value="0" class="form-control" /></td>
+
+                    <td><input name="Rules[${rowIndex}].Channels" value="System" class="form-control" /></td>
+
+                    <td>
+                        <input type="hidden" name="Rules[${rowIndex}].IsActive" value="false" />
+                        <input type="checkbox" name="Rules[${rowIndex}].IsActive" value="true" checked />
+                    </td>
+
+                    <td>
+                        <button type="button" class="btn btn-danger removeRow">Delete</button>
+                    </td>
+
+                </tr>`;
+
+                $("#notificationTable tbody").append(row);
+                rowIndex++;
+            });
+
+
+            // =====================================
+            // Delete Row
+            // =====================================
+            $(document).on("click", ".removeRow", function () {
+                $(this).closest("tr").remove();
+            });
+
+
+            // =====================================
+            // Company -> Location
+            // =====================================
+            $("#companyId").change(function () {
+
+                let companyId = $(this).val();
+
+                $("#locationId").empty();
+                $("#locationId").append('<option value="">-- Select Location --</option>');
+
+                if (companyId) {
+
+                    $.get('/NotificationSetup/GetLocationsByCompany',
+                        { companyId: companyId },
+                        function (data) {
+
+                            $.each(data, function (i, item) {
+                                $("#locationId").append(
+                                    `<option value="${item.value}">${item.text}</option>`
+                                );
+                            });
+
+                        });
+                }
+            });
+
+        });
+
+
+        // =====================================
+        // DocumentType -> Load Status + Recipient
+        // =====================================
+        $(document).on("change", ".docType", function () {
+
+            let row = $(this).closest("tr");
+
+            let documentTypeId = $(this).val();
+            let documentTypeText = $(this).find("option:selected").text();
+
+            let companyId = $("#companyId").val();
+            let locationId = $("#locationId").val();
+
+            let recipient = row.find(".recipientType");
+            let statusDropdown = row.find(".statusDropdown");
+            let hidden = row.find(".statusValue");
+
+            // VALIDATION
+            if (!documentTypeId || !companyId || !locationId) {
+                alert("Please select Company, Location and Document Type");
+                return;
+            }
+
+            // -------------------------------
+            // Load Recipient
+            // -------------------------------
+            recipient.empty().append('<option>Loading...</option>');
+
+            $.ajax({
+                url: '/NotificationSetup/GetRecipientTypes',
+                type: 'GET',
+                data: {
+                    documentTypeId: documentTypeId,
+                    companyId: companyId,
+                    locationId: locationId
+                },
+                success: function (data) {
+
+                    recipient.empty().append('<option value="">Select</option>');
+
+                    if (data.length === 0) {
+                        recipient.append('<option>No Data Found</option>');
+                    }
+
+                    $.each(data, function (i, item) {
+                        recipient.append(
+                            `<option value="${item.value}">${item.text}</option>`
+                        );
+                    });
+                }
+            });
+
+            // -------------------------------
+            // Load Status
+            // -------------------------------
+            statusDropdown.empty();
+
+            $.ajax({
+                url: '/NotificationSetup/GetStatuses',
+                type: 'GET',
+                data: { documentType: documentTypeText },
+                success: function (data) {
+
+                    $.each(data, function (i, item) {
+                        statusDropdown.append(`<option value="${item}">${item}</option>`);
+                    });
+
+                    // Apply RuleScope
+                    let scope = row.find(".ruleScope").val();
+
+                    if (scope === "All Status") {
+                        statusDropdown.find("option").prop("selected", true);
+                        hidden.val(data.join(","));
+                    } else {
+                        hidden.val("");
+                    }
+                }
+            });
+
+        });
+
+
+
+            // =====================================
+            // Rule Scope Change
+            // =====================================
+            $(document).on("change", ".ruleScope", function () {
+
+                let row = $(this).closest("tr");
+                let scope = $(this).val();
+
+                let dropdown = row.find(".statusDropdown");
+                let hidden = row.find(".statusValue");
+
+                dropdown.empty();
+
+                if (scope === "All Status") {
+
+                    dropdown.prop("multiple", true);
+
+                    dropdown.append(`
+                        <option value="Pending" selected>Pending</option>
+                        <option value="Approved" selected>Approved</option>
+                        <option value="Rejected" selected>Rejected</option>
+                    `);
+
+                    hidden.val("Pending,Approved,Rejected");
+                }
+                else {
+
+                    dropdown.prop("multiple", true);
+
+                    dropdown.append(`
+                        <option value="Pending">Pending</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Rejected">Rejected</option>
+                    `);
+
+                    hidden.val("");
+                }
+
+            });
+
+
+        // =====================================
+        // Manual Status Selection
+        // =====================================
+        $(document).on("change", ".statusDropdown", function () {
+
+            let vals = $(this).val();
+            let csv = vals ? vals.join(",") : "";
+
+            $(this).closest("td").find(".statusValue").val(csv);
+
+        });
+
+    </script>
+
+}
+
+
+

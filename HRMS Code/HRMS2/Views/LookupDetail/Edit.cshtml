@@ -1,0 +1,59 @@
+﻿@model HRMS2.Models.LookupDetail
+
+<link href="https://fonts.googleapis.com/css2?family=Lato&display=swap" rel="stylesheet">
+
+
+<div class="container">
+    <h2>Create Lookup Detail</h2>
+
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label for="RefLookupId">Lookup</label>
+                <select asp-for="RefLookupId" class="form-control" asp-items="ViewBag.Lookups">
+                    <option value="">-- Select Lookup --</option>
+                </select>
+                <span asp-validation-for="RefLookupId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="DetailCode">Detail Code <span>*</span></label>
+                <input asp-for="DetailCode" class="form-control" readonly />
+                <span asp-validation-for="DetailCode" class="text-danger"></span>
+            </div>
+
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="DetailName">Detail Name <span>*</span></label>
+                <input asp-for="DetailName" class="form-control" placeholder="Enter Detail Name" />
+                <span asp-validation-for="DetailName" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="DetailValue">Detail Value</label>
+                <input asp-for="DetailValue" class="form-control" placeholder="Enter Detail Value" />
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="DetailDesc">Description</label>
+                <textarea asp-for="DetailDesc" class="form-control" rows="2" placeholder="Description"></textarea>
+            </div>
+
+            <div class="form-group col-md-6 checkbox-row">
+                <label class="checkbox-group">
+                    <input asp-for="Status" type="checkbox" /> Active
+                </label>
+            </div>
+        </div>
+
+        <button type="submit" class="save-btn">Save</button>
+    </form>
+</div>
+

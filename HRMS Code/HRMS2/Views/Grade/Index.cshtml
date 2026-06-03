@@ -1,0 +1,218 @@
+﻿
+        @model HRMS2.ViewModels.GradeViewModel
+    @section Scripts {
+        <partial name="_ValidationScriptsPartial" />
+    }
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+
+        <div class="container">
+            <h2>Grade Master</h2>
+
+            <form asp-action="Index" method="post">
+                <input type="hidden" asp-for="GradeId" />
+
+                <div class="form-row">
+            <div class="form-group">
+                <label asp-for="CompanyId">Company <span>*</span></label>
+                <select asp-for="CompanyId" asp-items="Model.Companies" class="form-control">
+                    <option value="">-- Select Company --</option>
+                </select>
+                <span asp-validation-for="CompanyId" class="text-danger"></span>
+
+            </div>
+            <div class="form-group">
+                <label asp-for="LocationId">Location<span>*</span></label>
+                <select asp-for="LocationId" asp-items="Model.Locations" class="form-control">
+                    <option value="">-- Select Location --</option>
+                </select>
+                <span asp-validation-for="LocationId" class="text-danger"></span>
+
+            </div>
+              
+
+                </div>
+
+                <div class="form-row">
+                <div class="form-group">
+
+                <label>Designation<span>*</span></label>
+                <select asp-for="Ref_DesignationId"
+                        asp-items="Model.Designations"
+                        class="form-control">
+                    <option value="">-- Select Designation --</option>
+                </select>
+
+                <span asp-validation-for="Ref_DesignationId" class="text-danger"></span>
+
+               @*  <select asp-for="Ref_DesignationId" id="Ref_DesignationId" asp-items="Model.Designations" class="form-control"></select>
+                        <span asp-validation-for="Ref_DesignationId" id="errDesignation" class="text-danger"></span>
+                     *@
+
+                </div>
+                    <div class="form-group">
+                <label>Grade Code<span>*</span></label>
+                        <input asp-for="GradeCode" readonly class="form-control" />
+                    </div>
+                    
+                </div>
+
+                <div class="form-row">
+                <div class="form-group">
+                <label>Grade Name<span>*</span></label>
+                <input asp-for="GradeName" id="GradeName" class="form-control" />
+                <span asp-validation-for="GradeName" class="text-danger"></span>
+            </div>
+                    <div class="form-group">
+                <label>Grade Level<span>*</span></label>
+                <input asp-for="GradeLevel" id="GradeLevel" class="form-control" />
+                <span asp-validation-for="GradeLevel" class="text-danger"></span>
+            </div>
+            </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Description</label>
+                <textarea asp-for="Description" id="Description" class="form-control"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Is Active</label><br />
+
+                <label class="toggle-switch">
+                    <input asp-for="IsActive" type="checkbox" />
+                    <span class="toggle-slider"></span>
+                </label>
+            </div>
+               </div>
+
+             
+
+                <div class="form-row">
+                    <div class="form-group">
+                <label>From Date<span>*</span></label>
+                <input asp-for="FromDate" id="FromDate" type="date" class="form-control" />
+                <span asp-validation-for="FromDate" class="text-danger"></span>
+
+                    </div>
+                    <div class="form-group">
+                <label>To Date</label>
+                <input asp-for="ToDate"
+                       id="ToDate"
+                       type="date"
+                       class="form-control" />
+            
+                    </div>
+                </div>
+
+
+        <button type="submit" class="save-btn">
+            @(Model.GradeId > 0 ? "Update" : "Save")
+        </button>
+
+        @if (Model.GradeId == 0)
+        {
+            <button type="submit"
+                    name="actionType"
+                    value="save_more"
+                    class="save-btn"
+                    style="margin-left:10px;background:#EC4899;">
+                Save & More
+            </button>
+        }
+
+        <a asp-action="List" class="save-btn" style="margin-left:10px;">
+            Back
+        </a>
+
+
+            </form>
+        </div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+       
+    // function applyDateRules() {
+
+    //     const fromVal = $("#FromDate").val();
+    //     const toVal = $("#ToDate").val();
+    //     const isActive = $("#IsActive");
+
+    //     if (!fromVal) {
+    //         isActive.prop("checked", false);
+    //         return;
+    //     }
+
+    //     const fromDate = new Date(fromVal + "T00:00:00");
+    //     const toDate = toVal ? new Date(toVal + "T00:00:00") : null;
+
+    //     const today = new Date();
+    //     today.setHours(0,0,0,0);
+
+    //     // ❌ Invalid range
+    //     if (toDate && toDate < fromDate) {
+    //         Swal.fire({
+    //             icon: "error",
+    //             title: "Invalid Date",
+    //             text: "To Date must be greater than or equal to From Date."
+    //         });
+    //         $("#ToDate").val("");
+    //         isActive.prop("checked", false);
+    //         return;
+    //     }
+
+    //     // ✅ ACTIVE only if TODAY is inside date range
+    //     if (fromDate <= today && (!toDate || toDate >= today)) {
+    //         isActive.prop("checked", true);
+    //     } else {
+    //         isActive.prop("checked", false);
+    //     }
+    // }
+
+    // $(document).on("change", "#FromDate, #ToDate", applyDateRules);
+    // $(document).ready(applyDateRules);
+    
+    function applyFromDateRule() {
+        const fromVal = $("#FromDate").val();
+        const isActive = $("#IsActive");
+
+        // RULE: Active ONLY if From Date is entered
+        if (fromVal) {
+            isActive.prop("checked", true);
+        } else {
+            isActive.prop("checked", false);
+        }
+    }
+
+    // Apply rule when FromDate changes
+    $(document).on("change", "#FromDate", applyFromDateRule);
+
+    // Apply rule on page load (edit case)
+    $(document).ready(applyFromDateRule);
+
+
+
+
+    $(document).on("change", "#CompanyId", function () {
+        var companyId = $(this).val();
+
+        if (!companyId) {
+            $("#LocationId").html('<option value="">-- Select Location --</option>');
+            return;
+        }
+
+        $.get("/Grade/GetLocations", { companyId: companyId }, function (data) {
+            var ddl = $("#LocationId");
+            ddl.empty();
+            ddl.append('<option value="">-- Select Location --</option>');
+
+            $.each(data, function (i, loc) {
+                ddl.append('<option value="' + loc.value + '">' + loc.text + '</option>');
+            });
+        });
+    });
+
+</script>
+
+

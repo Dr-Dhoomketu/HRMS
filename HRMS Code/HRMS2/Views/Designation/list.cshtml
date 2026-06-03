@@ -1,0 +1,82 @@
+﻿@model IEnumerable<HRMS2.Models.DesignationMaster>
+
+@{
+	ViewData["Title"] = "Designations";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+	<div class="alert alert-success alert-dismissible fade show" role="alert">
+		@TempData["SuccessMessage"]
+		<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+	</div>
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+
+<div class="page-container">
+	<!-- Header -->
+	<div class="page-header">
+		<h2>Designations</h2>
+
+		@if (ViewBag.CanAdd)
+		{
+			<a asp-action="Index" class="btn-add">
+				+ Add Designation
+			</a>
+		}
+	</div>
+
+	<!-- Table -->
+	<div class="table-responsive">
+		<table class="table table-hover dataTableEnable" style="width:100%">
+			<thead>
+				<tr>
+					<th>Code</th>
+					<th>Name</th>
+					<th>Level</th>
+					<th>Company</th>
+					<th>Location</th>
+					<th>Description</th>
+					<th>Active</th>
+					<th>Actions</th>
+				</tr>
+			</thead>
+
+			<tbody>
+				@foreach (var item in Model)
+				{
+					<tr>
+						<td>@item.DesignationCode</td>
+						<td>@item.DesignationName</td>
+						<td>@item.Level</td>
+						<td>@item.Company?.CompanyName</td>
+						<td>@item.Location?.LocationName</td>
+						<td>@item.Description</td>
+
+						<td class="@(item.IsActive ? "status-active" : "status-inactive")">
+							@(item.IsActive ? "Active" : "Inactive")
+						</td>
+
+						<td class="table-actions">
+							@if (ViewBag.CanEdit)
+							{
+								<a asp-action="Index" asp-route-id="@item.DesigId" title="Edit">
+									<i data-feather="edit"></i>
+								</a>
+							}
+
+
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+</div>
+
+<script src="https://unpkg.com/feather-icons"></script>
+<script>
+	feather.replace();
+</script>

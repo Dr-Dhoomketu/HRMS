@@ -1,0 +1,84 @@
+﻿@model PayrollBreakupListVM
+@{
+	ViewData["Title"] = "Payroll Breakup Summary";
+}
+@if (TempData["SuccessMessage"] != null)
+{
+	<div class="alert alert-success alert-dismissible fade show" role="alert">
+		@TempData["SuccessMessage"]
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+	</div>
+}
+<style>
+	/* Add a style to make the table rows look clickable */
+	.clickable-row {
+		cursor: pointer;
+	}
+
+		.clickable-row:hover {
+			background-color: #f0f8ff !important; /* Light blue on hover */
+		}
+
+	#loader {
+		min-height: 120px;
+	}
+</style>
+
+<div class="container-xxl">
+	<form id="categoryForm">
+		<div class="page-header">
+			<h2 class="fw-bold">📈 Employee Payroll Breakup Summary</h2>
+			<div>
+				<button type="submit" id="export-btn" class="btn btn-outline-primary"><i class="bi bi-file-earmark-arrow-down"></i> Export Salary Breakup</button>
+				<button type="button" id="import-btn" class="btn btn-outline-primary"><i class="bi bi-file-earmark-arrow-up"></i> Import Salary Breakup</button>				
+				<a asp-controller="PayrollBreakup" asp-action="SalaryBreakup" class="btn btn-primary">+ Create New Breakup</a>
+			</div>
+		</div>
+		<div class="row row-cols-md-4 row-cols-sm-1">
+			<div class="col-md-3 mb-3">
+				<label for="companyId" class="form-label fw-semibold">Select Company</label>
+				<select id="companyId" class="form-select" required asp-items="ViewBag.Companies">
+					<option selected value="">Select Company</option>
+				</select>
+			</div>
+			<div class="col-md-3 mb-3">
+				<label for="locationId" class="form-label fw-semibold">Select Location</label>
+				<select id="locationId" class="form-select" required>
+					<option selected disabled value="">Select Location</option>
+				</select>
+			</div>
+			<div class="col-md-3 mb-3">
+				<label for="categoryId" class="form-label fw-semibold">Select Category</label>
+				<select id="categoryId" class="form-select" required>
+					<option selected disabled value="">Select Category</option>
+				</select>
+			</div>
+			<div class="col mb-3 m-auto">
+				<button type="submit" id="generate-btn" class="btn btn-primary">Load Data</button>
+			</div>
+		</div>
+	</form>
+	<div id="loader" class="text-center my-4 d-none">
+		<div class="spinner-border text-primary" role="status">
+			<span class="visually-hidden">Loading...</span>
+		</div>
+		<div class="mt-2 fw-semibold">Loading payroll data...</div>
+	</div>
+	<div class="table-responsive d-none" id="tableContainer">
+		<table id="empTable" class="dataTableEnable" style="width:100%">
+			<thead>
+				<tr>
+					<th>Employee Code</th>
+					<th>Employee Name</th>
+					<th>Gross</th>
+					<th>Action</th>
+				</tr>
+			</thead>
+			<tbody>
+			</tbody>
+		</table>
+	</div>
+</div>
+@section Scripts {
+	<script src="~/js/Payroll/payrollBreakupList.js"></script>
+}

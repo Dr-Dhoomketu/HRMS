@@ -1,0 +1,21 @@
+/* Tabler Icons — Self-hosted font (fixes CDN relative path issue) */
+@font-face {
+  font-family: 'tabler-icons';
+  font-style: normal;
+  font-weight: 400;
+  src: url('../fonts/tabler-icons.woff2') format('woff2'),
+       url('../fonts/tabler-icons.woff') format('woff'),
+       url('../fonts/tabler-icons.ttf') format('truetype');
+}
+
+.ti {
+  font-family: 'tabler-icons' !important;
+  speak: never;
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

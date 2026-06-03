@@ -1,0 +1,78 @@
+﻿@model HRMS2.Models.CorporateMaster
+
+<link href="https://fonts.googleapis.com/css2?family=Lato&display=swap" rel="stylesheet">
+@*  *@
+
+
+<style>
+    .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .checkbox-row {
+        display: flex;
+        gap: 30px;
+        flex-wrap: wrap;
+    }
+</style>
+
+<div class="container">
+    <h2>Add Corporate</h2>
+
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="CorporateCode">Corporate Code<span>*</span></label>
+                <input asp-for="CorporateCode" class="form-control" value="@ViewBag.NewCorporateCode" readonly />
+                <span asp-validation-for="CorporateCode" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="CorporateName">Corporate Name<span>*</span></label>
+                <input asp-for="CorporateName" class="form-control" />
+                <span asp-validation-for="CorporateName" class="text-danger"></span>
+            </div>
+            
+        </div>
+
+        <div class="form-row">
+
+            <div class="form-group col-md-6">
+                <label asp-for="CorporateLogo">Logo<span>*</span></label>
+                <input asp-for="CorporateLogo" type="file" class="form-control" />
+                <span asp-validation-for="CorporateLogo" class="text-danger"></span>
+            </div>
+            <div class="form-group col-md-6">
+                @* <label asp-for="CorporateName"></label>
+                <input asp-for="CorporateName" class="form-control" />
+                <span asp-validation-for="CorporateName" class="text-danger"></span> *@
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="FromDate">From Date<span>*</span></label>
+                <input asp-for="FromDate" type="date" class="form-control" />
+                <span asp-validation-for="FromDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="ToDate"></label>
+                <input asp-for="ToDate" type="date" class="form-control" disabled/>
+            </div>
+        </div>
+
+        <br />
+        <div class="checkbox-row">
+            <input asp-for="IsActive" class="form-check-input" checked/>
+            <label class="form-check-label" asp-for="IsActive"></label>
+        </div><br />
+
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </form>
+</div>

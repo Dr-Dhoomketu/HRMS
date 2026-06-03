@@ -1,0 +1,349 @@
+﻿@* @model HRMS2.Models.ExpenseAdvance
+
+<div class="container mt-4">
+    <h2 class="mb-4">Expense Advance</h2>
+
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+        <input asp-for="Id" type="hidden" />
+
+        <div class="row">
+
+           
+
+            <!-- Employee Dropdown -->
+            <div class="col-md-6 mb-3">
+                <label>Employee</label>
+
+                <select asp-for="EmpId"
+                        class="form-control"
+                        id="ddlEmployee"
+                        asp-items="ViewBag.Employees">
+                    <option value="">-- Select Employee --</option>
+                </select>
+            </div>
+
+            <!-- Designation -->
+            <div class="col-md-6 mb-3">
+                <label>Designation</label>
+                <input asp-for="Designation" type="hidden" id="designationId" />
+                <input type="text" id="txtDesignation" class="form-control"
+                       value="@ViewBag.DesignationName" readonly />
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label>City Category</label>
+
+                <select asp-for="CityCategory" class="form-control">
+                    <option value="">-- Select Category --</option>
+                    <option value="1">Metro</option>
+                    <option value="2">Urban</option>
+                    <option value="3">Rural</option>
+                    <option value="4">Local</option>
+                </select>
+                <span asp-validation-for="CityCategory" class="text-danger"></span>
+            </div>
+
+            <!-- Requested Amount -->
+            <div class="col-md-6 mb-3">
+                <label>Requested Amount</label>
+                <input asp-for="RequestedAmount" type="number" step="0.01" class="form-control" required />
+            </div>
+
+        
+            <div class="col-md-6 mb-3">
+                <label>Applied Date</label>
+                <input asp-for="AppliedDate" type="date" class="form-control" />
+                <span asp-validation-for="AppliedDate" class="text-danger"></span>
+            </div>
+            <!-- Buttons -->
+            <div class="col-md-12 d-flex justify-content-between">
+                <a asp-action="List" class="btn btn-secondary">Back</a>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+<!-- Select2 (Optional but recommended like Leave Apply) -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0/dist/js/select2.min.js"></script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+                   $(document).ready(function () {
+
+            $('#ddlEmployee').select2({
+                width: '100%'
+            });
+
+            function loadEmployeeDetails(empId) {
+                if (!empId) {
+                    $('#txtDesignation').val('');
+                    $('#designationId').val('');
+                    return;
+                }
+
+                $.get('/ExpenseAdvance/GetEmployeeDetails', { empId: empId }, function (data) {
+                    if (!data) return;
+
+                    $('#txtDesignation').val(data.designationName);
+                    $('#designationId').val(data.designationId);
+                });
+            }
+
+            // 🔥 CHANGE EVENT
+            $('#ddlEmployee').on('change', function () {
+                loadEmployeeDetails($(this).val());
+            });
+
+            // 🔥 FORCE LOAD FOR EDIT (IMPORTANT)
+            setTimeout(function () {
+                var empId = $('#ddlEmployee').val();
+                if (empId) {
+                    loadEmployeeDetails(empId);
+                }
+            }, 300); // delay ensures select2 is ready
+        });
+    </script>
+} *@
+@model HRMS2.Models.ExpenseAdvance
+
+@{
+    ViewData["Title"] = "Expense Advance";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<style>
+    :root {
+        --primary-indigo: #4f46e5;
+        --text-main: #1e293b;
+        --text-muted: #64748b;
+        --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    body {
+        background-color: #f8f9fa;
+        font-family: 'Inter', sans-serif;
+        color: #334155;
+    }
+
+    .form-container {
+        max-width: 900px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .page-header {
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+        .page-header h3 {
+            font-weight: 600;
+            margin: 0;
+            color: var(--text-main);
+        }
+
+    .bg-icon-box {
+        background-color: var(--primary-indigo);
+        color: white;
+        padding: 10px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: var(--card-shadow);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+    }
+
+    .card-header {
+        background-color: #fff;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 1rem 1.5rem;
+        font-weight: 600;
+        color: var(--text-main);
+    }
+
+    .form-label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        margin-bottom: 0.4rem;
+    }
+
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        padding: 0.55rem 0.75rem;
+        font-size: 0.9rem;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+    .btn {
+        border-radius: 8px;
+        font-weight: 500;
+        padding: 0.6rem 1.5rem;
+        transition: all 0.2s;
+    }
+
+    .btn-primary {
+        background-color: var(--primary-indigo);
+        border: none;
+    }
+
+        .btn-primary:hover {
+            background-color: #4338ca;
+            transform: translateY(-1px);
+        }
+
+    .select2-container--default .select2-selection--single {
+        border-radius: 8px !important;
+        border: 1px solid #d1d5db !important;
+        height: 40px !important;
+    }
+</style>
+
+<div class="form-container">
+    <div class="page-header">
+        <div class="bg-icon-box">
+            <i class="fa fa-hand-holding-dollar fa-lg"></i>
+        </div>
+        <h3>Expense Advance</h3>
+    </div>
+
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+        <input asp-for="Id" type="hidden" />
+
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-user-tie me-2 text-primary"></i> Requester Details
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Employee</label>
+                        <select asp-for="EmpId"
+                                class="form-select select2"
+                                id="ddlEmployee"
+                                asp-items="ViewBag.Employees">
+                            <option value="">-- Select Employee --</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Designation</label>
+                        <input asp-for="Designation" type="hidden" id="designationId" />
+                        <input type="text" id="txtDesignation" class="form-control bg-light"
+                               value="@ViewBag.DesignationName" readonly />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-file-invoice-dollar me-2 text-primary"></i> Advance Request Information
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">City Category</label>
+                        <select asp-for="CityCategory" class="form-select">
+                            <option value="">-- Select Category --</option>
+                            <option value="1">Metro</option>
+                            <option value="2">Urban</option>
+                            <option value="3">Rural</option>
+                            <option value="4">Local</option>
+                        </select>
+                        <span asp-validation-for="CityCategory" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Requested Amount</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">₹</span>
+                            <input asp-for="RequestedAmount" type="number" step="0.01" class="form-control border-start-0" required />
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Applied Date</label>
+                        <input asp-for="AppliedDate" type="date" class="form-control" />
+                        <span asp-validation-for="AppliedDate" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center">
+            <a asp-action="Index" class="btn btn-outline-secondary">
+                <i class="fa fa-arrow-left me-1"></i> Back to List
+            </a>
+            <button type="submit" class="btn btn-primary shadow-sm">
+                <i class="fa fa-save me-1"></i> Save Request
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // Initialize Select2 with modern styling
+            $('#ddlEmployee').select2({
+                width: '100%',
+                placeholder: "-- Select Employee --"
+            });
+
+            function loadEmployeeDetails(empId) {
+                if (!empId) {
+                    $('#txtDesignation').val('');
+                    $('#designationId').val('');
+                    return;
+                }
+
+                $.get('/ExpenseAdvance/GetEmployeeDetails', { empId: empId }, function (data) {
+                    if (!data) return;
+                    $('#txtDesignation').val(data.designationName);
+                    $('#designationId').val(data.designationId);
+                });
+            }
+
+            // Change event
+            $('#ddlEmployee').on('change', function () {
+                loadEmployeeDetails($(this).val());
+            });
+
+            // Force load for Edit mode
+            setTimeout(function () {
+                var empId = $('#ddlEmployee').val();
+                if (empId) {
+                    loadEmployeeDetails(empId);
+                }
+            }, 300);
+        });
+    </script>
+}

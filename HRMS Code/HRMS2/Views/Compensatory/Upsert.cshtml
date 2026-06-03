@@ -1,0 +1,652 @@
+﻿@model HRMS2.Models.Compensatory
+
+<style>
+    .form-row {
+        margin-bottom: 0px;
+    }
+</style>
+
+<div class="container" style="font-family: 'Lato', sans-serif;">
+    <h2>COF Request</h2>
+
+    <form asp-action="Upsert" method="post">
+
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>Employee</label>
+                @if ((ViewBag.ReportingEmployees == null || !((List<SelectListItem>)ViewBag.ReportingEmployees).Any()) && (ViewBag.CurrentEmployee != null))
+                {
+                    <div class="form-control-plaintext">
+                        @ViewBag.CurrentEmployee.FirstName @ViewBag.CurrentEmployee.LastName
+                    </div>
+
+                    <input asp-for="EmployeeCode" id="EmployeeCode" class="form-control" readonly value="@ViewBag.CurrentEmployee.EmployeeCode" />
+                }
+                else
+                {
+                    <select asp-for="EmployeeCode" id="EmployeeCode"
+                            class="form-control select2"
+                            asp-items="(IEnumerable<SelectListItem>)ViewBag.ReportingEmployees">
+                        <option value="">-- Select Employee --</option>
+                    </select>
+                }
+            </div>
+
+
+        </div>
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <div class="col-md-6">
+                    <label asp-for="LeaveTypeID">Leave Type</label>
+                    <select asp-for="LeaveTypeID" class="form-control" asp-items="ViewBag.LeaveTypes" readonly>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group col-md-6">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="FromDate"></label>
+                <input asp-for="FromDate" type="datetime-local" class="form-control" />
+                <span asp-validation-for="FromDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="ToDate"></label>
+                <input asp-for="ToDate" type="datetime-local" class="form-control" />
+                <span asp-validation-for="ToDate" class="text-danger"></span>
+            </div>
+        </div>
+
+
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <input asp-for="ActualHours" type="hidden" />
+                <input asp-for="HalfDay" type="hidden" />
+                <input asp-for="FullDay" type="hidden" />
+                <div><label id="MinimumHoursLabel">Minimum Hours to apply request: <span class="labelValue"></span></label></div>
+                <div><label id="MaximumHoursLabel">Maximum Hours allowed: <span class="labelValue"></span></label></div>
+                <div><label id="HalfDayLabel">Half Day: <span class="labelValue"></span></label></div>
+                <div><label id="FullDayLabel">Full Day: <span class="labelValue"></span></label></div>
+                <div><label id="HourSlabsLabel">Hour Slabs: <span class="labelValue"></span></label></div>
+            </div>
+        </div>
+
+
+        <div id="attendanceContainer" class="form-row">
+            <table class="table table-bordered" id="attendanceTable">
+                <thead style="background:#ddd;">
+                    <tr>
+                        <th colspan="2">Attendance</th>
+                        <th>In</th>
+                        <th>Out</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-12">
+                <label asp-for="Purpose"></label>
+                <textarea asp-for="Purpose" maxlength="500" rows="4"></textarea>
+                <span asp-validation-for="Purpose" class="text-danger"></span>
+            </div>
+        </div>
+
+
+        <div class="form-row mt-3">
+            <div class="form-group col-md-3"></div>
+
+            <div class="form-group col-md-3">
+                <button type="submit" class="btn btn-primary">Submit</button>
+            </div>
+
+            <div class="form-group col-md-3">
+                <label>Status: @Model.Status</label>
+            </div>
+        </div>
+
+    </form>
+</div>
+
+
+@section Scripts {
+
+    <script>
+        function normalizeDate(input) {
+            if (!input) return "";
+
+            // Case 1 → "2025-10-10T00:00" or "2025-10-10"
+            if (input.includes("-") && input.indexOf("-") === 4) {
+                return input.split("T")[0]; // already yyyy-mm-dd
+            }
+
+            // Case 2 → "10-10-2025"
+            if (input.includes("-")) {
+                let p = input.split("-");
+                // format dd-mm-yyyy → yyyy-mm-dd
+                if (p[0].length === 2 && p[1].length === 2 && p[2].length === 4) {
+                    return `${p[2]}-${p[1]}-${p[0]}`;
+                }
+            }
+
+            // fallback
+            return input;
+        }
+
+        // 🔹 NEW: enforce that ToDate is within [FromDate, FromDate + 24h]
+        function enforce24HourRange() {
+            let fromVal = $("#FromDate").val();
+            let toVal = $("#ToDate").val();
+
+            if (!fromVal) {
+                // if from is empty, don't enforce anything
+                return;
+            }
+
+            // if ToDate is empty, default it to FromDate
+            if (!toVal) {
+                $("#ToDate").val(fromVal);
+                return;
+            }
+
+            // parse as Date (supports "yyyy-mm-dd" and "yyyy-mm-ddTHH:mm")
+            let from = new Date(fromVal);
+            let to = new Date(toVal);
+
+            if (isNaN(from.getTime()) || isNaN(to.getTime())) {
+                return;
+            }
+
+            // max allowed ToDate = FromDate + 24 hours
+            const maxTo = new Date(from.getTime() + 24 * 60 * 60 * 1000);
+
+            // if ToDate is before FromDate OR beyond +24h, clamp to FromDate
+            if (to < from || to > maxTo) {
+                $("#ToDate").val(fromVal);
+            }
+        }
+
+        function loadPolicyValue() {
+
+            let empCode = $("#EmployeeCode").val();
+            let fromDate = $("#FromDate").val();
+            let toDate = $("#ToDate").val();
+
+            if (!empCode || !fromDate || !toDate)
+                return;
+
+            $.ajax({
+                url: "/PolicyMaster/GetRequestDetailsByPolicy",
+                type: "GET",
+                data: {
+                    attType: "COF",
+                    empCode: empCode,
+                    fromDate: fromDate,
+                    toDate: toDate
+                },
+                success: function (res) {
+
+                    if (!res.success || !res.data) {
+                        resetPolicyLabelsAndDays();
+                        return;
+                    }
+
+                    var policy = res.data;
+                    var minHours = policy.minimumHoursToApply ?? policy.MinimumHoursToApply ?? 0;
+                    var maxHours = policy.maximumHoursAllowed ?? policy.MaximumHoursAllowed ?? 0;
+                    var value = policy.value ?? policy.Value ?? 0;
+
+                    var valueNum = parseFloat(value) || 0;
+
+
+                    $("#HalfDay").val(0);
+                    $("#FullDay").val(0);
+
+                    if (valueNum === 0.5) {
+                        $("#HalfDay").val(1);
+                    } else if (valueNum === 1) {
+                        $("#FullDay").val(1);
+                    }
+
+
+                    updateHalfFullLabels(
+                        "#HalfDay",
+                        "#FullDay",
+                        "#HalfDayLabel",
+                        "#FullDayLabel",
+                        $("#HalfDay").val(),
+                        $("#FullDay").val()
+                    );
+
+
+                    updatePolicyLabels(
+                        "#MinimumHoursLabel",
+                        "#MaximumHoursLabel",
+                        "#HourSlabsLabel",
+                        minHours,
+                        maxHours,
+                        valueNum
+                    );
+                }
+            });
+        }
+
+        function loadAttendance() {
+            let empCode = $("#EmployeeCode").val();
+            let fromDate = $("#FromDate").val();
+            let toDate = $("#ToDate").val();
+
+            if (!empCode) return;
+
+            $.ajax({
+                url: "/LocalAttendanceReport/LoadAttendanceJson",
+                type: "GET",
+                data: {
+                    attType: "compensatory",
+                    empCode: empCode,
+                    fromDate: fromDate,
+                    toDate: toDate
+                },
+                success: function (res) {
+                    if (!res.success) return;
+
+                    let tbody = $("#attendanceTable tbody");
+                    tbody.empty();
+
+                    if (!res.success || res.data.length === 0) {
+                        $("#attendanceContainer").hide();
+                        return;
+                    }
+
+                    let fDateNorm = normalizeDate(fromDate);
+                    let tDateNorm = normalizeDate(toDate);
+
+                    res.data.forEach(row => {
+
+                        let rowDateNorm = normalizeDate(row.date);
+
+                        let fromToDate = "";
+                        if (rowDateNorm === fDateNorm) {
+                            fromToDate = "From Date";
+                        }
+                        else if (rowDateNorm === tDateNorm) {
+                            fromToDate = "To Date";
+                        }
+                        else {
+                            fromToDate = row.date;
+                        }
+
+                        tbody.append(`
+                                    <tr>
+                                        <td>${fromToDate}</td>
+                                        <td>${row.date}</td>
+                                        <td>${row.inTime}</td>
+                                        <td>${row.outTime}</td>
+                                    </tr>
+                                `);
+                    });
+
+                    $("#attendanceContainer").show();
+                }
+            });
+        }
+
+        $(document).ready(function () {
+            $("#attendanceContainer").hide();
+            $('.select2').select2({
+                placeholder: "-- Select Employee --",
+                allowClear: true,
+                width: '100%'
+            });
+
+
+
+            $("#FromDate, #ToDate, #EmployeeCode").on("change", function () {
+                enforce24HourRange();
+                loadPolicyValue();
+                loadAttendance();
+            });
+
+            enforce24HourRange();
+            loadPolicyValue();
+            loadAttendance();
+        });
+
+    </script>
+    <partial name="_ValidationScriptsPartial" />
+}
+
+
+
+
+@* @model HRMS2.Models.Compensatory
+
+<style>
+    .form-row {
+        margin-bottom: 0px;
+    }
+</style>
+
+<div class="container" style="font-family: 'Lato', sans-serif;">
+    <h2>COF Request</h2>
+
+    <form asp-action="Upsert" method="post">
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>Employee</label>
+
+                @if ((ViewBag.ReportingEmployees == null || !((List<SelectListItem>)ViewBag.ReportingEmployees).Any())
+                                && (ViewBag.CurrentEmployee != null))
+                {
+                    <!-- Show EmployeeCode - Name -->
+                    <input type="text"
+                           class="form-control"
+                           readonly
+                           value="@($"{ViewBag.CurrentEmployee.EmployeeCode} - {ViewBag.CurrentEmployee.FirstName} {ViewBag.CurrentEmployee.LastName}")" />
+
+                    <!-- Hidden field for saving EmployeeId -->
+                    <input type="hidden" asp-for="EmployeeId" value="@ViewBag.CurrentEmployee.Id" />
+                    <input type="hidden" id="EmployeeCode" value="@ViewBag.CurrentEmployee.EmployeeCode" />
+                }
+                else
+                {
+                    <select asp-for="EmployeeId"
+                            class="form-control employeeSelect2"
+                            asp-items="(IEnumerable<SelectListItem>)ViewBag.ReportingEmployees">
+                        <option value="">-- Select Employee --</option>
+                    </select>
+                }
+
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <div class="col-md-6">
+                    <label asp-for="LeaveTypeID">Leave Type</label>
+                    <select asp-for="LeaveTypeID" class="form-control" asp-items="ViewBag.LeaveTypes" readonly>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group col-md-6">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="FromDate"></label>
+                <input asp-for="FromDate" type="datetime-local" id="FromDate" class="form-control" />
+                <span asp-validation-for="FromDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="ToDate"></label>
+                <input asp-for="ToDate" type="datetime-local" id="ToDate" class="form-control" />
+                <span asp-validation-for="ToDate" class="text-danger"></span>
+            </div>
+        </div>
+
+
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <input asp-for="ActualHours" type="hidden" />
+                <input asp-for="HalfDay" type="hidden" />
+                <input asp-for="FullDay" type="hidden" />
+                <div><label id="MinimumHoursLabel">Minimum Hours to apply request: <span class="labelValue"></span></label></div>
+                <div><label id="MaximumHoursLabel">Maximum Hours allowed: <span class="labelValue"></span></label></div>
+                <div><label id="HalfDayLabel">Half Day: <span class="labelValue"></span></label></div>
+                <div><label id="FullDayLabel">Full Day: <span class="labelValue"></span></label></div>
+                <div><label id="HourSlabsLabel">Hour Slabs: <span class="labelValue"></span></label></div>
+            </div>
+        </div>
+
+
+        <div id="attendanceContainer" class="form-row">
+            <table class="table table-bordered" id="attendanceTable">
+                <thead style="background:#ddd;">
+                    <tr>
+                        <th colspan="2">Attendance</th>
+                        <th>In</th>
+                        <th>Out</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-12">
+                <label asp-for="Purpose"></label>
+                <textarea asp-for="Purpose" maxlength="500" rows="4"></textarea>
+                <span asp-validation-for="Purpose" class="text-danger"></span>
+            </div>
+        </div>
+
+
+        <div class="form-row mt-3">
+            <div class="form-group col-md-3"></div>
+
+            <div class="form-group col-md-3">
+                <button type="submit" class="btn btn-primary">Submit</button>
+            </div>
+
+            <div class="form-group col-md-3">
+                <label>Status: @Model.Status</label>
+            </div>
+        </div>
+
+    </form>
+</div>
+
+
+@section Scripts {
+
+    <script>
+        function normalizeDate(input) {
+            if (!input) return "";
+
+            // Case 1 → "2025-10-10T00:00" or "2025-10-10"
+            if (input.includes("-") && input.indexOf("-") === 4) {
+                return input.split("T")[0]; // already yyyy-mm-dd
+            }
+
+            // Case 2 → "10-10-2025"
+            if (input.includes("-")) {
+                let p = input.split("-");
+                // format dd-mm-yyyy → yyyy-mm-dd
+                if (p[0].length === 2 && p[1].length === 2 && p[2].length === 4) {
+                    return `${p[2]}-${p[1]}-${p[0]}`;
+                }
+            }
+
+            // fallback
+            return input;
+        }
+
+        // 🔹 NEW: enforce that ToDate is within [FromDate, FromDate + 24h]
+        function enforce24HourRange() {
+            let fromVal = $("#FromDate").val();
+            let toVal = $("#ToDate").val();
+
+            if (!fromVal) {
+                // if from is empty, don't enforce anything
+                return;
+            }
+
+            // if ToDate is empty, default it to FromDate
+            if (!toVal) {
+                $("#ToDate").val(fromVal);
+                return;
+            }
+
+            // parse as Date (supports "yyyy-mm-dd" and "yyyy-mm-ddTHH:mm")
+            let from = new Date(fromVal);
+            let to = new Date(toVal);
+
+            if (isNaN(from.getTime()) || isNaN(to.getTime())) {
+                return;
+            }
+
+            // max allowed ToDate = FromDate + 24 hours
+            const maxTo = new Date(from.getTime() + 24 * 60 * 60 * 1000);
+
+            // if ToDate is before FromDate OR beyond +24h, clamp to FromDate
+            if (to < from || to > maxTo) {
+                $("#ToDate").val(fromVal);
+            }
+        }
+
+        function loadPolicyValue() {
+
+            let empCode = $("#EmployeeCode").val();
+            let fromDate = $("#FromDate").val();
+            let toDate = $("#ToDate").val();
+
+            if (!empCode || !fromDate || !toDate)
+                return;
+
+            $.ajax({
+                url: "/PolicyMaster/GetRequestDetailsByPolicy",
+                type: "GET",
+                data: {
+                    attType: "COF",
+                    empCode: empCode,
+                    fromDate: fromDate,
+                    toDate: toDate
+                },
+                success: function (res) {
+
+                    if (!res.success || !res.data) {
+                        resetPolicyLabelsAndDays();
+                        return;
+                    }
+
+                    var policy = res.data;
+                    var minHours = policy.minimumHoursToApply ?? policy.MinimumHoursToApply ?? 0;
+                    var maxHours = policy.maximumHoursAllowed ?? policy.MaximumHoursAllowed ?? 0;
+                    var value = policy.value ?? policy.Value ?? 0;
+
+                    var valueNum = parseFloat(value) || 0;
+
+
+                    $("#HalfDay").val(0);
+                    $("#FullDay").val(0);
+
+                    if (valueNum === 0.5) {
+                        $("#HalfDay").val(1);
+                    } else if (valueNum === 1) {
+                        $("#FullDay").val(1);
+                    }
+
+
+                    updateHalfFullLabels(
+                        "#HalfDay",
+                        "#FullDay",
+                        "#HalfDayLabel",
+                        "#FullDayLabel",
+                        $("#HalfDay").val(),
+                        $("#FullDay").val()
+                    );
+
+
+                    updatePolicyLabels(
+                        "#MinimumHoursLabel",
+                        "#MaximumHoursLabel",
+                        "#HourSlabsLabel",
+                        minHours,
+                        maxHours,
+                        valueNum
+                    );
+                }
+            });
+        }
+
+        function loadAttendance() {
+            let empCode = $("#EmployeeCode").val();
+            let fromDate = $("#FromDate").val();
+            let toDate = $("#ToDate").val();
+
+            if (!empCode) return;
+
+            $.ajax({
+                url: "/LocalAttendanceReport/LoadAttendanceJson",
+                type: "GET",
+                data: {
+                    attType: "compensatory",
+                    empCode: empCode,
+                    fromDate: fromDate,
+                    toDate: toDate
+                },
+                success: function (res) {
+                    if (!res.success) return;
+
+                    let tbody = $("#attendanceTable tbody");
+                    tbody.empty();
+
+                    if (!res.success || res.data.length === 0) {
+                        $("#attendanceContainer").hide();
+                        return;
+                    }
+
+                    let fDateNorm = normalizeDate(fromDate);
+                    let tDateNorm = normalizeDate(toDate);
+
+                    res.data.forEach(row => {
+
+                        let rowDateNorm = normalizeDate(row.date);
+
+                        let fromToDate = "";
+                        if (rowDateNorm === fDateNorm) {
+                            fromToDate = "From Date";
+                        }
+                        else if (rowDateNorm === tDateNorm) {
+                            fromToDate = "To Date";
+                        }
+                        else {
+                            fromToDate = row.date;
+                        }
+
+                        tbody.append(`
+                                    <tr>
+                                        <td>${fromToDate}</td>
+                                        <td>${row.date}</td>
+                                        <td>${row.inTime}</td>
+                                        <td>${row.outTime}</td>
+                                    </tr>
+                                `);
+                    });
+
+                    $("#attendanceContainer").show();
+                }
+            });
+        }
+
+        $(document).ready(function () {
+            $("#attendanceContainer").hide();
+            $('.select2').select2({
+                placeholder: "-- Select Employee --",
+                allowClear: true,
+                width: '100%'
+            });
+
+            $("#FromDate, #ToDate, #EmployeeCode").on("change", function () {
+                enforce24HourRange();
+                loadPolicyValue();
+                loadAttendance();
+            });
+
+            enforce24HourRange();
+            loadPolicyValue();
+            loadAttendance();
+        });
+
+    </script>
+    <partial name="_ValidationScriptsPartial" />
+}
+
+ *@

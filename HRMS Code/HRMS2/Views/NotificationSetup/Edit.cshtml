@@ -1,0 +1,17 @@
+﻿<!-- Views/NotificationSetup/Edit.cshtml -->
+@model HRMS2.Models.NotificationRuleVM
+
+@{
+    ViewData["Title"] = "Edit Rule";
+}
+
+<h2>Edit Notification Rule</h2>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="RuleId" />
+    <input type="hidden" asp-for="CreatedBy" />
+    <input type="hidden" asp-for="CreatedDate" />
+
+    <partial name="_Form" />
+</form>

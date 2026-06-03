@@ -1,0 +1,265 @@
+﻿@* @model System.Data.DataTable
+
+@{
+    ViewData["Title"] = "GOSI Payroll Reconciliation Report";
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="container mt-4">
+
+    <h2 class="mb-3">GOSI Payroll Reconciliation Report</h2>
+
+    <!-- ================= FILTER ================= -->
+    <form method="get" class="row g-3 mb-3">
+
+        <div class="col-md-2">
+            <label>Month</label>
+            <select name="month" class="form-control" required>
+                <option value="">--Select--</option>
+                @for (int m = 1; m <= 12; m++)
+                {
+                    <option value="@m" selected="@(ViewBag.Month == m)">
+                        @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label>Year</label>
+            <select name="year" class="form-control">
+                <option value="">-- All Years --</option>
+                @for (int y = DateTime.Now.Year - 5; y <= DateTime.Now.Year + 1; y++)
+                {
+                    <option value="@y"
+                            selected="@(Context.Request.Query["year"] == y.ToString())">
+                        @y
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label>Company</label>
+            <select name="companyId" class="form-control">
+                <option value="">-- All Companies --</option>
+                @foreach (System.Data.DataRow r in ViewBag.Companies.Rows)
+                {
+                    <option value="@r["CompanyID"]"
+                            selected="@(Context.Request.Query["companyId"] == r["CompanyID"].ToString())">
+                        @r["CompanyName"]
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label>Location</label>
+            <select name="locationId" class="form-control">
+                <option value="">-- All Locations --</option>
+                @foreach (System.Data.DataRow r in ViewBag.Locations.Rows)
+                {
+                    <option value="@r["LocationID"]"
+                            selected="@(Context.Request.Query["locationId"] == r["LocationID"].ToString())">
+                        @r["LocationName"]
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary me-2">Filter</button>
+            <a asp-action="Index" class="btn btn-secondary">Reset</a>
+        </div>
+        <div class="col-md-2">
+            <label></label><br />
+            <a asp-action="ExportGOSIPayrollReconciliationReport"
+               asp-route-month="@Context.Request.Query["month"]"
+               asp-route-year="@Context.Request.Query["year"]"
+               asp-route-companyId="@Context.Request.Query["companyId"]"
+               asp-route-locationId="@Context.Request.Query["locationId"]"
+               class="btn btn-success">
+                Export to Excel
+            </a>
+        </div>
+        
+
+
+    </form>
+
+    <!-- ================= GRID ================= -->
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Employee ID</th>
+                <th>Employee Name</th>
+                <th class="text-end">Payroll Salary</th>
+                <th class="text-end">GOSI Salary</th>
+                <th class="text-end">Difference Amount</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Rows.Count > 0)
+            {
+                foreach (System.Data.DataRow row in Model.Rows)
+                {
+                    <tr>
+                        <td>@row["Employee ID"]</td>
+                        <td>@row["Employee Name"]</td>
+                        <td class="text-end">@Convert.ToDecimal(row["Payroll Salary"]).ToString("N2")</td>
+                        <td class="text-end">@Convert.ToDecimal(row["GOSI Salary"]).ToString("N2")</td>
+                        <td class="text-end">@Convert.ToDecimal(row["Difference Amount"]).ToString("N2")</td>
+                        <td>
+                            @if (row["Match Status"].ToString() == "Matched")
+                            {
+                                <span class="badge bg-success">Matched</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Mismatch</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6" class="text-center text-muted">
+                        No records found
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>
+ *@
+
+
+@model IEnumerable<dynamic>
+
+@{
+    ViewData["Title"] = "GOSI Payroll Reconciliation Report";
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="container mt-4">
+
+    <h2 class="mb-3">GOSI Payroll Reconciliation Report</h2>
+
+    <!-- FILTER -->
+    <form method="get" class="row g-3 mb-3">
+
+        <div class="col-md-2">
+            <label>Month</label>
+            <select name="month" class="form-control">
+                <option value="">-- All Months --</option>
+                @for (int m = 1; m <= 12; m++)
+                {
+                    <option value="@m" selected="@(ViewBag.Month == m)">
+                        @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label>Year</label>
+            <select name="year" class="form-control">
+                <option value="">-- All Years --</option>
+                @for (int y = DateTime.Now.Year - 5; y <= DateTime.Now.Year + 1; y++)
+                {
+                    <option value="@y"
+                            selected="@(Context.Request.Query["year"] == y.ToString())">
+                        @y
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label>Company</label>
+            <select name="companyId" class="form-control">
+                <option value="">-- All Companies --</option>
+                @foreach (var c in ViewBag.Companies)
+                {
+                    <option value="@c.CompanyId"
+                            selected="@(Context.Request.Query["companyId"] == c.CompanyId.ToString())">
+                        @c.CompanyName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label>Location</label>
+            <select name="locationId" class="form-control">
+                <option value="">-- All Locations --</option>
+                @foreach (var l in ViewBag.Locations)
+                {
+                    <option value="@l.LocationId"
+                            selected="@(Context.Request.Query["locationId"] == l.LocationId.ToString())">
+                        @l.LocationName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary me-2">Filter</button>
+            <a asp-action="Index" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+
+    <!-- GRID -->
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Employee ID</th>
+                <th>Employee Name</th>
+                <th class="text-end">Payroll Salary</th>
+                <th class="text-end">GOSI Salary</th>
+                <th class="text-end">Difference Amount</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var row in Model)
+                {
+                    <tr>
+                        <td>@row.EmployeeID</td>
+                        <td>@row.EmployeeName</td>
+                        <td class="text-end">@row.PayrollSalary.ToString("N2")</td>
+                        <td class="text-end">@row.GOSISalary.ToString("N2")</td>
+                        <td class="text-end">@row.DifferenceAmount.ToString("N2")</td>
+                        <td>
+                            @if (row.MatchStatus == "Matched")
+                            {
+                                <span class="badge bg-success">Matched</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Mismatch</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6" class="text-center text-muted">
+                        No records found
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>

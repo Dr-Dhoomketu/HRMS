@@ -1,0 +1,191 @@
+﻿@model PayrollHeadMasterVM
+<title>Payroll Head Master</title>
+<div class="container">
+	<h2 class="fw-bold mb-4">💰 Payroll Head Master</h2>
+
+	<form asp-action="Upsert" method="post">
+		<input id="NumberSeriesId" name="NumberSeriesId" hidden />
+		@Html.AntiForgeryToken()
+		@if (Model.PayrollHeadId != 0)
+		{
+			<input asp-for="PayrollHeadId" type="hidden" />
+		}
+		<div class="row row-cols-2">
+			@if (Model.PayrollHeadId != 0)
+			{
+				<div class="col mb-3">
+					<label class="form-label" asp-for="CompanyId">Company</label><span class="text-danger"></span>
+					<input asp-for="CompanyId" hidden />
+					<select asp-for="CompanyId" id="companyId" class="form-control text-dark bg-white" asp-items="Model.Companies" disabled>
+					</select>
+					<span asp-validation-for="CompanyId" class="text-danger"></span>
+				</div>
+
+				<div class="col mb-3">
+					<label class="form-label" asp-for="LocationId">Location</label><span class="text-danger">*</span>
+					<input asp-for="LocationId" hidden />
+					<select asp-for="LocationId" class="form-control text-dark bg-white" id="locationId" asp-items="Model.Locations" disabled>
+					</select>
+					<span asp-validation-for="LocationId" class="text-danger"></span>
+				</div>
+			}
+			else
+			{
+				<div class="col mb-3">
+					<label class="form-label" asp-for="CompanyId">Company</label><span class="text-danger">*</span>
+					<select asp-for="CompanyId" id="companyId" class="form-control text-dark" asp-items="Model.Companies" required>
+						<option selected disabled value="">Select Company</option>
+					</select>
+					<span asp-validation-for="CompanyId" class="text-danger"></span>
+				</div>
+
+				<div class="col mb-3">
+					<label class="form-label" asp-for="LocationId">Location</label><span class="text-danger">*</span>
+					<select asp-for="LocationId" class="form-control text-dark" id="locationId" asp-items="Model.Locations" required>
+						<option selected disabled value="">Select Location</option>
+					</select>
+					<span asp-validation-for="LocationId" class="text-danger"></span>
+				</div>
+			}
+			<div class="col mb-3">
+				<label class="form-label" asp-for="HeadCode">Head Code</label><span class="text-danger">*</span>
+				<input class="form-control" asp-for="HeadCode" placeholder="Head Code" readonly />
+				<span asp-validation-for="HeadCode" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label class="form-label" asp-for="HeadName">Head Name</label><span class="text-danger">*</span>
+				<input asp-for="HeadName" class="form-control bg-white" placeholder="Enter Head Name" />
+				<span asp-validation-for="HeadName" class="text-danger"></span>
+			</div>
+			@if (Model.PayrollHeadId != 0)
+			{
+				<div class="col mb-3">
+					<label class="form-label" asp-for="FormulaHeadName">Formula Head Name <i class="bi bi-question-circle-fill text-primary" data-bs-toggle="tooltip" title="Formula Head Name can't be changed once created. If needed please contact IT team."></i></label>
+					<input asp-for="FormulaHeadName" hidden />
+					<input class="form-control bg-white" placeholder="Enter Formula Name" value="@Model.FormulaHeadName" disabled />
+					<span asp-validation-for="FormulaHeadName" class="text-danger"></span>
+				</div>
+			}
+			else
+			{
+				<div class="col mb-3">
+					<label class="form-label" asp-for="FormulaHeadName">Formula Head Name <i class="bi bi-question-circle-fill text-danger" data-bs-toggle="tooltip" title="Formula Head Name will be used for setting formulas and conditions in payroll configurations.It must start with a letter and contain only letters, numbers, or underscores. It can't be changed once created."></i></label>
+					<input asp-for="FormulaHeadName" class="form-control bg-white" placeholder="Enter Formula Name" />
+					<span asp-validation-for="FormulaHeadName" class="text-danger"></span>
+				</div>
+			}
+			<div class="col mb-3">
+				<label asp-for="SelectedCategoryIds" class="form-label">Category</label>
+				<select id="CategoryDropdown" asp-for="SelectedCategoryIds" class="form-select" asp-items="Model.Categories" multiple>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label class="form-label" asp-for="HeadType">Head Type</label><span class="text-danger">*</span>
+				<select asp-for="HeadType" class="form-select text-dark" required>
+					<option selected disabled>-- Select Head Type --</option>
+					<option value="Earning">Earning</option>
+					<option value="Deduction">Employee Deduction</option>
+					<option value="Employer_Statutory_Contributions">Employer Statutory Contribution</option>
+					<option value="CTC_Calculation">CTC Calculation</option>
+				</select>
+				<span asp-validation-for="HeadType" class="text-danger"></span>
+			</div>
+			@if (Model.PayrollHeadId != 0)
+			{
+				<div class="col mb-3">
+					<label class="form-label" for="fromDate">From Date</label>
+					<input placeholder="Select Date" id="fromDate" asp-for="FromDate" required class="form-control dateInput" />
+					<span asp-validation-for="FromDate" class="text-danger"></span>
+				</div>
+				<div class="col mb-3">
+					<label class="form-label" for="toDate">To Date</label>
+					<input placeholder="Select Date" id="toDate" asp-for="ToDate" class="form-control dateInput" />
+					<span asp-validation-for="ToDate" class="text-danger"></span>
+				</div>
+			}
+			<div class="col mb-3 ms-4">
+				<div class="form-check">
+					<input class="form-check-input mt-0" type="checkbox" asp-for="isVisible" />
+					<label class="form-check-label **fw-bold** mt-0 mx-0" asp-for="isVisible">
+						Visible in Salary Breakup
+					</label>
+				</div>
+			</div>
+
+		</div>
+		<div class="d-flex justify-content-between pt-3">
+			@if (Model.PayrollHeadId != 0)
+			{
+				<a href="/PayrollHead/Details/@Model.PayrollHeadId" class="btn btn-secondary">
+					<i class="bi bi-arrow-left-square"></i> Back
+				</a>
+			}
+			else
+			{
+				<a href="/PayrollHead/Index" class="btn btn-secondary">
+					<i class="bi bi-arrow-left-square"></i> Back
+				</a>
+			}
+
+			<button type="submit" class="btn btn-info"><i class="bi bi-floppy-fill"></i> Save</button>
+		</div>
+	</form>
+</div>
+
+
+@section Scripts {
+	<script>
+		$("#CategoryDropdown").select2({
+			placeholder: "Select Categories",
+			allowClear: true,
+			theme: 'bootstrap-5',
+			height: "resolve",
+			closeOnSelect: false,
+		});
+		$("#companyId").on("change",function () {
+			var companyId = $(this).val();
+			$("#locationId").empty();
+			$("#CategoryDropdown").empty();
+			if (companyId) {
+				$.ajax({
+					url: '/api/values/GetLocationSelectList',
+					type: 'GET',
+					data: { companyId: companyId },
+					dataType: 'json',
+					success: function (data) {
+						$("#locationId").append('<option selected disabled value="">Select Location</option>');
+						$.each(data, function (i, item) {
+							$("#locationId").append('<option value="' + item.value + '">' + item.text + '</option>');
+						});
+					},
+					error: function (xhr, status, error) {
+						console.error('Error fetching locations:', error);
+					}
+				});
+			}
+		});
+		$("#locationId").on("change",function () {
+			var locationId = $(this).val();
+			var companyId = $("#companyId").val();
+			$("#CategoryDropdown").empty();
+			if (locationId) {
+				$.ajax({
+					url: '/PayrollHead/GetDropDowns',
+					type: 'GET',
+					data: { companyId: companyId, locationId: locationId},
+					dataType: 'json',
+					success: function (data) {
+						$.each(data.categories, function (i, item) {
+							$("#CategoryDropdown").append('<option value="' + item.value + '">' + item.text + '</option>');
+						});
+						$("#HeadCode").val(data.code);
+						$("#NumberSeriesId").val(data.numberSeriesId);
+					},
+					error: function (xhr, status, error) {
+						Swal.fire('Error', xhr.responseText, 'error');
+					}
+				});
+			}
+		});
+	</script>
+}

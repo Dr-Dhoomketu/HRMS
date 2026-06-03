@@ -1,0 +1,183 @@
+﻿@model Employee
+<div class="container">
+	<h2 class="fw-bold mb-4">Employee Transfer</h2>
+	@if (TempData["SuccessMessage"] != null)
+	{
+		<div class="alert alert-success alert-dismissible fade show" role="alert">
+			@TempData["SuccessMessage"]
+			<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+		</div>
+	}
+	@if (TempData["Error"] != null)
+	{
+		<div class="alert alert-danger">@TempData["Error"]</div>
+	}
+	<table class="table table-bordered mb-3">
+		<tbody>
+			<tr>
+				<td class="fw-bolder border-end-0 w-25">Employee Details</td>
+				<td class="border-start-0 border-end-0 w-25"></td>
+				<td class="border-start-0 border-end-0 w-25"></td>
+				<td class="border-start-0 border-end-0 w-25"></td>
+			</tr>
+			<tr>
+				<td class="fw-bold">Employee Name</td>
+				<td>@Model.GetFullName()</td>
+				<td class="fw-bold">Employee Code</td>
+				<td>@Model.EmployeeCode</td>
+			</tr>
+			<tr>
+				<td class="fw-bold">Current Company</td>
+				<td>@Model.EmploymentDetails?.Company?.CompanyName</td>
+				<td class="fw-bold">Current Location</td>
+				<td>@Model.EmploymentDetails?.Location?.LocationName</td>
+			</tr>
+			<tr>
+				<td class="fw-bold">Current Department</td>
+				<td>@Model.EmploymentDetails?.Department?.DepartmentName</td>
+				<td class="fw-bold">Current Designation</td>
+				<td>@Model.EmploymentDetails?.Designation?.DesignationName</td>
+			</tr>
+		</tbody>
+	</table>
+	<form method="post">
+		<div class="row row-cols-md-2 row-cols-1">
+			<input name="EmployeeId" id="EmployeeId" hidden readonly value="@Model.Id" />
+			<div class="col mb-3">
+				<label for="CompanyId" class="form-label">Company</label><span class="text-danger">*</span>
+				<select name="CompanyId" id="CompanyId" class="form-select" asp-items="ViewBag.Company" required>
+					<option selected disabled value="">Select Company</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label for="LocationId" class="form-label">Location</label><span class="text-danger">*</span>
+				<select name="LocationId" id="LocationId" class="form-select" asp-items="ViewBag.Location" required>
+					<option selected disabled value="">Select Location</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label for="DepartmentId" class="form-label">Department</label>
+				<select name="DepartmentId" id="DepartmentId" class="form-select" asp-items="ViewBag.Department">
+					<option selected disabled value="">Select Department</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label for="DesignationId" class="form-label">Designation</label>
+				<select name="DesignationId" id="DesignationId" class="form-select" asp-items="ViewBag.Designation">
+					<option selected disabled value="">Select Designation</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label for="EmployeeCategoryId" class="form-label">Employee Category</label>
+				<select name="EmployeeCategoryId" id="EmployeeCategoryId" class="form-select" asp-items="ViewBag.EmployeeCategory">
+					<option selected disabled value="">Select Employee Category</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label for="SalaryCategoryId" class="form-label">Salary Category</label>
+				<select name="SalaryCategoryId" id="SalaryCategoryId" class="form-select" asp-items="ViewBag.SalaryCategory">
+					<option selected disabled value="">Select Salary Category</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label for="GradeId" class="form-label">Grade</label>
+				<select name="GradeId" id="GradeId" class="form-select" asp-items="ViewBag.Grade">
+					<option selected disabled value="">Select Grade</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label for="ReportingManagerId" class="form-label">Reporting Manager</label>
+				<select name="ReportingManagerId" id="ReportingManagerId" class="form-select" asp-items="ViewBag.ReportingManager">
+					<option selected disabled value="">Select Reporting Manager</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label for="HODId" class="form-label">HOD</label>
+				<select name="HODId" id="HODId" class="form-select" asp-items="ViewBag.HOD">
+					<option selected disabled value="">Select HOD</option>
+				</select>
+			</div>
+			<div class="col-md-12 mb-3 d-flex justify-content-between">
+				<a class="btn btn-secondary" asp-action="EmployeeDetails" asp-route-id="@Model.Id">Back</a>
+				<input type="submit" value="Transfer" class="btn btn-primary" />
+			</div>
+		</div>
+	</form>
+</div>
+
+@section Scripts {
+	<script>
+		$("#CompanyId").on("change", function () {
+			$.ajax({
+				url: '/api/Values/GetLocationSelectList',
+				type: 'GET',
+				data: { companyId: $(this).val() },
+				success: function (data) {
+					var locSelect = $('#LocationId');
+					locSelect.empty();
+					locSelect.append($('<option selected disabled value="">Select Location</option>'));
+					$.each(data, function (index, value) {
+						locSelect.append($('<option></option>').val(value.value).text(value.text));
+					});
+					locSelect.trigger('change');
+				},
+				error: function (xhr, status, error) {
+					console.error("Error fetching locations: " + error);
+				}
+			});
+		});
+		$("#LocationId").on("change", function () {
+			$.ajax({
+				url: '/Employees/GetDropDowns',
+				type: 'GET',
+				data: { locationId: $(this).val() },
+				success: function (data) {
+					var deptSelect = $('#DepartmentId');
+					var desgSelect = $('#DesignationId');
+					var empCatSelect = $('#EmployeeCategoryId');
+					var salCatSelect = $('#SalaryCategoryId');
+					var gradeSelect = $('#GradeId');
+					var managerSelect = $('#ReportingManagerId');
+					var hodSelect = $('#HODId');
+					deptSelect.empty();
+					desgSelect.empty();
+					empCatSelect.empty();
+					salCatSelect.empty();
+					gradeSelect.empty();
+					managerSelect.empty();
+					hodSelect.empty();
+					deptSelect.append($('<option selected disabled value="">Select Department</option>'));
+					desgSelect.append($('<option selected disabled value="">Select Designation</option>'));
+					empCatSelect.append($('<option selected disabled value="">Select Employee Category</option>'));
+					salCatSelect.append($('<option selected disabled value="">Select Salary Category</option>'));
+					gradeSelect.append($('<option selected disabled value="">Select Grade</option>'));
+					managerSelect.append($('<option selected disabled value="">Select Reporting Manager</option>'));
+					hodSelect.append($('<option selected disabled value="">Select HOD</option>'));
+					$.each(data.dept, function (index, value) {
+						deptSelect.append($('<option></option>').val(value.value).text(value.text));
+					});
+					$.each(data.desg, function (index, value) {
+						desgSelect.append($('<option></option>').val(value.value).text(value.text));
+					});
+					$.each(data.empCat, function (index, value) {
+						empCatSelect.append($('<option></option>').val(value.value).text(value.text));
+					});
+					$.each(data.salCat, function (index, value) {
+						salCatSelect.append($('<option></option>').val(value.value).text(value.text));
+					});
+					$.each(data.grade, function (index, value) {
+						gradeSelect.append($('<option></option>').val(value.value).text(value.text));
+					});
+					$.each(data.empList, function (index, value) {
+						managerSelect.append($('<option></option>').val(value.id).text(value.text));
+						hodSelect.append($('<option></option>').val(value.id).text(value.text));
+					});
+
+				},
+				error: function (xhr, status, error) {
+					console.error("Error fetching departments: " + error);
+				}
+			});
+		});
+	</script>
+}

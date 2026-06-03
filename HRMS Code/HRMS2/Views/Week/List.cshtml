@@ -1,0 +1,154 @@
+﻿@model IEnumerable<HRMS2.Models.WeekOff>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="page-container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <h2>Week Offs</h2>
+
+        @if (ViewBag.CanAdd)
+        {
+            <a asp-action="Create" class="btn-add">+ Add Week Off</a>
+        }
+    </div>
+
+
+
+    <!-- Table -->
+    <div class="table-wrapper">
+        <table class="custom-table dataTableEnable">
+            <thead>
+                <tr>
+                    <th>Company</th>
+                    <th>Location</th>
+                    <th>Grade</th>
+
+                    <th>Category</th>
+                    <th>No. of Week Off</th>
+                    <th>Week Off Day 1</th>
+                    <th>Week Off Day 2</th>
+                    <th>From Date</th>
+                    <th>To Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="weekoffTableBody">
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Company?.CompanyName</td>
+                        <td>@item.Location?.LocationName</td>
+                        <td>@item.Grade?.GradeName</td>
+
+                        <td>@item.Category?.CategoryName</td>
+                        <td>@item.WeeklyOffNumber</td>
+                        <td>@item.WeekOffDay1</td>
+                        <td>@item.WeekOffDay2</td>
+                        <td>@item.Fromdate.ToString("yyyy-MM-dd")</td>
+                        <td>@item.Todate.ToString("yyyy-MM-dd")</td>
+
+                        <td class="table-actions">
+                            @if (ViewBag.CanEdit)
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.Id">
+                                    <i data-feather="edit"></i>
+                                </a>
+                            }
+
+                            @*   @if (ViewBag.CanDelete)
+                            {
+                                <a href="javascript:void(0);" onclick="deleteWeekOff(@item.Id)" class="delete-btn">
+                                    <i data-feather="trash-2"></i>
+                                </a>
+                            } *@
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/feather-icons"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    feather.replace();
+
+
+            function deleteWeekOff(id) {
+        if (!confirm("Are you sure you want to delete this Week Off?")) return;
+
+        var token = $('input[name="__RequestVerificationToken"]').val();
+
+        $.ajax({
+            url: '@Url.Action("DeleteConfirmed", "Week")',
+            type: 'POST',
+            data: {
+                __RequestVerificationToken: token,
+                id: id
+            },
+            success: function (res) {
+                if (res.success) {
+
+                    // Optional fade-out before refresh
+                    $("#row-" + id).fadeOut(200);
+
+                    // 🔥 Auto-refresh the page after delete
+                    setTimeout(function () {
+                        location.reload();
+                    }, 300);
+
+                } else {
+                    alert(res.message || "Could not delete record.");
+                }
+            },
+            error: function () {
+                alert("Error deleting record.");
+            }
+        });
+    }
+
+    // =======================
+    // LIVE SEARCH
+    // =======================
+    document.getElementById('weekoffSearch').addEventListener('input', function () {
+        const filter = this.value.toLowerCase();
+        const rows = document.querySelectorAll('#weekoffTableBody tr');
+        let count = 0;
+
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            if (text.includes(filter)) {
+                row.style.display = '';
+                count++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        document.getElementById('weekoffResults').textContent =
+            filter ? `Showing ${count}` : '';
+    });
+</script>
+
+@Html.AntiForgeryToken()

@@ -1,0 +1,132 @@
+﻿@model HRMS2.Models.CorporateMaster
+<style>
+    .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .checkbox-row {
+        display: flex;
+        gap: 30px;
+        flex-wrap: wrap;
+    }
+</style>
+<div class="container">
+    <h2>Edit Corporate</h2>
+
+    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+        <input type="hidden" asp-for="CorporateId" />
+        <input type="hidden" asp-for="CorporateLogo" />
+        <input type="hidden" asp-for="CorporateCode" />
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="CorporateCode">Corporate Code<span>*</span></label>
+                <input asp-for="CorporateCode" class="form-control" readonly />
+                <span asp-validation-for="CorporateCode" class="text-danger"></span>
+            </div>
+
+            @* <div class="form-group col-md-6">
+                <label asp-for="CorporateName">Corporate Name<span>*</span></label>
+                @Html.TextBoxFor(m => m.CorporateName,
+                new {
+                    @class = "form-control",
+                    @readonly = Model.IsActive ? "readonly" : null
+                })
+            <span asp-validation-for="CorporateName" class="text-danger"></span>
+            </div> *@
+
+            <div class="form-group col-md-6">
+                <label asp-for="CorporateName">Corporate Name<span>*</span></label>
+                @if (Model.IsActive)
+                {
+                    @Html.TextBoxFor(m => m.CorporateName, new { @class = "form-control", @readonly = "readonly" })
+                }
+                else
+                {
+                    @Html.TextBoxFor(m => m.CorporateName, new { @class = "form-control" })
+                }
+                <span asp-validation-for="CorporateName" class="text-danger"></span>
+            </div>
+
+        </div>
+
+        <div class="form-row">
+
+            <div class="form-group col-md-6">
+                <label asp-for="CorporateLogo"></label>
+                <input asp-for="CorporateLogo" type="file" class="form-control" />
+                @if (!string.IsNullOrEmpty(Model.CorporateLogo))
+                {
+                    <div class="mt-2">
+                        <img src="@Model.CorporateLogo" alt="Logo" style="width:100px; height:auto;" />
+                    </div>
+                }
+            </div>
+
+            <div class="form-group col-md-6">
+                @if (Model.IsActive == false)
+                {
+                    <div class="checkbox-row  mt-4">
+                        <label class="form-check-label" for="ChangeCorporate">Change Corporate Name</label>
+                        <input type="checkbox" id="ChangeCorporate" name="ChangeCorporate" class="form-check-input" />
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="FromDate"></label>
+                <input id="FromDate" asp-for="FromDate" type="date" class="form-control" readonly />
+                <span asp-validation-for="FromDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="ToDate"></label>
+                <input id="ToDate" asp-for="ToDate" type="date" class="form-control" />
+            </div>
+        </div>
+
+
+        <br />
+        <div class="checkbox-row">
+            <input id="IsActive" asp-for="IsActive" class="form-check-input" />
+            <label class="form-check-label" asp-for="IsActive"></label>
+        </div><br />
+
+        <button type="submit" class="btn btn-primary">Update</button>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $("#ChangeCorporate").change(function () {
+                if ($(this).is(":checked")) {
+                    // Enable FromDate
+                    $("#FromDate").prop("readonly", false);
+
+                    // Disable ToDate
+                     //$("#ToDate").val("").prop("disabled", true);
+                    $("#ToDate").val("").prop("readonly", true);
+
+                    // Set IsActive checked
+                    $("#IsActive").prop("checked", true);
+                } else {
+                    // Disable FromDate again
+                    $("#FromDate").prop("readonly", true);
+
+                    // Enable ToDate
+                    $("#ToDate").prop("readonly", false);
+
+                    // Uncheck IsActive (optional)
+                    $("#IsActive").prop("checked", false);
+                }
+            });
+        });
+    </script>
+}

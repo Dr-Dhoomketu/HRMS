@@ -1,0 +1,49 @@
+﻿@model List<HRMS2.Models.RolePermission>
+
+@{
+    ViewData["Title"] = "Role Permissions Management";
+}
+
+<h2 class="mb-4">Role Permissions Management</h2>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+<form asp-action="Index" method="post">
+    <table class="table table-bordered table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Role Name</th>
+                <th class="text-center">Access Denied Role Name</th>
+                <th class="text-center">Access Denied Role Code</th>
+                <th class="text-center">Access Denied Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.Count; i++)
+            {
+                <tr>
+                    <td>
+                        @Model[i].Role?.RoleName
+                        <input type="hidden" asp-for="@Model[i].RoleID" />
+                    </td>
+                    <td class="text-center">
+                        <input asp-for="@Model[i].CanEditRoleName" type="checkbox" class="form-check-input" />
+                    </td>
+                    <td class="text-center">
+                        <input asp-for="@Model[i].CanEditRoleCode" type="checkbox" class="form-check-input" />
+                    </td>
+                    <td class="text-center">
+                        <input asp-for="@Model[i].CanEditDescription" type="checkbox" class="form-check-input" />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <div class="text-end mt-3">
+        <button type="submit" class="btn btn-primary px-4">Save Item Permissions</button>
+    </div>
+</form>

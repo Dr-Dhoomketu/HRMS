@@ -1,0 +1,122 @@
+﻿
+@model IEnumerable<HRMS2.Models.ExpenseTypeMaster>
+
+@{
+    ViewData["Title"] = "Expense Types";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="page-container">
+
+    <div class="page-header">
+        <h2>Expense Types</h2>
+
+        @if (ViewBag.CanAdd)
+        {
+            <a asp-action="Index" class="btn-add">
+                + Add Expense
+            </a>
+        }
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-wrapper">
+        <table class="custom-table dataTableEnable">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Reimbursable</th>
+                    <th>Status</th>
+                    <th>From Date</th>
+                    <th>To Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.ExpenseCode</td>
+                        <td>@item.ExpenseName</td>
+                        <td>@item.Description</td>
+
+                        <td class="@(item.IsReimbursable ? "status-active" : "status-inactive")">
+                            @(item.IsReimbursable ? "Yes" : "No")
+                        </td>
+
+                        <td class="@(item.IsActive ? "status-active" : "status-inactive")">
+                            @(item.IsActive ? "Active" : "Inactive")
+                        </td>
+
+                        <td>@item.FromDate?.ToString("yyyy-MM-dd")</td>
+                        <td>@item.ToDate?.ToString("yyyy-MM-dd")</td>
+
+                        <td class="table-actions">
+                            @if (ViewBag.CanEdit)
+                            {
+                                <a asp-action="Index"
+                                   asp-route-id="@item.ExpenseId"
+                                   title="Edit">
+                                    <i data-feather="edit"></i>
+                                </a>
+
+                            }
+
+                         @*    @if (ViewBag.CanDelete)
+                            {
+                                <a href="javascript:void(0);"
+                                   class="delete-btn"
+                                   data-id="@item.ExpenseCode"
+                                   title="Delete">
+                                    <i data-feather="trash-2"></i>
+                                </a>
+                            } *@
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/feather-icons"></script>
+<script>
+    feather.replace();
+
+    // DELETE HANDLER
+    document.addEventListener("click", function (e) {
+        const btn = e.target.closest(".delete-btn");
+        if (!btn) return;
+
+        if (!confirm("Are you sure you want to delete this expense type?")) return;
+
+        const id = btn.dataset.id;
+        const row = btn.closest("tr");
+
+        fetch(`/ExpenseType/DeleteExpense?expenseCode=${id}`, {
+            method: "POST"
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                row.remove();
+            } else {
+                alert(data.message || "Delete failed.");
+            }
+        })
+        .catch(() => alert("Server error."));
+    });
+</script>

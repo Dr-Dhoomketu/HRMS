@@ -1,0 +1,158 @@
+﻿@model WarningLetterVM
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+
+    <style>
+        body {
+            font-family: "Times New Roman", serif;
+            margin: 0;
+            padding: 0;
+            background: white;
+        }
+
+        .letter {
+            width: 8.5in;
+            min-height: 11in;
+            padding: 60px;
+            box-sizing: border-box;
+        }
+
+        .date {
+            text-align: right;
+            margin-bottom: 30px;
+            font-size: 20px;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 30px;
+        }
+
+        p, li {
+            font-size: 20px;
+            line-height: 1.6;
+        }
+
+        .line {
+            border-bottom: 1px solid #000;
+            padding: 0 5px;
+            display: inline-block;
+            min-width: 120px;
+        }
+
+        .name {
+            min-width: 180px;
+        }
+
+        .small {
+            min-width: 120px;
+        }
+
+        .company {
+            min-width: 220px;
+        }
+
+        .long {
+            min-width: 220px;
+        }
+
+        .xlong {
+            min-width: 400px;
+        }
+
+        ul {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="letter">
+
+        <div class="date">
+            Date: @Model.LetterDate
+        </div>
+
+        <h2>Warning Letter</h2>
+
+        <p>
+            Dear <span class="line name">@Model.EmployeeName</span><br />
+            ID: <span class="line small">@Model.EmployeeCode</span>
+        </p>
+
+        <p>
+            This letter serves as a formal warning letter regarding the incident that occurred on
+            <span class="line small">@Model.IncidentDate?.ToString("dd MMM yyyy")</span>, in which you drove
+            your company-assigned truck into the main Nupco warehouse door, causing
+            structural damage and disrupting operations.
+        </p>
+
+        <p><strong>Details of Incident:</strong></p>
+
+        <ul>
+            <li>
+                Date & Time:
+                <span class="line small">@Model.IncidentDate?.ToString("dd MMM yyyy")</span>
+            </li>
+            <li>
+                Location:
+                <span class="line long">@Model.IncidentLocation</span>
+            </li>
+            <li>
+                Description:
+                <span class="line xlong">@Model.IncidentDescription</span>
+            </li>
+        </ul>
+
+        <p>
+            <strong>Consequences of Further Incidents:</strong><br />
+            Please be advised that any repetition of this behavior or violation of safety
+            policies may result in additional disciplinary action, including suspension
+            without pay or termination of employment.
+        </p>
+
+        <p>
+            <strong>Acknowledgement:</strong><br />
+            Kindly sign and return the attached acknowledgment form by
+            <span class="line small">@Model.AcknowledgeBy?.ToString("dd MMM yyyy")</span>,
+            to confirm your receipt and understanding of this warning.
+            If you wish to discuss this matter further, please schedule a meeting with your
+            supervisor or Human Resources within the next three business days.
+            <br /><br />
+            We trust that you will take this warning seriously and demonstrate
+            the professionalism and care expected of your role.
+        </p>
+
+        <p>
+            Sincerely,<br /><br />
+            <span class="line name">@Model.ManagerName</span><br />
+            <span class="line name">@Model.ManagerDesignation</span><br />
+            <span class="line company">@Model.CompanyName</span>
+        </p>
+
+        <p>
+            <strong>Employee Acknowledgement</strong>
+            I Mr. <span class="line name">@Model.EmployeeName</span>,
+            ID: <span class="line small">@Model.EmployeeCode</span>
+            acknowledge receipt of this formal warning letter and understand its content.
+        </p>
+
+        <br />
+
+        <p>
+            Signature: <span class="line name"></span><br /><br />
+            Date: <span class="line small"></span>
+        </p>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,255 @@
+﻿@model HRMS2.Models.ProjectAssign
+
+<title>Assign Project</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato&display=swap" rel="stylesheet">
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+
+<style>
+    .checkbox-row {
+        display: flex;
+        gap: 30px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+    }
+
+    .container {
+        font-family: 'Lato', sans-serif;
+    }
+</style>
+
+<div class="container">
+    <h2>Assign Project</h2>
+
+    <form asp-action="Create" method="post">
+        <div class="form-row">
+            <!-- Company -->
+            <div class="form-group col-md-6">
+                <label asp-for="Ref_CompanyId">Company</label>
+                <select asp-for="Ref_CompanyId" id="CompanyDropdown" class="form-control" asp-items="ViewBag.Companies">
+                    <option value="">-- Select Company --</option>
+                </select>
+                <span asp-validation-for="Ref_CompanyId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="Ref_LocationId">Location</label>
+                <select asp-for="Ref_LocationId" class="form-control" id="LocationDropdown" required>
+                    <option value="">-- Select Location --</option>
+                </select>
+                <span asp-validation-for="Ref_LocationId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <!-- Employee -->
+            <div class="form-group col-md-6">
+                <label asp-for="EmployeeCode">Employee</label>
+                <select asp-for="EmployeeCode" id="EmployeeDropdown" class="form-control select2" asp-items="ViewBag.Employees">
+                    <option value="">-- Select Employee --</option>
+                </select>
+                <span asp-validation-for="EmployeeCode" class="text-danger"></span>
+            </div>
+
+            <!-- Project -->
+            <div class="form-group col-md-6">
+                <label asp-for="ProjectId">Project</label>
+                <select asp-for="ProjectId" id="ProjectDropdown" class="form-control select2" asp-items="ViewBag.Projects">
+                    <option value="">-- Select Project --</option>
+                </select>
+                <span asp-validation-for="ProjectId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>From Date<span>*</span></label>
+                <input asp-for="FromDate" id="FromDate" type="date" class="form-control" max="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                <span id="errFromDate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label>To Date<span>*</span></label>
+                <input asp-for="ToDate" id="ToDate" type="date" class="form-control" max="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                <span id="errToDate" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="checkbox-row">
+            <label>
+                <input asp-for="IsActive" checked /> @Html.DisplayNameFor(m => m.IsActive)
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+
+
+@section Scripts {
+    <script>
+
+        $(document).ready(function () {
+
+            // =============================
+            // LOAD LOCATIONS BASED ON COMPANY
+            // =============================
+            $("#CompanyDropdown").change(function () {
+                var companyId = $(this).val();
+                var locationDropdown = $("#LocationDropdown");
+
+                locationDropdown.empty();
+                locationDropdown.append('<option value="">-- Select Location --</option>');
+
+                if (companyId) {
+                    $.getJSON('@Url.Action("GetLocationsByCompany", "ProjectAssign")',
+                        { companyId: companyId },
+                        function (data) {
+                            $.each(data, function (i, location) {
+                                locationDropdown.append($('<option/>', {
+                                    value: location.locationId,
+                                    text: location.locationName
+                                }));
+                            });
+                        });
+                }
+            });
+
+
+
+            // =======================================
+            // DATE FORMAT + YEAR + RANGE VALIDATION
+            // =======================================
+
+                function validateDates(showMessage = true) {
+            let fromDate = $("#FromDate").val();
+            let toDate = $("#ToDate").val();
+
+            $("#errFromDate").text("");
+            $("#errToDate").text("");
+
+            let valid = true;
+
+            // If empty, no validation yet
+            if (fromDate === "" || toDate === "") return true;
+
+            let from = new Date(fromDate);
+            let to = new Date(toDate);
+
+            // YEAR VALIDATION (Scenario B & C)
+            let yrFrom = parseInt(fromDate.split("-")[0]);
+            let yrTo = parseInt(toDate.split("-")[0]);
+
+            if (yrFrom < 1900 || yrFrom > 2099) {
+                if (showMessage) $("#errFromDate").text("Invalid year. Year must be 1900–2099.");
+                valid = false;
+            }
+
+            if (yrTo < 1900 || yrTo > 2099) {
+                if (showMessage) $("#errToDate").text("Invalid year. Year must be 1900–2099.");
+                valid = false;
+            }
+
+            // RANGE VALIDATION (Scenario A)
+            if (valid && to < from) {
+                if (showMessage) $("#errToDate").text("To Date cannot be earlier than From Date.");
+                valid = false;
+            }
+
+            return valid;
+        }
+
+        // Trigger validation WHEN USER TYPES / CHANGES DATE
+        $("#FromDate, #ToDate").on("input change", function () {
+            validateDates(true);
+        });
+
+            // ===========================================
+            // FORM SUBMIT VALIDATION
+            // ===========================================
+            $("form").on("submit", function (e) {
+
+                $(".text-danger").text("");
+                let isValid = true;
+
+                // Basic required fields
+                if ($("#CompanyDropdown").val() === "") {
+                    $("span[data-valmsg-for='Ref_CompanyId']").text("Company is required.");
+                    isValid = false;
+                }
+                if ($("#LocationDropdown").val() === "") {
+                    $("span[data-valmsg-for='Ref_LocationId']").text("Location is required.");
+                    isValid = false;
+                }
+                if ($("#EmployeeDropdown").val() === "") {
+                    $("span[data-valmsg-for='EmployeeCode']").text("Employee is required.");
+                    isValid = false;
+                }
+                if ($("#ProjectDropdown").val() === "") {
+                    $("span[data-valmsg-for='ProjectId']").text("Project is required.");
+                    isValid = false;
+                }
+
+                // Date required
+                if ($("#FromDate").val() === "") {
+                    $("#errFromDate").text("Start Date is required.");
+                    isValid = false;
+                }
+                if ($("#ToDate").val() === "") {
+                    $("#errToDate").text("End Date is required.");
+                    isValid = false;
+                }
+
+                       // Date validation logic
+        if (!validateDates(true)) {
+            isValid = false;
+        }
+
+
+                if (!isValid) {
+                    e.preventDefault();
+                }
+            });
+
+        });
+
+    </script>
+}
+
+
+
+@* 
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            $('.select2').select2({
+                placeholder: "-- Select --",
+                allowClear: true,
+                width: '100%'
+            });
+
+            $("#CompanyDropdown").change(function () {
+                var companyId = $(this).val();
+                var locationDropdown = $("#LocationDropdown");
+
+                locationDropdown.empty();
+                locationDropdown.append('<option value="">-- Select Location --</option>');
+
+                if (companyId) {
+                    $.getJSON('@Url.Action("GetLocationsByCompany", "ProjectAssign")', { companyId: companyId }, function (data) {
+                        $.each(data, function (i, location) {
+                            locationDropdown.append($('<option/>', {
+                                value: location.locationId,
+                                text: location.locationName
+                            }));
+                        });
+                    });
+                }
+            });
+        });
+    </script>
+}
+ *@

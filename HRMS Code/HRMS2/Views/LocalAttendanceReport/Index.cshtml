@@ -1,0 +1,140 @@
+﻿@model IEnumerable<HRMS2.Models.LocalAttendanceData>
+
+@{
+	ViewData["Title"] = "Local Attendance Report";
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="page-container">
+
+	<div class="page-header">
+		<h2>Local Attendance Report</h2>
+
+		@if (TempData["msg"] != null)
+		{
+			<div class="alert alert-success">
+				@TempData["msg"]
+			</div>
+		}
+
+		<!-- ================= FILTER FORM (GET) ================= -->
+		<form method="get"
+			  asp-action="Index"
+			  asp-controller="LocalAttendanceReport"
+			  class="d-flex align-items-end gap-2">
+
+			<div>
+				<label>Employee Code</label>
+				<input type="text"
+					   name="empCode"
+					   value="@Context.Request.Query["empCode"]"
+					   class="form-control"
+					   placeholder="Enter Employee Code" />
+			</div>
+
+			<div>
+				<label>From Date</label>
+				<input type="date"
+					   name="fromDate"
+					   value="@Context.Request.Query["fromDate"]"
+					   class="form-control" />
+			</div>
+
+			<div>
+				<label>To Date</label>
+				<input type="date"
+					   name="toDate"
+					   value="@Context.Request.Query["toDate"]"
+					   class="form-control" />
+			</div>
+
+			<button type="submit" class="btn btn-primary">
+				Search
+			</button>
+
+			<a asp-action="Index"
+			   asp-controller="LocalAttendanceReport"
+			   class="btn btn-secondary">
+				Clear
+			</a>
+		</form>
+
+		<!-- ================= UPDATE FORM ================= -->
+		<form method="post"
+			  asp-action="UpdateLocalAttendance"
+			  asp-controller="LocalAttendanceReport"
+			  class="mt-2">
+
+			@Html.AntiForgeryToken()
+
+			<input type="hidden"
+				   name="fromDate"
+				   value="@Context.Request.Query["fromDate"]" />
+
+			<input type="hidden"
+				   name="toDate"
+				   value="@Context.Request.Query["toDate"]" />
+
+			<button type="submit"
+					class="btn btn-primary">
+				🔄 Update Local Attendance
+			</button>
+		</form>
+	</div>
+
+	<!-- ================= TABLE ================= -->
+	<div class="table-responsive">
+		<table class="dataTableEnable">
+			<thead>
+				<tr>
+					<th>Id</th>
+					<th>Emp Code</th>
+					<th>Emp Name</th>
+					<th>Date</th>
+					<th>In Time</th>
+					<th>Out Time</th>
+					<th>Status</th>
+					<th>Synced Date</th>
+				</tr>
+			</thead>
+
+			<tbody>
+				@if (Model.Any())
+				{
+					foreach (var item in Model)
+					{
+						<tr>
+							<td>@item.Id</td>
+							<td>@item.Employee.EmployeeCode</td>
+							<td>@item.Employee.GetFullName()</td>
+							<td>@item.DateOffice.ToString("dd-MM-yyyy")</td>
+							<td>@(item.InTime?.ToString(@"hh\:mm") ?? "-")</td>
+							<td>@(item.OutTime?.ToString(@"hh\:mm") ?? "-")</td>
+							@if (item.Status == "MIS")
+							{
+								<td>@item.Status <a class="btn btn-sm btn-outline-primary" href="/MIS/MisspunchAttendance/?attendanceId=@item.Id">Request for<br /> MissPunch Update</a></td>
+							}
+							else
+							{
+								<td>@item.Status</td>
+							}
+
+							<td>@item.SyncedDate.ToString("dd-MM-yyyy HH:mm")</td>
+						</tr>
+					}
+				}
+				else
+				{
+					<tr>
+						<td colspan="8" class="text-center text-muted">
+							No records found
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+
+</div>
+

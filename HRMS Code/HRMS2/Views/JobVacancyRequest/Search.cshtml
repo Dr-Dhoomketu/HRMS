@@ -1,0 +1,165 @@
+﻿@model IEnumerable<ResumeBank>
+
+@{
+    ViewData["Title"] = "Resume Search";
+
+    // ✅ SAFE CAST (IMPORTANT FIX)
+    List<int> shortlisted = new List<int>();
+
+    if (ViewBag.Shortlisted != null)
+    {
+        shortlisted = ((IEnumerable<int>)ViewBag.Shortlisted).ToList();
+    }
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<style>
+    .shortlisted-row {
+        background-color: #e6fff2 !important;
+        border-left: 6px solid #28a745;
+        font-weight: 500;
+    }
+
+    .selected-icon {
+        color: #0d6efd !important;
+    }
+</style>
+
+<div class="page-container">
+
+    <div class="page-header">
+        <h2>Resume Search</h2>
+        <div>
+            <span><b>Job Code:</b> @ViewBag.JobCode</span> |
+            <span><b>Recruitment Plan:</b> @ViewBag.Plan</span>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="custom-table">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Job Name</th>
+                    <th>Candidate</th>
+                    <th>Gender</th>
+                    <th>Total Exp</th>
+                    <th>Relevant Exp</th>
+                    <th>Skills</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        var isSelected = shortlisted.Contains(item.Id);
+
+                        <tr class="@(isSelected ? "shortlisted-row" : "")">
+
+                            <td>@item.Id</td>
+                            <td>
+
+    @{
+        var shortlistMap = ViewBag.ShortlistMap as dynamic;
+
+        string jobName = ViewBag.JobTitle;
+
+        foreach (var s in shortlistMap)
+        {
+            if (s.ResumeId == item.Id)
+            {
+                jobName = s.JobTitle;
+                break;
+            }
+        }
+    }
+
+    @jobName
+
+</td>
+                            <td>@item.CandidateName</td>
+                            <td>@item.Gender</td>
+                            <td>@item.TotalExperience</td>
+                            <td>@item.RelevantExperience</td>
+                            <td>@item.Skills</td>
+
+                            <td>
+                                @if (isSelected)
+                                {
+                                    <!-- ✅ Selected -->
+                                    <i data-feather="user-check"
+                                       class="selected-icon"
+                                       title="Selected"></i>
+                                }
+                                else
+                                {
+                                    <!-- ❌ Not Selected -->
+                                    <a asp-controller="ResumeBank"
+                                       asp-action="Shortlist"
+                                       asp-route-id="@item.Id"
+                                       asp-route-jobCode="@ViewBag.JobCode"
+                                       asp-route-plan="@ViewBag.Plan"
+                                       onclick="return confirm('Shortlist this candidate?');">
+
+                                        <i data-feather="user-plus"
+                                           style="color:#6c757d;"
+                                           title="Shortlist"></i>
+                                    </a>
+                                }
+                            </td>
+
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center">
+                            No candidates found
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div><br />
+<div class="mb-3 d-flex gap-2">
+
+    <!-- Back To Job List -->
+
+    <a asp-controller="JobVacancyRequest"
+       asp-action="Index"
+       class="btn btn-secondary">
+
+        ← Back To Job List
+
+    </a>
+
+    <!-- Interview Evaluation -->
+
+    <a asp-controller="InterviewEvaluation"
+       asp-action="Index"
+       asp-route-jobCode="@ViewBag.JobCode"
+       asp-route-plan="@ViewBag.Plan"
+       class="btn btn-primary">
+
+        Go To Interview Evaluation
+
+    </a>
+
+</div>
+<script src="https://unpkg.com/feather-icons"></script>
+<script>
+    feather.replace();
+</script>
+

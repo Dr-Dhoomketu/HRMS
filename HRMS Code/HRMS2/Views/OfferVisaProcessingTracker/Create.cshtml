@@ -1,0 +1,138 @@
+﻿@model HRMS2.Models.OfferVisaProcessingTracker
+
+
+
+<div class="container">
+
+    <h2>Offer & Visa Processing Tracker</h2>
+
+    <form asp-action="Create" method="post">
+
+        <input type="hidden" asp-for="Id" />
+
+        <div class="form-row">
+            @* <div class="form-group col-md-4">
+                <label>Candidate Name</label>
+                <input asp-for="CandidateName" class="form-control" />
+            </div> *@
+            <div class="form-group col-md-4">
+                <label>Candidate Name</label>
+                <select asp-for="CandidateName"
+                        asp-items="ViewBag.CandidateList"
+                        class="form-control">
+                    <option value="">-- Select Candidate --</option>
+                </select>
+            </div>
+
+
+            <div class="form-group col-md-4">
+                <label>Approved Salary</label>
+                <input asp-for="ApprovedSalary" type="number" class="form-control" />
+            </div>
+
+            <div class="form-group col-md-4">
+                <label>Offer Date</label>
+                <input asp-for="OfferDate" type="date" class="form-control" />
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <label>Offer Accepted Date</label>
+                <input asp-for="OfferAcceptedDate" type="date" class="form-control" />
+            </div>
+
+            <div class="form-group col-md-4">
+                <label>Visa Start Date</label>
+                <input asp-for="VisaStartDate" type="date" class="form-control" />
+            </div>
+
+            <div class="form-group col-md-4">
+                <label>Medical Status</label>
+                <select asp-for="MedicalStatus" class="form-control">
+                    <option value="">-- Select --</option>
+                    <option>Pending</option>
+                    <option>Fit</option>
+                    <option>Unfit</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <label>PCC Status</label>
+                <select asp-for="PCCStatus" class="form-control">
+                    <option value="">-- Select --</option>
+                    <option>Pending</option>
+                    <option>Received</option>
+                </select>
+            </div>
+
+            <div class="form-group col-md-4">
+                <label>Ticket Issued</label>
+                <select asp-for="TicketIssued" class="form-control">
+                    <option value="">-- Select --</option>
+                    <option>Yes</option>
+                    <option>No</option>
+                </select>
+            </div>
+
+            <div class="form-group col-md-4">
+                <label>Deployment Date</label>
+                <input asp-for="DeploymentDate" type="date" class="form-control" />
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-3">
+                <label>Block Visa No.</label>
+                <input asp-for="BlockVisaNo" class="form-control" />
+            </div>
+
+            <div class="form-group col-md-3">
+                <label>MOFA No.</label>
+                <input asp-for="MOFANo" class="form-control" />
+            </div>
+
+            <div class="form-group col-md-3">
+                <label>Visa Stamped Date</label>
+                <input asp-for="VisaStampedDate" type="date" class="form-control" />
+            </div>
+
+            <div class="form-group col-md-3">
+                <label>Iqama Issued</label>
+                <select asp-for="IqamaIssued" class="form-control">
+                    <option value="">-- Select --</option>
+                    <option>Yes</option>
+                    <option>No</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <label>GOSI Registered</label>
+                <select asp-for="GOSIRegistered" class="form-control">
+                    <option value="">-- Select --</option>
+                    <option>Yes</option>
+                    <option>No</option>
+                </select>
+            </div>
+            <div class="form-group col-md-3">
+                <label>Paid By</label>
+                <select asp-for="IqamaIssued" class="form-control">
+                    <option value="">-- Select --</option>
+                    <option>Employer</option>
+                    <option>Candidate</option>
+                </select>
+            </div>
+        </div><br />
+
+        <button type="submit" class="btn btn-primary">
+            @(Model.Id == 0 ? "Save" : "Update")
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+
+    </form>
+</div>

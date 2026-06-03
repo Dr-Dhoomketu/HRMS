@@ -1,0 +1,257 @@
+﻿@model IEnumerable<HRMS2.Models.Compensatory>
+
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<nav class="shr-breadcrumb">
+    <a href="/Home/Index"><i class="ti ti-home" style="font-size:.8rem"></i></a>
+    <span class="sep"><i class="ti ti-chevron-right"></i></span>
+    <span class="cur">Compensatory Requests</span>
+</nav>
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+
+<style>
+    /* ========== MODAL FIXES ========== */
+    #compApproveModal .modal-body *::before,
+    #compApproveModal .modal-body *::after {
+        content: none !important;
+        display: none !important;
+    }
+
+    #compApproveModal .form-check {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        align-items: center;
+    }
+
+    #compApproveModal .modal-body * {
+        position: static !important;
+    }
+
+    #compApproveModal .form-check-input {
+        margin-top: 0.1rem !important;
+        margin-left: 2px;
+    }
+</style>
+
+<div class="page-container">
+    @* 
+    <div class="page-header">
+        <h2>Compensatory Requests</h2>
+        @if (ViewBag.CanAdd)
+        {
+            <a asp-action="Upsert" class="btn-add">+ New Request</a>
+        }
+    </div> *@
+    <div class="page-header">
+        @if (ViewBag.CanAdd)
+        {
+            <a asp-action="Upsert" class="btn-add">+ New Request</a>
+        }
+    </div>
+    <!-- Status Filter -->
+    <div class="filter-wrapper d-flex justify-content-end mb-2 gap-2">
+        <a href="?status=All" class="btn btn-outline-secondary btn-sm @(ViewBag.FilterStatus == "All" ? "active" : "")">All</a>
+        <a href="?status=Pending" class="btn btn-outline-warning btn-sm @(ViewBag.FilterStatus == "Pending" ? "active" : "")">Pending</a>
+        <a href="?status=Approved" class="btn btn-outline-success btn-sm @(ViewBag.FilterStatus == "Approved" ? "active" : "")">Approved</a>
+        <a href="?status=Rejected" class="btn btn-outline-danger btn-sm @(ViewBag.FilterStatus == "Rejected" ? "active" : "")">Rejected</a>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+        <table class="custom-table dataTableEnable">
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Half</th>
+                    <th>Full</th>
+                    <th>Purpose</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            @item.Employee.GetFullName()
+                            <br />
+                            <small class="text-muted">(@item.Employee.EmployeeCode)</small>
+                        </td>
+
+                        <td>@item.FromDate.ToString("dd-MM-yyyy hh:mm tt")</td>
+                        <td>@item.ToDate.ToString("dd-MM-yyyy hh:mm tt")</td>
+
+                        <td>@item.HalfDay</td>
+                        <td>@item.FullDay</td>
+                        <td>@item.Purpose</td>
+                        <td class="@(item.Status == "Approved" ? "status-active" : item.Status == "Rejected" ? "status-inactive" : "status-pending")">
+                            @item.Status
+                        </td>
+                        <td class="table-actions">
+                            @if (item.Status == "Pending")
+                            {
+                                if (ViewBag.CanEdit)
+                                {
+                                    <a asp-action="Upsert" asp-route-id="@item.Id"><i data-feather="edit"></i></a>
+                                }
+                                if (ViewBag.CanDelete)
+                                {
+@*                                     <a onclick="deleteCompensatory(@item.Id)"><i data-feather="trash-2"></i></a>
+ *@                                }
+                                if (item.CanApprove)
+                                {
+                                    <button class="btn btn-sm btn-primary"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#compApproveModal"
+                                            data-id="@item.Id"
+                                            data-name="@($"{item.Employee?.FirstName} {item.Employee?.LastName}")">
+                                        Approve / Reject
+                                    </button>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted">No Actions</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+@section Modals {
+    <!-- ================= MODAL ================= -->
+    <div class="modal fade" id="compApproveModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-md">
+            <div class="modal-content">
+
+                <form id="compApproveForm" class="needs-validation" novalidate>
+                    <div class="modal-header">
+                        <h5 class="modal-title">Compensatory Approval</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <input type="hidden" id="CompId" />
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Employee:</label>
+                            <p id="CompEmp" class="mb-0" style="font-weight:500;"></p>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Action:</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="status" id="approve" value="Approved">
+                                <label class="form-check-label" for="approve">Approve</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="status" id="reject" value="Rejected">
+                                <label class="form-check-label" for="reject">Reject</label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Remarks:</label>
+                            <textarea id="CompRemarks" class="form-control" rows="3" placeholder="Remarks"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success px-4">Submit</button>
+                        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script>
+        feather.replace();
+    </script>
+    <script>
+
+        // ===== DELETE =====
+        function deleteCompensatory(id){
+            Swal.fire({
+                title:"Are you sure?",
+                text:"This request will be deleted permanently.",
+                icon:"warning",
+                showCancelButton:true,
+                confirmButtonText:"Yes, delete it!"
+            }).then((result)=>{
+                if(result.isConfirmed){
+                    $.ajax({
+                        url:'/Compensatory/Delete/'+id,
+                        type:'POST',
+                        success:function(){ location.reload(); }
+                    });
+                }
+            });
+        }
+
+        // ===== MODAL OPEN =====
+        const modal = document.getElementById('compApproveModal');
+        modal.addEventListener('show.bs.modal', function(e){
+            const btn = e.relatedTarget;
+            document.getElementById('CompId').value = btn.getAttribute('data-id');
+            document.getElementById('CompEmp').textContent = btn.getAttribute('data-name');
+
+            // reset radios & remarks
+            document.querySelectorAll('input[name="status"]').forEach(r=>r.checked=false);
+            document.getElementById('CompRemarks').value="";
+        });
+
+        // ===== REMARKS REQUIRED ON REJECT =====
+        const approveRadio = document.getElementById('approve');
+        const rejectRadio = document.getElementById('reject');
+        const remarksBox = document.getElementById('CompRemarks');
+
+        function toggleRemarks(){ remarksBox.required = rejectRadio.checked; }
+        approveRadio.addEventListener('change', toggleRemarks);
+        rejectRadio.addEventListener('change', toggleRemarks);
+
+        // ===== SUBMIT APPROVAL =====
+        document.getElementById('compApproveForm').addEventListener('submit', function(e){
+            e.preventDefault();
+            const id = document.getElementById('CompId').value;
+            const status = document.querySelector('input[name="status"]:checked')?.value;
+            const remarks = document.getElementById('CompRemarks').value;
+
+            if(!status){ alert("Select Approve or Reject"); return; }
+
+            fetch('/Compensatory/ApproveReject', {
+                method:'POST',
+                headers:{'Content-Type':'application/json'},
+                body: JSON.stringify({id,status,remarks})
+            }).then(r=>r.json()).then(res=>{
+                alert(res.message);
+                if(res.success){
+                    bootstrap.Modal.getInstance(modal).hide();
+                    setTimeout(()=>{ location.reload(); }, 500);
+                }
+            });
+        });
+    </script>
+}

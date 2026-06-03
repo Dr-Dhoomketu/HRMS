@@ -1,0 +1,280 @@
+﻿@model IEnumerable<HRMS2.Models.MISAttendanceRegularization>
+
+@{
+	ViewData["Title"] = "MIS Attendance Regularization Requests";
+}
+@if (TempData["SuccessMessage"] != null)
+{
+	<div class="alert alert-success alert-dismissible fade show" role="alert">
+		@TempData["SuccessMessage"]
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+	</div>
+}
+<div class="container-xxl">
+	<div class="page-header">
+		<h2 class="fw-bold">📋 MIS Attendance Regularization Requests</h2>
+	</div>
+	<div class="table-responsive">
+		<table class="dataTableEnable" style="width:100%">
+			<thead>
+				<tr>
+					<th>Employee Code</th>
+					<th>Employee Name</th>
+					<th>
+						@Html.DisplayNameFor(model => model.AttendanceDate)
+					</th>
+					<th>
+						@Html.DisplayNameFor(model => model.InTime)
+					</th>
+					<th>
+						@Html.DisplayNameFor(model => model.OutTime)
+					</th>
+					<th>
+						@Html.DisplayNameFor(model => model.Reason)
+					</th>
+					<th>
+						@Html.DisplayNameFor(model => model.Status)
+					</th>
+					<th>
+						@Html.DisplayNameFor(model => model.ApprovedBy)
+					</th>
+					<th>
+						@Html.DisplayNameFor(model => model.ApprovedOn)
+					</th>
+					<th>
+						@Html.DisplayNameFor(model => model.ApprovalLevel)
+					</th>
+					<th>
+						@Html.DisplayNameFor(model => model.Remarks)
+					</th>
+					<th>Action</th>
+				</tr>
+			</thead>
+			<tbody>
+				@foreach (var item in Model)
+				{
+					<tr>
+						<td>
+							@(item.Employee?.EmployeeCode ?? "")
+						</td>
+
+						<td>
+							@(item.Employee?.GetFullName() ?? "")
+						</td>
+						<td>
+							@Html.DisplayFor(modelItem => item.AttendanceDate)
+						</td>
+						<td>
+							@Html.DisplayFor(modelItem => item.InTime)
+						</td>
+						<td>
+							@Html.DisplayFor(modelItem => item.OutTime)
+						</td>
+						<td>
+							@Html.DisplayFor(modelItem => item.Reason)
+						</td>
+
+						@if (item.Status == 1)
+						{
+							<td class="text-success">Approved</td>
+						}
+						else if (item.Status == 2)
+						{
+							<td class="text-danger">Rejected</td>
+						}
+						else
+						{
+							<td class="text-warning">Pending</td>
+						}
+						<td>
+							@Html.DisplayFor(modelItem => item.ApprovedBy)
+						</td>
+						<td>
+							@Html.DisplayFor(modelItem => item.ApprovedOn)
+						</td>
+						<td>
+							@Html.DisplayFor(modelItem => item.ApprovalLevel)
+						</td>
+						<td>
+							@Html.DisplayFor(modelItem => item.Remarks)
+						</td>
+						<td>
+							@if (item.CanApprove)
+							{
+								<button type="button"
+										class="btn btn-success"
+										data-bs-toggle="modal"
+										data-bs-target="#approveModal"
+										data-id="@item.Id">
+									Approve Request
+								</button>
+							}
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+</div>
+
+@section Modals {
+
+	<div class="modal fade" id="approveModal" tabindex="-1">
+		<div class="modal-dialog">
+			<div class="modal-content">
+
+				<div class="modal-header">
+					<h5 class="modal-title">
+						MIS Approval
+					</h5>
+
+					<button type="button"
+							class="btn-close"
+							data-bs-dismiss="modal">
+					</button>
+				</div>
+
+				<form id="approvalForm">
+
+					<div class="modal-body">
+
+						<input type="hidden"
+							   id="MISId" />
+
+						<div class="mb-3">
+							<label class="form-label">
+								Action
+							</label>
+
+							<select class="form-select"
+									id="status"
+									required>
+								<option value="">
+									Select
+								</option>
+
+								<option value="Approved">
+									Approve
+								</option>
+
+								<option value="Rejected">
+									Reject
+								</option>
+							</select>
+						</div>
+
+						<div class="mb-3">
+							<label class="form-label">
+								Remarks
+							</label>
+
+							<textarea class="form-control"
+									  id="Remarks"
+									  rows="3"></textarea>
+						</div>
+
+					</div>
+
+					<div class="modal-footer">
+
+						<button type="button"
+								class="btn btn-secondary"
+								data-bs-dismiss="modal">
+							Close
+						</button>
+
+						<button type="submit"
+								class="btn btn-primary">
+							Submit
+						</button>
+
+					</div>
+
+				</form>
+
+			</div>
+		</div>
+	</div>
+}
+@section Scripts {
+
+	<script>
+
+		const approveModal =
+			document.getElementById('approveModal');
+
+		approveModal.addEventListener(
+			'show.bs.modal',
+			function (event) {
+				const button =
+					event.relatedTarget;
+
+				const id =
+					button.getAttribute('data-id');
+
+				document.getElementById('MISId').value = id;
+			});
+
+		document.getElementById('approvalForm')
+			.addEventListener('submit', function (e) {
+				e.preventDefault();
+
+				const id =
+					document.getElementById('MISId').value;
+
+				const status =
+					document.getElementById('status').value;
+
+				const remarks =
+					document.getElementById('Remarks').value;
+
+				if (status == "") {
+					alert("Please select status");
+					return;
+				}
+
+				fetch('/MIS/ApproveReject',
+					{
+						method: 'POST',
+
+						headers:
+						{
+							'Content-Type': 'application/json'
+						},
+
+						body: JSON.stringify(
+							{
+								id: parseInt(id),
+								status: status,
+								remarks: remarks
+							})
+					})
+					.then(response => response.json())
+
+					.then(result => {
+						if (result.success) {
+							alert(result.message);
+
+							var modal =
+								bootstrap.Modal.getInstance(
+									document.getElementById('approveModal'));
+
+							modal.hide();
+
+							location.reload();
+						}
+						else {
+							alert(result.message);
+						}
+					})
+
+					.catch(error => {
+						console.log(error);
+
+						alert("Error occurred");
+					});
+
+			});
+
+	</script>
+}

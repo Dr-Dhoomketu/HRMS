@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <link rel="stylesheet" href="style.css">
+    <style>* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+.wave-wrapper {
+    position: relative;
+    width: 100%;
+    background: white;
+}
+
+.wave-wrapper svg {
+    width: 100%;
+    height: 380px;
+}
+
+.brand {
+    position: absolute;
+    top: 45px;
+    left: 80px;
+    width: 70px;
+}
+
+/* Login card */
+.login-card {
+    position: absolute;
+    top: 170px;
+    right: 130px;
+    background: #fff;
+    padding: 55px;
+    width: 370px;
+    border-radius: 20px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.18);
+}
+
+h2 {
+    text-align: left;
+    margin-bottom: 25px;
+    font-size: 34px;
+    font-weight: 700;
+    color: #24233a;
+}
+
+label {
+    display: block;
+    margin: 8px 0 4px;
+    font-size: 15px;
+    color: #3b3b3b;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #c7c7c7;
+    margin-bottom: 22px;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    background: #ff8c1a;
+    border-radius: 8px;
+    border: none;
+    font-size: 18px;
+    color: #fff;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:hover {
+    background: #e97300;
+}
+</style>
+</head>
+<body>
+
+<div class="wave-wrapper">
+    <svg viewBox="0 0 1440 500" xmlns="http://www.w3.org/2000/svg">
+        <path fill="#7700ff" d="M0,100 C200,0 450,200 700,120 C980,20 1300,200 1440,80 L1440,0 L0,0 Z"></path>
+        <path fill="#9b2dff" opacity="0.8" d="M0,200 C250,50 500,250 750,160 C1000,60 1250,260 1440,140 L1440,0 L0,0 Z"></path>
+    </svg>
+    <img class="brand" src="logo.png">
+</div>
+
+<div class="login-card">
+    <h2>Login</h2>
+    <label>Username</label>
+    <input type="text" placeholder="Enter Username">
+    <label>Password</label>
+    <input type="password" placeholder="Enter Password">
+    <button>Login</button>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,100 @@
+﻿@model HRMS2.Models.PayrollHead
+@{
+	ViewData["Title"] = "Payroll Head Details";
+	// Helper to format the list of categories for display
+	var categories = string.Join(", ", ViewBag.Categories);
+
+	// Determine the Configurations action link based on whether configurations exist
+	var configAction = ViewBag.Configurations != 0
+		? $"/PayrollConfigurations/Details/{Model.Id}"
+		: $"/PayrollConfigurations/Upsert/{Model.Id}";
+
+	var configButtonText = ViewBag.Configurations != 0
+		? "View Configurations"
+		: "Add Configurations";
+
+	var configButtonClass = ViewBag.Configurations != 0
+		? "btn-info text-white"
+		: "btn-outline-primary";
+}
+
+<div class="container py-4">
+	<div class="d-flex justify-content-between align-items-center mb-4">
+		<h2 class="fw-bold">💰 Payroll Head Master Details</h2>
+	</div>
+
+	<div class="card shadow-sm border-0 mb-4">
+		<div class="card-header border-bottom-0">
+			<h4 class="mb-0 fw-semibold">Head Information: @Model.HeadName</h4>
+		</div>
+		<div class="card-body">
+
+			<dl class="row g-3 mb-0">
+				<dt class="col-sm-3 text-muted">Company:</dt>
+				<dd class="col-sm-3 fw-medium">@Model.Company.CompanyName</dd>
+
+				<dt class="col-sm-3 text-muted">Location:</dt>
+				<dd class="col-sm-3 fw-medium">@Model.Location.LocationName</dd>
+
+				<dt class="col-sm-3 text-muted">Head Code:</dt>
+				<dd class="col-sm-3 fw-medium">@Model.HeadCode</dd>
+
+				<dt class="col-sm-3 text-muted">Head Name:</dt>
+				<dd class="col-sm-3 fw-medium">@Model.HeadName</dd>
+
+				<dt class="col-sm-3 text-muted">Formula Head Name:</dt>
+				<dd class="col-sm-3 fw-medium">@Model.FormulaHeadName</dd>
+
+				<dt class="col-sm-3 text-muted">Head Type:</dt>
+				<dd class="col-sm-3">
+					<span class="badge rounded-pill bg-info text-dark">@Model.HeadType</span>
+				</dd>
+
+				<dt class="col-sm-3 text-muted">Categories:</dt>
+				<dd class="col-sm-3">
+					@if (!string.IsNullOrEmpty(categories))
+					{
+						@Html.Raw("<span class='badge bg-secondary me-1'>" + string.Join("</span><span class='badge bg-secondary me-1'>", ViewBag.Categories) + "</span>")
+					}
+					else
+					{
+						<span class="text-danger fst-italic">No categories assigned</span>
+					}
+				</dd>
+
+				<dt class="col-sm-3 text-muted">Status:</dt>
+				<dd class="col-sm-3 fw-medium @(Model.IsActive ? "text-success" : "text-danger")">
+					@(Model.IsActive ? "Active" : "Inactive")
+				</dd>
+
+				<dt class="col-sm-3 text-muted">From Date:</dt>
+				<dd class="col-sm-3 fw-medium">@Model.FromDate.Value.ToString("dd-MM-yyyy")</dd>
+
+				<dt class="col-sm-3 text-muted">To Date:</dt>
+				<dd class="col-sm-3 fw-medium">
+					@(Model.ToDate.HasValue? Model.ToDate.Value.ToString("dd-MM-yyyy") : "N/A")
+				</dd>
+			</dl>
+		</div>
+	</div>
+
+	<div class="d-flex justify-content-between pt-3">
+		<div>
+			<a href="/PayrollHead/Index" class="btn btn-secondary btn-lg me-3 shadow-sm">
+				<i class="bi bi-arrow-left-square"></i> Back
+			</a>
+		</div>
+		@if (Model.FormulaHeadName != "Gross")
+		{
+			<div>
+				<a href="@configAction" class="btn @configButtonClass btn-lg me-3 shadow-sm">
+					<i class="bi bi-gear-fill me-2"></i>@configButtonText
+				</a>
+
+				<a asp-action="Upsert" asp-route-id="@Model.Id" class="btn btn-primary btn-lg shadow-sm">
+					<i class="bi bi-pencil-square me-2"></i>Edit Payroll Head
+				</a>
+			</div>
+		}
+	</div>
+</div>

@@ -1,0 +1,669 @@
+﻿@model HRMS2.Models.GatePass
+<div class="container">
+    <h2>Gate Pass Voucher</h2>
+    
+    <form asp-action="Create" method="post" class="job-form">
+        <!-- Hidden inputs so values post ho -->
+        @{
+            bool isAdmin = ViewBag.IsAdmin ?? false;
+        }
+        
+        <!-- Company, Location, Department -->
+        @* <div class="form-row">
+            <div class="form-group">
+                <label>Company <span>*</span></label>
+                <select asp-for="Ref_CompanyId"
+                        class="form-control"
+                        asp-items="ViewBag.Companies"
+                        disabled></select>
+            </div>
+
+            <div class="form-group">
+                <label>Location <span>*</span></label>
+                <select asp-for="Ref_LocationId"
+                        class="form-control"
+                        asp-items="ViewBag.Locations"
+                        disabled></select>
+            </div>
+
+            <div class="form-group">
+                <label>Department <span>*</span></label>
+                <select asp-for="Ref_DepartmentId"
+                        class="form-control"
+                        asp-items="ViewBag.Departments"
+                        disabled></select>
+            </div>
+        </div> *@
+
+        <div class="form-row">
+             <div class="form-group">
+                 <label>Company <span>*</span></label>
+                 <select asp-for="Ref_CompanyId" id="CompanyDropdown"
+                 class="form-control"
+                 asp-items="ViewBag.Companies"
+                 disabled="@(isAdmin ? (bool?)null : true)">
+                 </select>
+             </div>
+
+             <div class="form-group">
+                 <label>Location <span>*</span></label>
+                 <select asp-for="Ref_LocationId" id="LocationDropdown"
+                 class="form-control"
+                 asp-items="ViewBag.Locations"
+                 disabled="@(isAdmin ? (bool?)null : true)">
+                 </select>
+             </div>
+
+             @* <div class="form-group">
+                 <label>Department <span>*</span></label>
+                 <select asp-for="Ref_DepartmentId" id="DepartmentDropdown"
+                 class="form-control"
+                 asp-items="ViewBag.Departments"
+                 disabled="@(isAdmin ? (bool?)null : true)">
+                 </select>
+             </div> *@
+            <div class="form-group">
+                <label>Department <span>*</span></label>
+                <select asp-for="Ref_DepartmentId" id="DepartmentDropdown"
+                        class="form-control"
+                        asp-items="ViewBag.Departments">
+                </select>
+            </div>
+        </div>
+        @if (!isAdmin)
+        {
+        <input type="hidden" asp-for="Ref_CompanyId" />
+        <input type="hidden" asp-for="Ref_LocationId" />
+        <input type="hidden" asp-for="Ref_DepartmentId" />
+        }
+
+        <!-- Employee -->
+
+ @* <div class="form-row">
+    <div class="form-group col-md-6">
+        <label>Employee <span>*</span></label>
+
+        @if ((ViewBag.ReportingEmployees == null ||
+             !((List<SelectListItem>)ViewBag.ReportingEmployees).Any())
+             && ViewBag.CurrentEmployee != null)
+        {
+            <div class="form-control-plaintext">
+                @ViewBag.CurrentEmployee.FirstName @ViewBag.CurrentEmployee.LastName
+            </div>
+             <input asp-for="EmployeeId" class="form-control" readonly value="@ViewBag.CurrentEmployee.Id" />
+           
+        }
+        else
+        {
+            <select asp-for="EmployeeId"
+                    class="form-control select2"
+                    asp-items="(IEnumerable<SelectListItem>)ViewBag.ReportingEmployees"
+                    required>
+                <option value="">-- Select Employee --</option>
+            </select>
+        }
+    </div>
+</div>
+ *@
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>Employee <span class="text-danger">*</span></label>
+
+                @if ((ViewBag.ReportingEmployees == null ||
+                                !((List<SelectListItem>)ViewBag.ReportingEmployees).Any())
+                                && ViewBag.CurrentEmployee != null)
+                {
+                    <!-- Show Employee Name -->
+                    <div class="form-control-plaintext">
+                        @ViewBag.CurrentEmployee.FirstName
+                        @ViewBag.CurrentEmployee.LastName
+                    </div>
+
+                    <!-- Hidden field for model binding -->
+                    <input asp-for="EmployeeId"
+                           type="hidden"
+                           value="@ViewBag.CurrentEmployee.Id" />
+                }
+                else
+                {
+                    <!-- Dropdown -->
+                    <select asp-for="EmployeeId"
+                            class="form-control select2"
+                            asp-items="(IEnumerable<SelectListItem>)ViewBag.ReportingEmployees"
+                            required>
+                        <option value="">-- Select Employee --</option>
+                    </select>
+                }
+
+                <span asp-validation-for="EmployeeId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="GatePassNo">Gate Pass No <span>*</span></label>
+                <input asp-for="GatePassNo" class="form-control" value="@ViewBag.NewGatePassNo" readonly required />
+                <span asp-validation-for="GatePassNo" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="GatePassDate">Gate Pass Date <span>*</span></label>
+                <input asp-for="GatePassDate" type="date" class="form-control" required readonly/>
+            </div>
+           
+        </div>
+
+        <!-- Purpose & Type -->
+        <div class="form-row">
+            <div class="form-group">
+                <label>Purpose <span>*</span></label>
+                <textarea asp-for="Purpose"
+                          class="form-control"
+                          placeholder="Purpose of visit"
+                          rows="3"
+                          required></textarea>
+            </div>
+
+           @*  <div class="form-group">
+                <label>Gate Pass Type<span>*</span></label>
+                <select asp-for="GatePassType" class="form-control" required>
+                    <option>Office</option>
+                    <option>Personal</option>
+                </select>
+            </div> *@
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Gate Pass Type<span>*</span></label>
+                <select asp-for="GatePassType" class="form-control" required>
+                    <option>Office</option>
+                    <option>Personal</option>
+                </select>
+            </div>
+            <div class="form-group">
+                </div>
+            </div>
+        
+         <!-- Row: From & To DateTime -->
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="FromDate">From Time<span>*</span></label>
+                <input asp-for="FromDate" type="time"
+                       class="form-control" required/>
+                <span asp-validation-for="FromDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="ToDate">To Time<span>*</span></label>
+                <input asp-for="ToDate" type="time" class="form-control" required />
+                <span asp-validation-for="ToDate" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div id="timePreview" class="alert alert-info mt-2"></div>
+
+        <!-- Remarks -->
+        @* <div class="form-row">
+            <div class="form-group">
+                <label>Remarks</label>
+                <input asp-for="Remarks" class="form-control"/>
+            </div>
+        </div> *@
+        <br />
+
+        <button type="submit" class="btn btn-primary">Submit Gate Pass</button>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+@* <script>
+    $(document).ready(function () {
+
+        // 🔹 UPDATED: enforce 24-hour window before loading data
+            $("#FromDate, #ToDate, #EmployeeId").on("change", function () {
+                enforce24HourRange();   
+            });
+
+            enforce24HourRange();
+
+    // 🔹 Company → Location
+    $("#CompanyDropdown").change(function () {
+        let companyId = $(this).val();
+        $("#LocationDropdown").empty().append('<option value="">-- Select Location --</option>');
+        $("#DepartmentDropdown").empty().append('<option value="">-- Select Department --</option>');
+
+        if (companyId) {
+            $.getJSON('/GatePass/GetLocations', { companyId: companyId }, function (data) {
+                $.each(data, function (i, v) {
+                    $("#LocationDropdown").append(`<option value="${v.locationId}">${v.locationName}</option>`);
+                });
+            });
+        }
+    });
+
+    // 🔹 Location → Department
+    $("#LocationDropdown").change(function () {
+        let locationId = $(this).val();
+        $("#DepartmentDropdown").empty().append('<option value="">-- Select Department --</option>');
+
+        if (locationId) {
+            $.getJSON('/GatePass/GetDepartments', { locationId: locationId }, function (data) {
+                $.each(data, function (i, v) {
+                    $("#DepartmentDropdown").append(`<option value="${v.departmentId}">${v.departmentName}</option>`);
+                });
+            });
+        }
+    });
+
+    $("#DepartmentDropdown").change(function () {
+        $.getJSON('/GatePass/GetEmployees', { departmentId: $(this).val() }, function (data) {
+            $("#EmployeeDropdown").empty().append('<option value="">-- Select Employee --</option>');
+            $.each(data, function (i, v) {
+                $("#EmployeeDropdown").append(`<option value="${v.id}">${v.employeeName}</option>`);
+            });
+        });
+    });
+
+        // ⛔ Block Enter key submit
+        $(document).on("keydown", "input", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+            }
+        });
+
+        // 🔄 Live validation
+        $("input, select").on("keyup change", function () {
+            validateField($(this));
+        });
+
+        // 🛑 Main submit control
+        $("form").on("submit", function (e) {
+
+            e.preventDefault(); // stop refresh
+
+            let formValid = true;
+            $(".text-danger").remove();
+
+            $("input, select").each(function () {
+                let msg = validateField($(this), true);
+                if (msg !== "") formValid = false;
+            });
+
+            if (!formValid) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Please fix errors before saving!",
+                    confirmButtonColor: "#d33"
+                });
+                return;
+            }
+
+            // ✔ All OK
+            this.submit();
+        });
+
+        function validateField(field) {
+
+            let value = field.val();
+            let id = field.attr("id");
+            let errorMsg = "";
+
+            field.next(".text-danger").remove();
+
+            // // REQUIRED
+            // if (field.prop("required") && value.trim() === "") {
+            //     errorMsg = field.prev("label").text().replace("*", "").trim() + " is required";
+            // }
+
+            // // GENERIC DATE YEAR CHECK
+            // if (value && field.attr("type") === "date") {
+            //     let year = new Date(value).getFullYear();
+            //     if (year < 1900 || year > 2100) {
+            //         errorMsg = field.prev("label").text().replace("*", "").trim() + " has an invalid year";
+            //     }
+            // }
+
+             // 🔹 Inline label text
+             let labelText = field.closest(".form-group").find("label").first().text()
+                                 .replace("*", "").trim() || "This field";
+
+             // REQUIRED
+             if (field.prop("required") && value.trim() === "") {
+                 errorMsg = labelText + " is required";
+             }
+
+             // DATE / DATETIME YEAR CHECK
+             if (value && (field.attr("type") === "date" || field.attr("type") === "datetime-local")) {
+
+                 let parsed = new Date(value);
+                 if (!isNaN(parsed.getTime())) {
+                     let year = parsed.getFullYear();
+                     if (year < 1900 || year > 2100) {
+                         errorMsg = labelText + " has an invalid year";
+                     }
+                 }
+             }
+
+            let fromDate = $("#FromDate").val();
+            let toDate = $("#ToDate").val();
+
+            // FromDate cannot be future (today allowed)
+            if (id === "FromDate" && value) {
+                let selected = new Date(value);
+                selected.setHours(0, 0, 0, 0);   // normalize
+
+                let today = new Date();
+                today.setHours(0, 0, 0, 0);      // normalize
+
+                // if (selected > today) {
+                //     errorMsg = "From Date cannot be a future date";
+                // }
+                if (selected.getTime() !== today.getTime()) {
+                     errorMsg = "From Date must be today's date";
+                }
+            }
+
+            // TO DATE ≥ FROM DATE (ONLY ON ToDate)
+            if (id === "ToDate" && fromDate && toDate) {
+                if (new Date(toDate) < new Date(fromDate)) {
+                    errorMsg = "To Date must be greater than or equal to From Date";
+                }
+            }
+
+            // ✅ GATE PASS DATE VALIDATION
+            if (id === "GatePassDate" && value) {
+                let selected = new Date(value);
+                selected.setHours(0, 0, 0, 0);
+
+                let today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                if (selected > today) {
+                    errorMsg = "Gate Pass Date cannot be a future date";
+                }
+
+                let year = selected.getFullYear();
+                if (year < 1900 || year > 2100) {
+                    errorMsg = "Gate Pass Date has an invalid year";
+                }
+            }
+
+            // Show error
+            if (errorMsg !== "") {
+                field.after('<span class="text-danger">' + errorMsg + '</span>');
+            }
+
+            return errorMsg;
+        }
+
+ // 🔹 NEW: enforce that ToDate is within [FromDate, FromDate + 24h]
+        function enforce24HourRange() {
+            let fromVal = $("#FromDate").val();
+            let toVal = $("#ToDate").val();
+
+            // if (!fromVal) {
+            //     // if from is empty, don't enforce anything
+            //     return;
+            // }
+
+             if (!fromVal){ 
+                 let today = new Date().toISOString().split('T')[0]; // yyyy-MM-dd
+                $("#FromDate").val(today);
+                fromVal = today;
+                 return
+             };
+
+            // if ToDate is empty, default it to FromDate
+            if (!toVal) {
+                $("#ToDate").val(fromVal);
+                return;
+            }
+
+            // parse as Date (supports "yyyy-mm-dd" and "yyyy-mm-ddTHH:mm")
+            let from = new Date(fromVal);
+            let to = new Date(toVal);
+
+            if (isNaN(from.getTime()) || isNaN(to.getTime())) {
+                return;
+            }
+
+            // max allowed ToDate = FromDate + 24 hours
+            const maxTo = new Date(from.getTime() + 24 * 60 * 60 * 1000);
+
+            // if ToDate is before FromDate OR beyond +24h, clamp to FromDate
+            if (to < from || to > maxTo) {
+                $("#ToDate").val(fromVal);
+            }
+        }
+    });
+</script> *@
+
+<script>
+            $(document).ready(function () {
+
+                $('.select2').select2({
+            placeholder: "-- Select Employee --",
+            allowClear: true,
+            width: '100%'
+        });
+
+            // ================= TIME PARSER =================
+            function parseTimeToDate(timeStr) {
+                if (!timeStr) return null;
+
+                let parts = timeStr.split(":");
+                let date = new Date();
+
+                date.setHours(parseInt(parts[0]));
+                date.setMinutes(parseInt(parts[1]));
+                date.setSeconds(0);
+
+                return date;
+            }
+
+            // ================= FORMAT TIME (AM/PM) =================
+            function formatTime(timeStr) {
+                if (!timeStr) return "";
+
+                let [hours, minutes] = timeStr.split(":");
+                let h = parseInt(hours);
+                let ampm = h >= 12 ? "PM" : "AM";
+
+                h = h % 12;
+                h = h ? h : 12;
+
+                return `${h}:${minutes} ${ampm}`;
+            }
+
+            // ================= LIVE TIME PREVIEW =================
+            function updateTimePreview() {
+                let fromVal = $("#FromDate").val();
+                let toVal = $("#ToDate").val();
+
+                let previewText = "";
+
+                if (fromVal) {
+                    previewText += "From: " + formatTime(fromVal);
+                }
+
+                if (toVal) {
+                    previewText += "  →  To: " + formatTime(toVal);
+                }
+
+                if (fromVal && toVal) {
+                    let from = parseTimeToDate(fromVal);
+                    let to = parseTimeToDate(toVal);
+
+                    if (from && to && to > from) {
+                        let diff = (to - from) / (1000 * 60);
+                        previewText += `  |  Duration: ${diff} mins`;
+                    }
+                }
+
+                $("#timePreview").text(previewText);
+            }
+
+            // ================= DROPDOWNS =================
+
+            $("#CompanyDropdown").change(function () {
+                let companyId = $(this).val();
+
+                $("#LocationDropdown").empty().append('<option value="">-- Select Location --</option>');
+                $("#DepartmentDropdown").empty().append('<option value="">-- Select Department --</option>');
+
+                if (companyId) {
+                    $.getJSON('/GatePass/GetLocations', { companyId: companyId }, function (data) {
+                        $.each(data, function (i, v) {
+                            $("#LocationDropdown").append(`<option value="${v.locationId}">${v.locationName}</option>`);
+                        });
+                    });
+                }
+            });
+
+            $("#LocationDropdown").change(function () {
+                let locationId = $(this).val();
+
+                $("#DepartmentDropdown").empty().append('<option value="">-- Select Department --</option>');
+
+                if (locationId) {
+                    $.getJSON('/GatePass/GetDepartments', { locationId: locationId }, function (data) {
+                        $.each(data, function (i, v) {
+                            $("#DepartmentDropdown").append(`<option value="${v.departmentId}">${v.departmentName}</option>`);
+                        });
+                    });
+                }
+            });
+
+            $("#DepartmentDropdown").change(function () {
+                $.getJSON('/GatePass/GetEmployees', { departmentId: $(this).val() }, function (data) {
+                    $("#EmployeeDropdown").empty().append('<option value="">-- Select Employee --</option>');
+                    $.each(data, function (i, v) {
+                        $("#EmployeeDropdown").append(`<option value="${v.id}">${v.employeeName}</option>`);
+                    });
+                });
+            });
+
+            // ================= BLOCK ENTER =================
+            $(document).on("keydown", "input", function (e) {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                }
+            });
+
+            // ================= EVENTS =================
+            $("input, select").on("keyup change", function () {
+                validateField($(this));
+                enforce24HourRange();
+                updateTimePreview();
+            });
+
+            // ================= VALIDATION =================
+            function validateField(field) {
+
+                let value = field.val();
+                let id = field.attr("id");
+                let errorMsg = "";
+
+                field.next(".text-danger").remove();
+
+                let labelText = field.closest(".form-group").find("label").first().text()
+                    .replace("*", "").trim() || "This field";
+
+                // REQUIRED
+                if (field.prop("required") && (!value || value.trim() === "")) {
+                    errorMsg = labelText + " is required";
+                }
+
+                // TIME VALIDATION
+                let fromDate = parseTimeToDate($("#FromDate").val());
+                let toDate = parseTimeToDate($("#ToDate").val());
+
+                if (id === "ToDate" && fromDate && toDate) {
+                    if (toDate <= fromDate) {
+                        errorMsg = "To Time must be greater than From Time";
+                    }
+                }
+
+                // GATE PASS DATE VALIDATION
+                if (id === "GatePassDate" && value) {
+                    let selected = new Date(value);
+                    selected.setHours(0, 0, 0, 0);
+
+                    let today = new Date();
+                    today.setHours(0, 0, 0, 0);
+
+                    if (selected > today) {
+                        errorMsg = "Gate Pass Date cannot be a future date";
+                    }
+
+                    let year = selected.getFullYear();
+                    if (year < 1900 || year > 2100) {
+                        errorMsg = "Gate Pass Date has an invalid year";
+                    }
+                }
+
+                if (errorMsg !== "") {
+                    field.after('<span class="text-danger">' + errorMsg + '</span>');
+                }
+
+                return errorMsg;
+            }
+
+            // ================= 24 HOUR RULE =================
+            function enforce24HourRange() {
+                let fromVal = $("#FromDate").val();
+                let toVal = $("#ToDate").val();
+
+                if (!fromVal) return;
+
+                let from = parseTimeToDate(fromVal);
+                let to = parseTimeToDate(toVal);
+
+                if (!toVal) {
+                    $("#ToDate").val(fromVal);
+                    return;
+                }
+
+                if (!from || !to) return;
+
+                let maxTo = new Date(from.getTime() + 24 * 60 * 60 * 1000);
+
+                if (to <= from || to > maxTo) {
+                    $("#ToDate").val(fromVal);
+                }
+            }
+
+            // ================= FORM SUBMIT =================
+            $("form").on("submit", function (e) {
+
+                e.preventDefault();
+
+                let formValid = true;
+                $(".text-danger").remove();
+
+                $("input, select").each(function () {
+                    let msg = validateField($(this));
+                    if (msg !== "") formValid = false;
+                });
+
+                if (!formValid) {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Please fix errors before saving!",
+                        confirmButtonColor: "#d33"
+                    });
+                    return;
+                }
+
+                // FINAL SUBMIT
+                this.submit();
+            });
+
+        });
+</script>
+}

@@ -1,0 +1,214 @@
+﻿@using System.Security.Claims
+@model IEnumerable<HRMS2.Models.LeaveApply>
+
+@section Styles {
+<style>
+.lv-status{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:.68rem;font-weight:700;white-space:nowrap;}
+.lv-status.pending {background:#FFFBEB;color:#F59E0B;}
+.lv-status.approved{background:#F0FDF4;color:#22C55E;}
+.lv-status.rejected{background:#FEF2F2;color:#EF4444;}
+.lv-filter-btn{padding:5px 14px;border-radius:20px;font-size:.75rem;font-weight:600;border:1px solid #E5E7EB;background:#fff;color:#6B7280;cursor:pointer;transition:all .2s;text-decoration:none;}
+.lv-filter-btn:hover,.lv-filter-btn.active{background:#3B82F6;color:#fff;border-color:#3B82F6;text-decoration:none;}
+.lv-action-btn{padding:5px 14px;border:none;border-radius:7px;font-size:.72rem;font-weight:700;cursor:pointer;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:4px;}
+.lv-action-btn.approve{background:#F0FDF4;color:#22C55E;border:1px solid rgba(34,197,94,.2);}
+.lv-action-btn.approve:hover{background:#22C55E;color:#fff;text-decoration:none;}
+.lv-action-btn.reject{background:#FEF2F2;color:#EF4444;border:1px solid rgba(239,68,68,.2);}
+.lv-action-btn.reject:hover{background:#EF4444;color:#fff;text-decoration:none;}
+</style>
+}
+
+<nav class="shr-breadcrumb">
+    <a href="/Home/Index"><i class="ti ti-home" style="font-size:.8rem"></i></a>
+    <span class="sep"><i class="ti ti-chevron-right"></i></span>
+    <a href="/Home/Index">Dashboard</a>
+    <span class="sep"><i class="ti ti-chevron-right"></i></span>
+    <span class="cur">Leave Applications</span>
+</nav>
+
+<div class="page-header">
+    <div>
+        <h2>Leave Applications</h2>
+        <p style="font-size:.78rem;color:#9CA3AF;margin-top:2px;">Manage and track all leave requests</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+        @if (ViewBag.CanAdd)
+        {
+            <a asp-action="Index" class="btn-add"><i class="ti ti-plus"></i> Apply Leave</a>
+            <a asp-controller="Specialleave" asp-action="Index" class="btn-add" style="background:#8B5CF6 !important;box-shadow:0 2px 8px rgba(139,92,246,.25) !important;"><i class="ti ti-star"></i> Special Leave</a>
+        }
+    </div>
+</div>
+
+<!-- Status Filter Tabs -->
+<div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
+    @{
+        var currentStatus = Context.Request.Query["status"].ToString();
+        if (string.IsNullOrEmpty(currentStatus)) currentStatus = "All";
+    }
+    <a href="?status=All" class="lv-filter-btn @(currentStatus=="All"?"active":"")">All</a>
+    <a href="?status=Pending" class="lv-filter-btn @(currentStatus=="Pending"?"active":"")"><i class="ti ti-clock" style="font-size:.7rem;margin-right:3px;"></i>Pending</a>
+    <a href="?status=Approved" class="lv-filter-btn @(currentStatus=="Approved"?"active":"")"><i class="ti ti-check" style="font-size:.7rem;margin-right:3px;"></i>Approved</a>
+    <a href="?status=Rejected" class="lv-filter-btn @(currentStatus=="Rejected"?"active":"")"><i class="ti ti-x" style="font-size:.7rem;margin-right:3px;"></i>Rejected</a>
+</div>
+
+<div class="table-wrapper">
+    <table class="table dataTableEnable" style="width:100%">
+        <thead>
+            <tr>
+                <th>Employee</th>
+                <th>Department</th>
+                <th>Leave Type</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Days</th>
+                <th>Day Type</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                int loggedEmpId = 0;
+                int.TryParse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value, out loggedEmpId);
+            }
+            @foreach (var item in Model)
+            {
+                var sc = item.ApprovalStatus?.ToLower() == "approved" ? "approved" : item.ApprovalStatus?.ToLower() == "rejected" ? "rejected" : "pending";
+                <tr>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#FFBA6B);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:#fff;flex-shrink:0;">
+                                @(item.EmployeeName?.Length > 0 ? item.EmployeeName[0].ToString().ToUpper() : "?")
+                            </div>
+                            <div>
+                                <div style="font-weight:600;color:#111827;font-size:.8rem;">@item.EmployeeName</div>
+                                <div style="font-size:.68rem;color:#9CA3AF;">ID: @item.EmployeeID</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="color:#6B7280;">@item.DepartmentName</td>
+                    <td>
+                        <span style="background:#FFF7ED;color:#3B82F6;padding:3px 8px;border-radius:6px;font-size:.72rem;font-weight:600;">@item.LeaveTypeName</span>
+                    </td>
+                    <td style="color:#374151;font-weight:500;">@item.StartDate.ToString("dd MMM yyyy")</td>
+                    <td style="color:#374151;font-weight:500;">@item.EndDate.ToString("dd MMM yyyy")</td>
+                    <td style="font-weight:700;color:#111827;">@item.Duration</td>
+                    <td style="color:#6B7280;">@item.DayType</td>
+                    <td><span class="lv-status @sc">@item.ApprovalStatus</span></td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            @if (item.ApprovalStatus == "Pending")
+                            {
+                                if (ViewBag.CanEdit != null && (bool)ViewBag.CanEdit && item.EmployeeID == loggedEmpId)
+                                {
+                                    var editCtrl = item.LeaveTypeLookupCode == "LKP0020" ? "Specialleave" : "LeaveApply";
+                                    <a asp-controller="@editCtrl" asp-action="Edit" asp-route-id="@item.id" title="Edit" style="width:28px;height:28px;border-radius:7px;background:#F3F4F6;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#FFF7ED';this.style.color='#3B82F6'" onmouseout="this.style.background='#F3F4F6'">
+                                        <i class="ti ti-edit" style="font-size:.8rem;color:#6B7280;"></i>
+                                    </a>
+                                }
+                                @if (ViewBag.CanDelete)
+                                {
+                                    <a asp-action="Delete" asp-route-id="@item.id" title="Delete" onclick="return confirm('Delete this leave?');" style="width:28px;height:28px;border-radius:7px;background:#F3F4F6;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:all .2s;" onmouseover="this.style.background='#FEF2F2'" onmouseout="this.style.background='#F3F4F6'">
+                                        <i class="ti ti-trash" style="font-size:.8rem;color:#6B7280;"></i>
+                                    </a>
+                                }
+                                @if (item.CanApprove)
+                                {
+                                    <button class="lv-action-btn approve" data-bs-toggle="modal" data-bs-target="#approveModal" data-leaveid="@item.id" data-empname="@item.EmployeeName">
+                                        <i class="ti ti-check"></i> Approve
+                                    </button>
+                                }
+                            }
+                            else if (item.ApprovalStatus == "Approved")
+                            {
+                                @if (ViewBag.CanDelete)
+                                {
+                                    <a asp-action="Delete" asp-route-id="@item.id" onclick="return confirm('Delete this approved leave?');" style="width:28px;height:28px;border-radius:7px;background:#F3F4F6;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;" onmouseover="this.style.background='#FEF2F2'" onmouseout="this.style.background='#F3F4F6'">
+                                        <i class="ti ti-trash" style="font-size:.8rem;color:#6B7280;"></i>
+                                    </a>
+                                }
+                            }
+                            else
+                            {
+                                <span style="font-size:.72rem;color:#9CA3AF;">—</span>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Modals {
+<div class="modal fade" id="approveModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-md">
+        <div class="modal-content">
+            <form id="approvalForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" style="font-size:.9375rem;font-weight:700;color:#111827;">Leave Approval</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="LeaveId" name="LeaveId" />
+                    <div style="margin-bottom:16px;">
+                        <div style="font-size:.8rem;font-weight:600;color:#374151;margin-bottom:4px;">Employee</div>
+                        <div id="EmployeeName" style="font-size:.875rem;font-weight:700;color:#111827;padding:10px 14px;background:#F9FAFB;border-radius:8px;border:1px solid #F1F5F9;"></div>
+                    </div>
+                    <div style="margin-bottom:16px;">
+                        <div style="font-size:.8rem;font-weight:600;color:#374151;margin-bottom:10px;">Action</div>
+                        <div style="display:flex;gap:10px;">
+                            <label style="flex:1;display:flex;align-items:center;gap:8px;padding:12px 14px;border:2px solid #E5E7EB;border-radius:10px;cursor:pointer;transition:all .2s;" id="approveLabel">
+                                <input type="radio" name="status" value="Approved" id="approve" style="accent-color:#22C55E;" onchange="document.getElementById('approveLabel').style.borderColor='#22C55E';document.getElementById('rejectLabel').style.borderColor='#E5E7EB';">
+                                <span style="font-size:.8125rem;font-weight:600;color:#22C55E;"><i class="ti ti-check"></i> Approve</span>
+                            </label>
+                            <label style="flex:1;display:flex;align-items:center;gap:8px;padding:12px 14px;border:2px solid #E5E7EB;border-radius:10px;cursor:pointer;transition:all .2s;" id="rejectLabel">
+                                <input type="radio" name="status" value="Rejected" id="reject" style="accent-color:#EF4444;" onchange="document.getElementById('rejectLabel').style.borderColor='#EF4444';document.getElementById('approveLabel').style.borderColor='#E5E7EB';">
+                                <span style="font-size:.8125rem;font-weight:600;color:#EF4444;"><i class="ti ti-x"></i> Reject</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label">Remarks (optional)</label>
+                        <textarea class="form-control" id="Remarks" name="Remarks" rows="3" placeholder="Enter remarks..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn-add"><i class="ti ti-send"></i> Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+}
+
+@section Scripts {
+<script>
+document.getElementById('approveModal').addEventListener('show.bs.modal', function(e) {
+    var btn = e.relatedTarget;
+    document.getElementById('LeaveId').value = btn.getAttribute('data-leaveid');
+    document.getElementById('EmployeeName').textContent = btn.getAttribute('data-empname');
+    document.getElementById('approveLabel').style.borderColor = '#E5E7EB';
+    document.getElementById('rejectLabel').style.borderColor = '#E5E7EB';
+    document.querySelectorAll('input[name="status"]').forEach(r => r.checked = false);
+});
+
+document.getElementById('approvalForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var checked = document.querySelector('input[name="status"]:checked');
+    if (!checked) { Swal.fire({icon:'warning',title:'Select an action',toast:true,position:'top-end',showConfirmButton:false,timer:2000}); return; }
+    var data = { id: parseInt(document.getElementById('LeaveId').value), status: checked.value, remarks: document.getElementById('Remarks').value || '' };
+    fetch('/LeaveApply/ApproveReject', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) })
+    .then(r => r.json()).then(result => {
+        bootstrap.Modal.getInstance(document.getElementById('approveModal')).hide();
+        if (result.success) {
+            Swal.fire({icon:'success',title:result.message,toast:true,position:'top-end',showConfirmButton:false,timer:2500});
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            Swal.fire({icon:'error',title:result.message,toast:true,position:'top-end',showConfirmButton:false,timer:2500});
+        }
+    }).catch(err => Swal.fire({icon:'error',title:'Error: '+err.message,toast:true,position:'top-end',showConfirmButton:false,timer:2500}));
+});
+</script>
+}

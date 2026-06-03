@@ -1,0 +1,126 @@
+@model PayrollCalculationViewModel
+
+@if (TempData["Debug"] != null)
+{
+    <div class="alert alert-info alert-dismissible fade show">
+        <i class="ti ti-info-circle" style="margin-right:6px;"></i>@TempData["Debug"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+
+<div class="page-header">
+    <div>
+        <h2>Payroll Calculation</h2>
+        <p style="font-size:.78rem;color:#6B7280;margin-top:2px;">Calculate and process monthly payroll</p>
+    </div>
+</div>
+
+<div class="section-card">
+    <form method="post">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Company <span style="color:#EF4444;">*</span></label>
+                <select asp-for="CompanyId" class="form-select" asp-items="ViewBag.Companies">
+                    <option selected disabled>Select Company</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Location <span style="color:#EF4444;">*</span></label>
+                <select asp-for="LocationId" class="form-select" asp-items="ViewBag.Locations">
+                    <option selected disabled>Select Location</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Category</label>
+                <select asp-for="EmployeeCategory" class="form-select" asp-items="ViewBag.Categories">
+                    <option value="">All Categories</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Month</label>
+                <select asp-for="Month" class="form-select">
+                    @for (int i = 1; i <= 12; i++)
+                    {
+                        <option value="@i">@System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(i)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Year</label>
+                <select asp-for="Year" class="form-select">
+                    @for (int y = DateTime.Now.Year - 5; y <= DateTime.Now.Year + 1; y++)
+                    {
+                        <option value="@y">@y</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid #F3F4F6;">
+            <button onclick="getPayDays()" type="button" class="btn btn-primary">
+                <i class="ti ti-calculator"></i> Calculate Payable Days
+            </button>
+            <button onclick="getSalary()" type="button" class="btn btn-primary">
+                <i class="ti ti-coins"></i> Calculate Salary
+            </button>
+            <button onclick="savePayroll()" type="button" class="btn btn-success">
+                <i class="ti ti-device-floppy"></i> Save Payroll
+            </button>
+        </div>
+    </form>
+</div>
+
+<div id="PayDaysBlock" style="display:none;">
+    <div class="page-header" style="margin-top:8px;">
+        <h2 style="font-size:1rem;">Payable Days</h2>
+    </div>
+    <div class="table-wrapper">
+        <div style="overflow-x:auto;">
+            <table class="table dataTableEnable" id="PayDaysTable" style="width:100%">
+                <thead>
+                    <tr>
+                        <th>Emp Code</th>
+                        <th>Employee Name</th>
+                        <th>Designation</th>
+                        <th>Present</th>
+                        <th>Absent</th>
+                        <th>Holiday</th>
+                        <th>Week Off</th>
+                        <th>Leave</th>
+                        <th>OD</th>
+                        <th>Penalty Days</th>
+                        <th>Penalty Value</th>
+                        <th>Late Penalty</th>
+                        <th>Total Pay Days</th>
+                        <th>Sandwich</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="SalaryBlock" style="display:none;">
+    <div class="page-header" style="margin-top:8px;">
+        <h2 style="font-size:1rem;">Salary Calculation</h2>
+    </div>
+    <div class="table-wrapper">
+        <div style="overflow-x:auto;">
+            <table class="table dataTableEnable" id="SalaryTable" style="width:100%">
+                <thead>
+                    <tr>
+                        <th>Employee Code</th>
+                        <th>Employee Name</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/Payroll/payrollProcessing.js"></script>
+}

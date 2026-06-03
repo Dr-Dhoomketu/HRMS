@@ -1,0 +1,188 @@
+﻿@model HRMS2.Models.CurrencyMaster
+
+<link href="https://fonts.googleapis.com/css2?family=Lato&display=swap" rel="stylesheet">
+@*  *@
+
+<style>
+    .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .checkbox-row {
+        display: flex;
+        gap: 30px;
+        flex-wrap: wrap;
+    }
+</style>
+
+<div class="container">
+    <h2>Edit Currency</h2>
+
+    <form asp-action="Edit" method="post" class="job-form">
+        @* Hidden primary key *@
+        <input type="hidden" asp-for="CurrencyId" />
+        <input type="hidden" asp-for="CurrencyCode" />
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="CurrencyCode">Currency Code</label>
+                <input asp-for="CurrencyCode" class="form-control" placeholder="Enter Currency Code" readonly/>
+                <span asp-validation-for="CurrencyCode" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="CurrencyName">Currency Name</label>
+                <input asp-for="CurrencyName" class="form-control" placeholder="Enter Currency Name" />
+                <span asp-validation-for="CurrencyName" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="Symbol"></label>
+                <input asp-for="Symbol" class="form-control" placeholder="Enter Symbol" />
+            </div>
+            <div class="form-group">
+                <label asp-for="CountryId">Country</label>
+                <select asp-for="CountryId"
+                        asp-items="@(new SelectList(ViewBag.Countries, "Id", "Name", Model.CountryId))"
+                        class="form-control">
+                    <option>--Select Country--</option>
+                </select>
+                <span asp-validation-for="CountryId" class="text-danger"></span>
+            </div>
+            
+            @* <div class="form-group">
+                <label asp-for="CountryId"></label>
+                <input asp-for="CountryId" class="form-control" placeholder="Enter Country Id" />
+            </div> *@
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="Ref_LocationId">Location</label>
+                <select asp-for="Ref_LocationId"
+                        asp-items="@(new SelectList(ViewBag.Locations, "LocationId", "LocationName", Model.Ref_LocationId))"
+                        class="form-control">
+                    <option>--Select Location--</option>
+                </select>
+                <span asp-validation-for="Ref_LocationId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="FromDate">From Date <span class="text-danger">*</span></label>
+                <input asp-for="FromDate" type="date" class="form-control" required />
+            </div>
+            <div class="form-group">
+                <label asp-for="ToDate"></label>
+                <input asp-for="ToDate" type="date" class="form-control" />
+            </div>
+        </div>
+
+        <div class="checkbox-row">
+            <label>
+                <input asp-for="IsActive" /> @Html.DisplayNameFor(m => m.IsActive)
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Update</button>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            // ⛔ Completely block enter-key submit
+        $(document).on("keydown", "input", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+            }
+        });
+
+        // LIVE VALIDATION
+        $("input, select").on("keyup change", function () {
+            validateField($(this));
+        });
+
+        // MAIN SUBMIT BLOCKER
+        $("form").on("submit", function (e) {
+
+            e.preventDefault(); // ⛔ STOP browser refresh ALWAYS
+
+            let formValid = true;
+            $(".text-danger").remove();
+
+            $("input, select").each(function () {
+                let msg = validateField($(this), true);
+                if (msg !== "") formValid = false;
+            });
+
+            if (!formValid) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Please fix errors before saving!",
+                    confirmButtonColor: "#d33"
+                });
+                return; // KEEP FORM OPEN
+            }
+
+            // ✔ If everything is valid, NOW submit form manually
+            this.submit();
+        });
+
+             function validateField(field) {
+
+            let value = field.val();
+            let id = field.attr("id");
+            let errorMsg = "";
+
+            field.next(".text-danger").remove();
+
+            // REQUIRED
+            if (field.prop("required") && value.trim() === "") {
+                errorMsg = field.prev("label").text().replace("*", "").trim() + " is required";
+            }
+
+            // DATE YEAR CHECK
+            if (value && field.attr("type") === "date") {
+                let year = new Date(value).getFullYear();
+                if (year < 1900 || year > 2100) {
+                    errorMsg = field.prev("label").text().replace("*", "").trim() + " has an invalid year";
+                }
+            }
+
+            let fromDate = $("#FromDate").val();
+            let toDate = $("#ToDate").val();
+
+            // FromDate cannot be future (today allowed)
+            if (id === "FromDate" && value) {
+                let selected = new Date(value);
+                selected.setHours(0, 0, 0, 0);   // normalize
+
+                let today = new Date();
+                today.setHours(0, 0, 0, 0);      // normalize
+
+                if (selected > today) {
+                    errorMsg = "From Date cannot be a future date";
+                }
+            }
+
+            // TO DATE ≥ FROM DATE (ONLY ON ToDate)
+            if (id === "ToDate" && fromDate && toDate) {
+                if (new Date(toDate) < new Date(fromDate)) {
+                    errorMsg = "To Date must be greater than or equal to From Date";
+                }
+            }
+
+            if (errorMsg !== "") {
+                field.after('<span class="text-danger">' + errorMsg + '</span>');
+            }
+
+            return errorMsg;
+        }
+        });
+    </script>
+}

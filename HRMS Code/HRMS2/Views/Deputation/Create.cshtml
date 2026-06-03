@@ -1,0 +1,276 @@
+﻿@model HRMS2.Models.Deputation
+
+<link href="https://fonts.googleapis.com/css2?family=Lato&display=swap" rel="stylesheet">
+
+
+<style>
+    .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .checkbox-row {
+        display: flex;
+        gap: 30px;
+        flex-wrap: wrap;
+    }
+</style>
+
+<div class="container">
+    <h2>Add Deputation</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <form asp-action="Create" method="post" class="job-form">
+
+        <!-- Employee Info -->
+        <div class="form-row">
+            @* <div class="form-group col-md-6">
+                <label asp-for="EmployeeCode">Employee Code</label>
+                <input asp-for="EmployeeCode" class="form-control" placeholder="Enter Employee Code" />
+                <span asp-validation-for="EmployeeCode" class="text-danger"></span>
+            </div> *@
+
+            <div class="form-group col-md-6">
+                <label asp-for="EmployeeCode">Employee</label>
+                <select id="EmployeecodeDropdown" asp-for="EmployeeCode" class="form-control select2" asp-items="ViewBag.Employees">
+                    <option value="">-- Select Employee --</option>
+                </select>
+                <span asp-validation-for="EmployeeCode" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="ParentCompany">Parent Company</label>
+                <input id="ParentCompany" asp-for="ParentCompany" class="form-control" placeholder="Enter Parent Company" readonly />
+                <span asp-validation-for="ParentCompany" class="text-danger"></span>
+            </div>
+
+            @* <div class="form-group col-md-6">
+                <label asp-for="ParentCompany">Parent Company</label>
+                <select asp-for="ParentCompany" class="form-control" asp-items="ViewBag.Companies">
+                    <option value="">-- Select Company --</option>
+                </select>
+                <span asp-validation-for="ParentCompany" class="text-danger"></span>
+            </div> *@
+
+        </div>
+
+        <!-- Parent Location -->
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="ParentLocation">Parent Location</label>
+                <input id="ParentLocation" asp-for="ParentLocation" class="form-control" placeholder="Enter Parent Location" readonly />
+                <span asp-validation-for="ParentLocation" class="text-danger"></span>
+            </div>
+
+            @* <div class="form-group col-md-6">
+                <label asp-for="ParentLocation">Parent Location</label>
+                <select asp-for="ParentLocation" class="form-control" asp-items="ViewBag.Locations">
+                    <option value="">-- Select Location --</option>
+                </select>
+                <span asp-validation-for="ParentLocation" class="text-danger"></span>
+            </div> *@
+
+            <div class="form-group col-md-6"></div>
+        </div>
+
+        <!-- Dates -->
+        <div class="form-row">
+            <div class="form-group col-md-3">
+                <label asp-for="FromDate">From Date</label>
+                <input asp-for="FromDate" type="date" class="form-control" />
+                <span asp-validation-for="FromDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-3">
+                <label asp-for="ToDate">To Date</label>
+                <input asp-for="ToDate" type="date" class="form-control" />
+                <span asp-validation-for="ToDate" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="CompanyA">Company A</label>
+                <input id="CompanyA" asp-for="CompanyA" class="form-control" placeholder="Enter Company Name" readonly />
+                <span asp-validation-for="CompanyA" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="CompanyB">Company B</label>
+                <select id="CompanyB" asp-for="CompanyB" class="form-control" asp-items="ViewBag.Companies">
+                    <option value="">-- Select Company --</option>
+                </select>
+                <span asp-validation-for="CompanyB" class="text-danger"></span>
+            </div>
+
+        </div>
+
+        @* <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="LocationA">Location A</label>
+                <input id="LocationA" asp-for="LocationA" class="form-control" readonly />
+                <span asp-validation-for="LocationA" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="LocationB">Location B</label>
+                <select id="LocationB" asp-for="LocationB" class="form-control">
+                    <option value="">-- Select Location --</option>
+                </select>
+                <span asp-validation-for="LocationB" class="text-danger"></span>
+            </div>
+
+        </div> *@
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="ProjectA">Project A</label>
+                <input asp-for="ProjectA" class="form-control" placeholder="Enter Project Name" readonly/>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="ProjectB">Project B</label>
+                <select asp-for="ProjectB" class="form-control select2" asp-items="ViewBag.Projects">
+                    <option value="">-- Select Project --</option>
+                </select>
+                <span asp-validation-for="ProjectB" class="text-danger"></span>
+            </div>
+
+        </div>
+
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="SupervisorA">Supervisor A</label>
+                <input id="Supervisor" asp-for="SupervisorA" class="form-control" placeholder="Enter Supervisor Name" readonly />
+                <span asp-validation-for="SupervisorA" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="SupervisorB">Supervisor B</label>
+                <select asp-for="SupervisorB" class="form-control select2" asp-items="ViewBag.Employees">
+                    <option value="">-- Select Supervisor --</option>
+                </select>
+                <span asp-validation-for="SupervisorB" class="text-danger"></span>
+            </div>
+
+            @* <div class="form-group col-md-6">
+                <label asp-for="SupervisorB">Supervisor B</label>
+                <input asp-for="SupervisorB" class="form-control" placeholder="Enter Supervisor Name" />
+                <span asp-validation-for="SupervisorB" class="text-danger"></span>
+            </div> *@
+
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="CostCenterA">Cost Center A</label>
+                <input asp-for="CostCenterA" class="form-control" placeholder="Enter Cost Center" />
+                <span asp-validation-for="CostCenterA" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="CostCenterB">Cost Center B</label>
+                <input asp-for="CostCenterB" class="form-control" placeholder="Enter Cost Center" />
+                <span asp-validation-for="CostCenterB" class="text-danger"></span>
+            </div>
+        </div><br />
+
+        <!-- On Deputation Checkbox -->
+        <div class="checkbox-row">
+            <label class="form-check-label" asp-for="OnDeputation"></label>
+
+            <input asp-for="OnDeputation" class="form-check-input" />
+        </div><br />
+
+        <!-- Buttons -->
+        <button type="submit" class="btn btn-primary">Depute</button>
+        <button type="button" class="btn btn-primary">Approve</button>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        $(document).ready(function () {
+
+            $('.select2').select2({
+                placeholder: "-- Select --",
+                allowClear: true,
+                width: '100%'
+            });
+
+            $("#EmployeecodeDropdown").change(function () {
+                var employeeId = $(this).val();
+
+                if (employeeId) {
+                    $.getJSON('@Url.Action("GetEmployeeDetailsById", "Deputation")', { employeeId: employeeId }, function (data) {
+                        if (data.success) {
+                            $("#ParentCompany").val(data.companyCode);
+                            $("#CompanyA").val(data.companyCode);
+                            $("#LocationA").val(data.locationCode);
+                            $("#ProjectA").val(data.project.projectCode);
+                            $("#ParentLocation").val(data.locationCode);
+                            $("#Supervisor").val(data.supervisor);
+                        } else {
+                            $("#ParentCompany").val('');
+                            $("#CompanyA").val('');
+                            $("#LocationA").val('');
+                            $("#ProjectA").val('');
+                            $("#ParentLocation").val('');
+                            $("#Supervisor").val('');
+                        }
+                    });
+                } else {
+                    $("#ParentCompany").val('');
+                    $("#CompanyA").val('');
+                    $("#LocationA").val('');
+                    $("#ProjectA").val('');
+                    $("#ParentLocation").val('');
+                    $("#Supervisor").val('');
+                }
+            });
+
+            $("#CompanyB").change(function () {
+            var companyId = $(this).val();
+
+            $("#LocationB").empty().append('<option value="">-- Select Location --</option>');
+
+            if (companyId !== "") {
+                $.ajax({
+                    url: '/Deputation/GetLocationsByCompany',
+                    type: 'GET',
+                    data: { companyId: companyId },
+                    success: function (data) {
+
+                        $.each(data, function (i, item) {
+                            $("#LocationB").append(
+                                $('<option>', {
+                                    value: item.value,
+                                    text: item.text
+                                })
+                            );
+                        });
+
+                    }
+                });
+            }
+        });
+
+        });
+    </script>
+}
+

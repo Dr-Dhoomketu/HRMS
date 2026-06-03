@@ -1,0 +1,900 @@
+﻿@* @model TravelPolicyVM
+
+<style>
+    :root {
+        --primary-blue: #1a237e;
+        --secondary-slate: #2c3e50;
+        --border-color: #dee2e6;
+    }
+    .btn-add {
+    background-color: #1e2a78;
+    color: white;
+    border-radius: 25px;
+    padding: 10px 20px;
+}
+
+.btn-add:hover {
+    background-color: #16205c;
+}
+    .card-custom {
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        border: none;
+        margin-bottom: 2rem;
+    }
+
+    .section-header {
+        background: #f8f9fa;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        border-left: 5px solid var(--primary-blue);
+        font-weight: 600;
+    }
+
+    /* Table Improvements */
+    .table-responsive-custom {
+        border-radius: 12px;
+        overflow: auto;
+        border: 1px solid var(--border-color);
+    }
+
+    #policyTable {
+        margin-bottom: 0;
+        font-size: 0.875rem;
+    }
+
+        #policyTable thead th {
+            background: var(--secondary-slate);
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.75rem;
+            padding: 12px;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+    /* Column Grouping Colors */
+    .col-group-meal {
+        background-color: rgba(52, 152, 219, 0.05);
+    }
+
+    .col-group-transport {
+        background-color: rgba(46, 204, 113, 0.05);
+    }
+
+    .form-control-table {
+        border: 1px solid #ced4da;
+        padding: 4px 8px;
+        border-radius: 4px;
+        transition: border-color 0.2s;
+    }
+
+        .form-control-table:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 0.2rem rgba(26, 35, 126, 0.1);
+            outline: none;
+        }
+
+    /* Checkbox styling */
+    .mode-check {
+        transform: scale(1.2);
+        cursor: pointer;
+    }
+
+    .btn-add {
+        background-color: var(--primary-blue);
+        color: white;
+        border-radius: 20px;
+        padding: 8px 20px;
+        transition: all 0.3s;
+    }
+
+        .btn-add:hover {
+            background-color: #0d144d;
+            color: white;
+            transform: translateY(-1px);
+        }
+</style>
+
+<div class="container-fluid py-4">
+    <form asp-action="Create" method="post">
+        <div class="section-header">Allowances & Limits</div>
+
+<div asp-validation-summary="All" class="text-danger mb-3"></div>
+        <div class="card card-custom">
+            <div class="card-body">
+                <div class="section-header">Basic Policy Details</div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Company</label>
+                        <select id="companyId" asp-for="Ref_CompanyId" asp-items="ViewBag.Companies" class="form-select select2"></select>
+
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Location</label>
+                        <select id="locationId" asp-for="Ref_LocationId" class="form-select select2"></select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">Designation(s)</label>
+                        <select id="designationId"
+                                asp-for="DesignationIds"
+                                multiple
+                                class="form-select select2">
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Salary min range</label>
+                        <input asp-for="SalaryMinRange"  class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Salary Max Range</label>
+                        <input asp-for="SalaryMaxRange"  class="form-control" />
+                    </div>
+                
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Effective From</label>
+                        <input asp-for="EffectiveFrom" type="date" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Effective To</label>
+                        <input asp-for="EffectiveTo" type="date" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="section-header">Allowances & Limits</div>
+                <div class="table-responsive table-responsive-custom">
+                    <table class="table table-hover align-middle" id="policyTable">
+                        <thead>
+                            <tr>
+                                <th width="120">City Category</th>
+                                <th class="col-group-meal text-center" colspan="3">Daily Meals (Max)</th>
+                                <th width="100">Stay (Max)</th>
+                                <th class="col-group-transport text-center" colspan="2">Vehicle Rate/KM</th>
+                                <th class="text-center" colspan="5">Travel Mode Permissions</th>
+                                <th width="100">Advance</th>
+                                <th width="100">Action</th>
+                                <th width="50"></th>
+                            </tr>
+                            <tr style="font-size: 10px; background: #eee;">
+                                <th></th>
+                                <th class="col-group-meal">Breakfast</th>
+                                <th class="col-group-meal">Lunch</th>
+                                <th class="col-group-meal">Dinner</th>
+                                <th></th>
+                                <th class="col-group-transport">2W</th>
+                                <th class="col-group-transport">4W</th>
+                                <th class="text-center">Train</th>
+                                <th class="text-center">Class</th>
+                                <th class="text-center">Flight</th>
+                                <th class="text-center">Bus</th>
+                                <th>Amount</th>
+                                <th></th>
+                                <th></th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Rows != null && Model.Rows.Count > 0)
+                            {
+                                for (int i = 0; i < Model.Rows.Count; i++)
+                                {
+                                    <tr>
+                                        <td>
+                                            <select name="Rows[@i].CityCategoryId" class="form-select">
+                                              <option value="0" selected="@(Model.Rows[i].CityCategoryId == 0)">--select-- </option>
+
+                                                <option value="1" selected="@(Model.Rows[i].CityCategoryId == 1)">Metro</option>
+                                                <option value="2" selected="@(Model.Rows[i].CityCategoryId == 2)">Urban</option>
+                                                <option value="3" selected="@(Model.Rows[i].CityCategoryId == 3)">Rural</option>
+                                                <option value="4" selected="@(Model.Rows[i].CityCategoryId == 4)">Local</option>
+                                            </select>
+                                        </td>
+
+                                        <td><input name="Rows[@i].BreakfastMax" value="@Model.Rows[i].BreakfastMax" class="form-control" /></td>
+                                        <td><input name="Rows[@i].LunchMax" value="@Model.Rows[i].LunchMax" class="form-control" /></td>
+                                        <td><input name="Rows[@i].DinnerMax" value="@Model.Rows[i].DinnerMax" class="form-control" /></td>
+
+                                        <td><input name="Rows[@i].StayMax" value="@Model.Rows[i].StayMax" class="form-control" /></td>
+
+                                        <td><input name="Rows[@i].TwoWheelerRate" value="@Model.Rows[i].TwoWheelerRate" class="form-control" /></td>
+                                        <td><input name="Rows[@i].FourWheelerRate" value="@Model.Rows[i].FourWheelerRate" class="form-control" /></td>
+
+                                        <td>
+                                            <input type="checkbox"
+                                                   name="Rows[@i].IsTrainAllowed"
+                                                   value="true"
+                                                   @(Model.Rows[i].IsTrainAllowed ? "checked" : "") />
+                                        </td>
+
+                                        <td>
+                                            <select name="Rows[@i].TrainType">
+                                                <option value="" selected="@(Model.Rows[i].TrainType == " ")">  </option>
+
+                                                <option value="2AC" selected="@(Model.Rows[i].TrainType == "2AC")">2AC</option>
+                                                <option value="3AC" selected="@(Model.Rows[i].TrainType == "3AC")">3AC</option>
+                                            </select>
+                                        </td>
+
+                                        
+
+                                        <td>
+                                            <input type="checkbox"
+                                                   name="Rows[@i].IsFlightAllowed"
+                                                   value="true"
+                                                   @(Model.Rows[i].IsFlightAllowed ? "checked" : "") />
+                                        </td>
+
+                                        <td>
+                                            <input type="checkbox"
+                                                   name="Rows[@i].IsBusAllowed"
+                                                   value="true"
+                                                   @(Model.Rows[i].IsBusAllowed ? "checked" : "") />
+                                        </td>
+
+                                        <td><input name="Rows[@i].TravelMax" value="@Model.Rows[i].TravelMax" /></td>
+                                        <td><input name="Rows[@i].AdvanceAmount" value="@Model.Rows[i].AdvanceAmount" /></td>
+
+                                        <td>
+                                            <button type="button" class="btn btn-danger remove">X</button>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                    <button type="button" class="btn btn-primary px-4 shadow-sm" onclick="addRow()">
+                        <i class="fas fa-plus me-2"></i> Add City Category
+                    </button>
+
+                    <button type="submit" class="btn btn-success px-5 shadow-sm">
+                        <b>Save Policy</b>
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-secondary px-4 shadow-sm"
+                            onclick="window.location.href='@Url.Action("Index", "TravelPolicy")'">
+                        Back
+                    </button>
+
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+@section Scripts {
+    
+
+  
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+       
+        // ================= ADD ROW =================
+     
+
+               let i = @(Model.Rows != null ? Model.Rows.Count : 0);
+
+        // ADD ROW
+        function addRow() {
+
+            let row = `
+            <tr>
+                <td>
+                    <select name="Rows[${i}].CityCategoryId" class="form-select">
+<option value="0">--Select--</option>
+                        <option value="1">Metro</option>
+                        <option value="2">Urban</option>
+                        <option value="3">Rural</option>
+                        <option value="4">Local</option>
+                    </select>
+                </td>
+
+                <td><input name="Rows[${i}].BreakfastMax" class="form-control" /></td>
+                <td><input name="Rows[${i}].LunchMax" class="form-control" /></td>
+                <td><input name="Rows[${i}].DinnerMax" class="form-control" /></td>
+
+                <td><input name="Rows[${i}].StayMax" class="form-control" /></td>
+
+                <td><input name="Rows[${i}].TwoWheelerRate" class="form-control" /></td>
+                <td><input name="Rows[${i}].FourWheelerRate" class="form-control" /></td>
+
+                            <td>
+            <input type="checkbox" name="Rows[${i}].IsTrainAllowed" value="true" />
+        </td>
+
+
+                <td>
+                    <select name="Rows[${i}].TrainType">
+                         <option value=""></option>
+
+                        <option value="2AC">2AC</option>
+                        <option value="3AC">3AC</option>
+                        <option value="Sleeper">Sleeper</option>
+                    </select>
+                </td>
+
+         
+        <td>
+            <input type="checkbox" name="Rows[${i}].IsFlightAllowed" value="true" />
+        </td>
+
+        <td>
+            <input type="checkbox" name="Rows[${i}].IsBusAllowed" value="true" />
+        </td>
+
+                <td><input name="Rows[${i}].TravelMax" class="form-control" /></td>
+                <td><input name="Rows[${i}].AdvanceAmount" class="form-control" /></td>
+
+                <td>
+                    <button type="button" class="btn btn-danger remove">X</button>
+                </td>
+            </tr>`;
+
+            $("#policyTable tbody").append(row); //  FIXED ID
+
+            i++;
+        }
+
+        // REMOVE ROW
+        $(document).on("click", ".remove", function () {
+            $(this).closest("tr").remove();
+        });
+
+        // CREATE MODE → only 1 row
+        $(document).ready(function () {
+
+            if (@(Model.Rows == null || Model.Rows.Count == 0 ? "true" : "false")) {
+                addRow();
+            }
+
+        });
+
+   
+
+        // ================= MODE LOGIC (FIXED) =================
+        $(document).on("change", ".modeCheck", function () {
+
+            let row = $(this).closest("tr");
+
+            // allow only one
+            row.find(".modeCheck").not(this).prop("checked", false);
+
+            if ($(this).is(":checked")) {
+
+                if ($(this).data("mode") === "train") {
+                    row.find(".trainType").prop("disabled", false);
+                } else {
+                    row.find(".trainType").prop("disabled", true);
+                }
+
+            } else {
+                row.find(".trainType").prop("disabled", true);
+            }
+        });
+                $(document).ready(function () {
+
+            let $company = $("#companyId");
+            let $location = $("#locationId");
+            let $designation = $("#designationId");
+
+            let selectedLocation = '@Model.Ref_LocationId';
+            let selectedDesignations = @Html.Raw(Json.Serialize(Model.DesignationIds ?? new List<int>()));
+
+            function loadLocations(companyId, callback = null) {
+
+                $location.empty().append('<option>Loading...</option>');
+
+                $.get('/TravelPolicy/GetLocationsByCompany',
+                    { companyId: companyId },
+                    function (data) {
+
+                        let options = '<option value="">--Select Location--</option>';
+
+                        $.each(data, function (i, v) {
+                            options += `<option value="${v.locationId}">${v.locationName}</option>`;
+                        });
+
+                        $location.html(options);
+
+                        if (selectedLocation) {
+                            $location.val(selectedLocation);
+                        }
+
+                        if (callback) callback();
+                    });
+            }
+
+            function loadDesignation(companyId, locationId) {
+
+                if (!companyId || !locationId) return;
+
+                $designation.empty().append('<option>Loading...</option>');
+
+                $.get('/TravelPolicy/GetEmployeeCategory',
+                    { companyId: companyId, locationId: locationId },
+                    function (data) {
+
+                        let options = '';
+
+                        $.each(data, function (i, v) {
+                            options += `<option value="${v.id}">${v.name}</option>`;
+                        });
+
+                        if ($designation.hasClass("select2-hidden-accessible")) {
+                            $designation.select2('destroy');
+                        }
+
+                        $designation.html(options);
+
+                        $designation.select2({
+                            placeholder: "--Select Designation--",
+                            allowClear: true,
+                            width: '100%'
+                        });
+
+                        if (selectedDesignations && selectedDesignations.length > 0) {
+                            $designation.val(selectedDesignations).trigger('change');
+                        }
+                    });
+            }
+
+            $company.change(function () {
+
+                let companyId = $(this).val();
+
+                selectedLocation = null;
+
+                loadLocations(companyId);
+                $designation.empty();
+            });
+
+            $location.change(function () {
+
+                let companyId = $company.val();
+                let locationId = $(this).val();
+
+                loadDesignation(companyId, locationId);
+            });
+
+            let initialCompany = $company.val();
+
+            if (initialCompany) {
+
+                loadLocations(initialCompany, function () {
+
+                    if (selectedLocation) {
+                        loadDesignation(initialCompany, selectedLocation);
+                    }
+                });
+            }
+        });
+     
+        // ================= ADVANCE VALIDATION =================
+        $(document).on("input", ".AdvanceAmount", function () {
+            if ($(this).val() < 0) {
+                $(this).val(0);
+            }
+        });
+    </script>
+}
+ *@
+
+@model TravelPolicyVM
+
+@{
+    ViewData["Title"] = "Travel Policy Form";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<style>
+    body {
+        background-color: #f8f9fa;
+        font-family: 'Inter', sans-serif;
+        color: #334155;
+    }
+
+    .form-container {
+        max-width: 1200px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .page-header {
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+        .page-header h3 {
+            font-weight: 600;
+            margin: 0;
+            color: #1e293b;
+        }
+
+    .bg-icon-box {
+        background-color: #4f46e5;
+        color: white;
+        padding: 10px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        margin-bottom: 1.5rem;
+        overflow: hidden;
+    }
+
+    .card-header {
+        background-color: #fff;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 1rem 1.5rem;
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .form-label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: #64748b;
+        margin-bottom: 0.4rem;
+    }
+
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        padding: 0.55rem 0.75rem;
+        font-size: 0.9rem;
+    }
+
+        .form-control:focus, .form-select:focus {
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+    /* Table Styling */
+    .table thead th {
+        background-color: #f8f9fa;
+        text-transform: uppercase;
+        font-size: 0.7rem;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        border-top: none;
+        padding: 12px;
+        vertical-align: middle;
+    }
+
+    .table-meal-bg {
+        background-color: rgba(79, 70, 229, 0.03);
+    }
+
+    .table-transport-bg {
+        background-color: rgba(16, 185, 129, 0.03);
+    }
+
+    .btn {
+        border-radius: 8px;
+        font-weight: 500;
+        padding: 0.6rem 1.2rem;
+        transition: all 0.2s;
+    }
+
+    .btn-add-row {
+        color: #4f46e5;
+        border: 1px dashed #4f46e5;
+        background: transparent;
+    }
+
+        .btn-add-row:hover {
+            background: #4f46e5;
+            color: white;
+        }
+
+    .select2-container--default .select2-selection--single,
+    .select2-container--default .select2-selection--multiple {
+        border-radius: 8px !important;
+        border: 1px solid #d1d5db !important;
+        min-height: 38px !important;
+    }
+</style>
+
+<div class="form-container">
+    <div class="page-header">
+        <div class="bg-icon-box">
+            <i class="fa fa-plane-departure fa-lg"></i>
+        </div>
+        <h3>Travel Policy Setup</h3>
+    </div>
+
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+        <input type="hidden" asp-for="PolicyId" />
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-building me-2 text-primary"></i> Scope & Applicability
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Company</label>
+                        <select id="companyId" asp-for="Ref_CompanyId" asp-items="ViewBag.Companies" class="form-select select2"></select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Location</label>
+                        <select id="locationId" asp-for="Ref_LocationId" class="form-select select2"></select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Designation(s)</label>
+                        <select id="designationId" asp-for="DesignationId" multiple class="form-select select2"></select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Salary Min Range</label>
+                        <input asp-for="SalaryMinRange" class="form-control" placeholder="0.00" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Salary Max Range</label>
+                        <input asp-for="SalaryMaxRange" class="form-control" placeholder="0.00" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Effective From</label>
+                        <input asp-for="EffectiveFrom" type="date" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Effective To</label>
+                        <input asp-for="EffectiveTo" type="date" class="form-control" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fa fa-list-check me-2 text-primary"></i> Allowances & Limits</span>
+                <button type="button" class="btn btn-sm btn-add-row" onclick="addRow()">
+                    <i class="fa fa-plus me-1"></i> Add Category
+                </button>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="policyTable">
+                    <thead>
+                        <tr>
+                           
+
+                            <th rowspan="2" width="150">City Category</th>
+                            <th colspan="3" class="text-center table-meal-bg">Daily Meals (Max)</th>
+                            <th rowspan="2" width="100">Stay Max</th>
+                            <th colspan="2" class="text-center table-transport-bg">Vehicle Rate/KM</th>
+                            <th colspan="4" class="text-center">Permissions</th>
+                            <th rowspan="2" width="100">Advance</th>
+                            <th rowspan="2" width="50"></th>
+                        </tr>
+                        <tr class="text-center">
+                            <th class="table-meal-bg">B/F</th>
+                            <th class="table-meal-bg">Lunch</th>
+                            <th class="table-meal-bg">Dinner</th>
+                            <th class="table-transport-bg">2W</th>
+                            <th class="table-transport-bg">4W</th>
+                            <th>Train</th>
+                            <th>Flight</th>
+                            <th>Bus</th>
+                            <th>Class</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Rows != null && Model.Rows.Count > 0)
+                        {
+                            for (int i = 0; i < Model.Rows.Count; i++)
+                            {
+                                <tr>
+                                    <input type="hidden" name="Rows[@i].Id" value="@Model.Rows[i].Id" />
+                                    <td>
+                                        <select name="Rows[@i].CityCategoryId" class="form-select form-select-sm">
+                                            <option value="0">--Select--</option>
+                                            <option value="1" selected="@(Model.Rows[i].CityCategoryId == 1)">Metro</option>
+                                            <option value="2" selected="@(Model.Rows[i].CityCategoryId == 2)">Urban</option>
+                                            <option value="3" selected="@(Model.Rows[i].CityCategoryId == 3)">Rural</option>
+                                            <option value="4" selected="@(Model.Rows[i].CityCategoryId == 4)">Local</option>
+                                        </select>
+                                    </td>
+                                    <td class="table-meal-bg"><input name="Rows[@i].BreakfastMax" value="@Model.Rows[i].BreakfastMax" class="form-control form-control-sm" /></td>
+                                    <td class="table-meal-bg"><input name="Rows[@i].LunchMax" value="@Model.Rows[i].LunchMax" class="form-control form-control-sm" /></td>
+                                    <td class="table-meal-bg"><input name="Rows[@i].DinnerMax" value="@Model.Rows[i].DinnerMax" class="form-control form-control-sm" /></td>
+                                    <td><input name="Rows[@i].StayMax" value="@Model.Rows[i].StayMax" class="form-control form-control-sm" /></td>
+                                    <td class="table-transport-bg"><input name="Rows[@i].TwoWheelerRate" value="@Model.Rows[i].TwoWheelerRate" class="form-control form-control-sm" /></td>
+                                    <td class="table-transport-bg"><input name="Rows[@i].FourWheelerRate" value="@Model.Rows[i].FourWheelerRate" class="form-control form-control-sm" /></td>
+                                    <td class="text-center"><input type="checkbox" name="Rows[@i].IsTrainAllowed" value="true" class="form-check-input" @(Model.Rows[i].IsTrainAllowed ? "checked" : "") /></td>
+                                    <td class="text-center"><input type="checkbox" name="Rows[@i].IsFlightAllowed" value="true" class="form-check-input" @(Model.Rows[i].IsFlightAllowed ? "checked" : "") /></td>
+                                    <td class="text-center"><input type="checkbox" name="Rows[@i].IsBusAllowed" value="true" class="form-check-input" @(Model.Rows[i].IsBusAllowed ? "checked" : "") /></td>
+                                    <td>
+                                        <select name="Rows[@i].TrainType" class="form-select form-select-sm">
+                                            <option value="">--</option>
+                                            <option value="2AC" selected="@(Model.Rows[i].TrainType == "2AC")">2AC</option>
+                                            <option value="3AC" selected="@(Model.Rows[i].TrainType == "3AC")">3AC</option>
+                                        </select>
+                                    </td>
+                                    <td><input name="Rows[@i].AdvanceAmount" value="@Model.Rows[i].AdvanceAmount" class="form-control form-control-sm" /></td>
+                                    <td>
+                                        <button type="button" class="btn btn-link text-danger p-0 remove"><i class="fa fa-trash-can"></i></button>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-5">
+            <button type="button" class="btn btn-outline-secondary" onclick="window.location.href='@Url.Action("Index", "TravelPolicy")'">
+                <i class="fa fa-arrow-left me-2"></i> Back
+            </button>
+            <button type="submit" class="btn btn-success px-5 shadow-sm">
+                <i class="fa fa-save me-2"></i> Save Policy
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        let i = @(Model.Rows != null ? Model.Rows.Count : 0);
+
+        function addRow() {
+            let row = `
+            <tr>
+             <input type="hidden" name="Rows[${i}].Id" value="0" />
+                <td>
+                    <select name="Rows[${i}].CityCategoryId" class="form-select form-select-sm">
+                        <option value="0">--Select--</option>
+                        <option value="1">Metro</option>
+                        <option value="2">Urban</option>
+                        <option value="3">Rural</option>
+                        <option value="4">Local</option>
+                    </select>
+                </td>
+                <td class="table-meal-bg"><input name="Rows[${i}].BreakfastMax" class="form-control form-control-sm" /></td>
+                <td class="table-meal-bg"><input name="Rows[${i}].LunchMax" class="form-control form-control-sm" /></td>
+                <td class="table-meal-bg"><input name="Rows[${i}].DinnerMax" class="form-control form-control-sm" /></td>
+                <td><input name="Rows[${i}].StayMax" class="form-control form-control-sm" /></td>
+                <td class="table-transport-bg"><input name="Rows[${i}].TwoWheelerRate" class="form-control form-control-sm" /></td>
+                <td class="table-transport-bg"><input name="Rows[${i}].FourWheelerRate" class="form-control form-control-sm" /></td>
+                <td class="text-center"><input type="checkbox" name="Rows[${i}].IsTrainAllowed" value="true" class="form-check-input" /></td>
+                <td class="text-center"><input type="checkbox" name="Rows[${i}].IsFlightAllowed" value="true" class="form-check-input" /></td>
+                <td class="text-center"><input type="checkbox" name="Rows[${i}].IsBusAllowed" value="true" class="form-check-input" /></td>
+                <td>
+                    <select name="Rows[${i}].TrainType" class="form-select form-select-sm">
+                        <option value="">--</option>
+                        <option value="2AC">2AC</option>
+                        <option value="3AC">3AC</option>
+                        <option value="Sleeper">Sleeper</option>
+                    </select>
+                </td>
+                <td><input name="Rows[${i}].AdvanceAmount" class="form-control form-control-sm" /></td>
+                <td><button type="button" class="btn btn-link text-danger p-0 remove"><i class="fa fa-trash-can"></i></button></td>
+            </tr>`;
+            $("#policyTable tbody").append(row);
+            i++;
+        }
+
+        $(document).on("click", ".remove", function () {
+            $(this).closest("tr").remove();
+        });
+
+        $(document).ready(function() {
+            $('.select2').select2({ width: '100%' });
+            if (i === 0) addRow();
+        });
+
+
+
+             $(document).ready(function () {
+
+            let $company = $("#companyId");
+            let $location = $("#locationId");
+            let $designation = $("#designationId");
+
+            let selectedLocation = '@Model.Ref_LocationId';
+            let selectedDesignation = '@Model.DesignationId';
+
+            // ================= LOAD LOCATION =================
+            function loadLocations(companyId, callback = null) {
+
+                if (!companyId) return;
+
+                $.get('/TravelPolicy/GetLocationsByCompany',
+                    { companyId: companyId },
+                    function (data) {
+
+                        let options = '<option value="">--Select Location--</option>';
+
+                        $.each(data, function (i, v) {
+                            options += `<option value="${v.locationId}">${v.locationName}</option>`;
+                        });
+
+                        $location.html(options);
+
+                        if (selectedLocation) {
+                            $location.val(selectedLocation).trigger('change');
+                        }
+
+                        if (callback) callback();
+                    });
+            }
+
+            // ================= LOAD DESIGNATION =================
+            function loadDesignation(companyId, locationId) {
+
+                if (!companyId || !locationId) return;
+
+                $.get('/TravelPolicy/GetEmployeeCategory',
+                    { companyId: companyId, locationId: locationId },
+                    function (data) {
+
+                        let options = '<option value="">--Select Designation--</option>';
+
+                        $.each(data, function (i, v) {
+                            options += `<option value="${v.id}">${v.name}</option>`;
+                        });
+
+                        if ($designation.hasClass("select2-hidden-accessible")) {
+                            $designation.select2('destroy');
+                        }
+
+                        $designation.html(options);
+
+                        $designation.select2({
+                            placeholder: "--Select Designation--",
+                            allowClear: true,
+                            width: '100%'
+                        });
+
+                        // ✅ SET SELECTED VALUE
+                        if (selectedDesignation) {
+                            $designation.val(selectedDesignation).trigger('change');
+                        }
+                    });
+            }
+
+            // ================= EVENTS =================
+
+            $company.change(function () {
+                let companyId = $(this).val();
+                selectedLocation = null;
+                loadLocations(companyId);
+                $designation.empty();
+            });
+
+            $location.change(function () {
+                let companyId = $company.val();
+                let locationId = $(this).val();
+                loadDesignation(companyId, locationId);
+            });
+
+            // ================= INITIAL LOAD (EDIT) =================
+            let initialCompany = $company.val();
+
+            if (initialCompany) {
+                loadLocations(initialCompany, function () {
+                    if (selectedLocation) {
+                        loadDesignation(initialCompany, selectedLocation);
+                    }
+                });
+            }
+        });
+    
+    </script>
+}

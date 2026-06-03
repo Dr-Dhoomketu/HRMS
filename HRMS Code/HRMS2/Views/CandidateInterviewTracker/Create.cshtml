@@ -1,0 +1,291 @@
+﻿@model HRMS2.Models.CandidateInterviewTracker
+
+
+
+<div class="container">
+
+    <h2>Candidate Interview Tracker</h2>
+
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="DocumentPath" id="DocumentPath" />
+        <!-- Row 1 -->
+        <div class="form-row">
+
+            <div class="form-group col-md-3">
+                <label>Job Name</label>
+                 <select asp-for="JobVacancyId" id="JobVacancyId"
+                        class="form-control" 
+                        asp-items="ViewBag.JobList">
+                    <option value="">-- Select Job --</option>
+                </select> 
+               
+            </div>
+
+            <div class="form-group col-md-3">
+                <label>Job Code</label>
+                <input asp-for="JobCode" id="JobCode" class="form-control" readonly />
+            </div>
+
+            <div class="form-group col-md-3">
+                <label>Recruitment Plan Number</label>
+                <input asp-for="RecruitmentPlanNumber" id="RecruitmentPlanNumber"
+                       class="form-control" readonly />
+            </div>
+
+            <div class="form-group col-md-3">
+                <label>Quota Available</label>
+                <input asp-for="QuotaAvailable" id="QuotaAvailable"
+                       class="form-control" readonly />
+            </div>
+
+        </div>
+
+        <!-- Row 2 -->
+        <div class="form-row">
+
+            <!-- ✅ FIXED DROPDOWN -->
+            <div class="form-group col-md-3">
+                <label>Candidate Name</label>
+                <select asp-for="CandidateShortlistId"
+                        id="CandidateShortlistId"
+                        asp-items="ViewBag.CandidateList"
+                        class="form-control">
+                    <option value="">-- Select Candidate --</option>
+                </select>
+            </div>
+
+            <div class="form-group col-md-3">
+                <label>Nationality</label>
+                <select asp-for="Nationality" class="form-control" asp-items="ViewBag.Nationality">
+                    <option value="">-- Select Nationality --</option>
+                </select>
+            </div>
+
+            <!-- INTERNATIONAL -->
+            <div class="form-group col-md-3 international-field">
+                <label>Passport No</label>
+                <input asp-for="PassportNo" class="form-control" />
+            </div>
+
+            <div class="form-group col-md-3 international-field">
+                <label>Language</label>
+                <input asp-for="Language" class="form-control" />
+            </div>
+
+        </div>
+
+        <!-- Row 3 -->
+        <div class="form-row">
+
+            <div class="form-group col-md-3 international-field">
+                <label>Issue Date</label>
+                <input asp-for="IssueDate" type="date" class="form-control" />
+            </div>
+
+            <div class="form-group col-md-3 international-field">
+                <label>Expiry Date</label>
+                <input asp-for="ExpiryDate" type="date" class="form-control" />
+            </div>
+
+            <div class="form-group col-md-3">
+                <label>DOB</label>
+                <input asp-for="DOB" type="date" class="form-control" />
+            </div>
+
+            <div class="form-group col-md-3">
+                <label>Experience</label>
+                <input asp-for="ExperienceYears" class="form-control" />
+            </div>
+
+        </div>
+
+        <!-- Row 4 -->
+        <div class="form-row">
+
+            <div class="form-group col-md-3">
+                <label>Qualification</label>
+                <input asp-for="Qualification" class="form-control" />
+            </div>
+
+            <div class="form-group col-md-3">
+                <label>Reference</label>
+                <input asp-for="Reference" class="form-control" />
+            </div>
+
+            <div class="form-group col-md-3">
+                <label>Round 1 Status</label>
+                <select asp-for="Round1Status" class="form-control">
+                    <option>Pending</option>
+                    <option>Pass</option>
+                    <option>Fail</option>
+                </select>
+            </div>
+
+            <div class="form-group col-md-3">
+                <label>Round 2 Status</label>
+                <select asp-for="Round2Status" class="form-control">
+                    <option>Pending</option>
+                    <option>Pass</option>
+                    <option>Fail</option>
+                </select>
+            </div>
+
+        </div>
+
+        <!-- Row 5 -->
+        <div class="form-row">
+
+            <div class="form-group col-md-3">
+                <label>Final Status</label>
+                <select asp-for="FinalStatus" class="form-control">
+                    <option>Pending</option>
+                    <option>Selected</option>
+                    <option>Rejected</option>
+                </select>
+            </div>
+
+            <div class="form-group col-md-3">
+                <label>Selected</label>
+                <select asp-for="Selected" class="form-control">
+                    <option>Yes</option>
+                    <option>No</option>
+                </select>
+            </div>
+
+            <div class="form-group col-md-3">
+                <label>Upload Document</label>
+                <input type="file" name="DocumentFile" class="form-control" />
+            </div>
+
+            <div class="form-group col-md-3">
+                <label>Remarks</label>
+                <textarea asp-for="Remarks" class="form-control"></textarea>
+            </div>
+
+        </div>
+
+        <!-- ✅ Resume Preview -->
+        <div class="mt-4">
+            <label><b>Resume Preview</b></label>
+
+            <iframe id="resumeFrame"
+                    width="100%"
+                    height="400px"
+                    style="border:1px solid #ccc; display:none;">
+            </iframe>
+        </div>
+
+        <br />
+
+        <button type="submit" class="btn btn-primary">
+            @(Model.Id == 0 ? "Save" : "Update")
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+
+    </form>
+
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+
+        // ==============================
+        // ✅ DEFAULT STATE
+        // ==============================
+        $('.international-field').show();
+
+        // ==============================
+        // 🔹 JOB CHANGE EVENT
+        // ==============================
+        $('#JobVacancyId').on('change', function () {
+
+            var jobId = $(this).val();
+
+            if (jobId) {
+
+                $.get('/CandidateInterviewTracker/GetJobDetails',
+                    { jobId: jobId },
+                    function (data) {
+
+                        if (data) {
+
+                            // Bind data
+                            $('#JobCode').val(data.jobCode);
+                            $('#RecruitmentPlanNumber').val(data.planNumber);
+                            $('#QuotaAvailable').val(data.quota);
+
+                            // Show/Hide fields
+                            if (data.jobType === "Domestic") {
+
+                                $('.international-field').hide();
+                                $('.international-field input').val('');
+
+                            } else {
+
+                                $('.international-field').show();
+                            }
+                        }
+                    });
+
+            } else {
+                $('.international-field').show();
+            }
+        });
+
+        // ==============================
+        // 🔹 CANDIDATE CHANGE EVENT
+        // ==============================
+        $('#CandidateShortlistId').on('change', function () {
+
+            var id = $(this).val();
+
+            if (id) {
+
+                $.get('/CandidateInterviewTracker/GetCandidateResume',
+                    { shortlistId: id },
+                    function (data) {
+
+                        if (data && data.resumePath) {
+
+                            // ✅ Show resume
+                            $('#resumeFrame')
+                                .attr('src', data.resumePath)
+                                .show();
+
+                            // 🔥 IMPORTANT: set hidden field
+                            $('#DocumentPath').val(data.resumePath);
+
+                        } else {
+
+                            $('#resumeFrame').hide();
+                            $('#DocumentPath').val('');
+                        }
+                    });
+
+            } else {
+
+                $('#resumeFrame').hide();
+                $('#DocumentPath').val('');
+            }
+        });
+
+        // ==============================
+        // 🔹 EDIT MODE (AUTO LOAD)
+        // ==============================
+        var existing = $('#DocumentPath').val();
+
+        if (existing) {
+            $('#resumeFrame')
+                .attr('src', existing)
+                .show();
+        }
+
+    });
+</script>
+
+

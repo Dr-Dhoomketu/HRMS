@@ -1,0 +1,234 @@
+﻿@model IEnumerable<HRMS2.Models.OnDuty>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<nav class="shr-breadcrumb">
+    <a href="/Home/Index"><i class="ti ti-home" style="font-size:.8rem"></i></a>
+    <span class="sep"><i class="ti ti-chevron-right"></i></span>
+    <span class="cur">On Duty Requests</span>
+</nav>
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<style>
+    /* ===== MODAL FIX (GatePass style) ===== */
+    #onDutyApproveModal .modal-body *::before,
+    #onDutyApproveModal .modal-body *::after {
+        content: none !important;
+        display: none !important;
+    }
+
+    #onDutyApproveModal .form-check {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        align-items: center;
+    }
+
+    #onDutyApproveModal .modal-body * {
+        position: static !important;
+    }
+
+    #onDutyApproveModal .form-check-input {
+        margin-top: 0.1rem !important;
+        margin-left: 2px;
+    }
+</style>
+
+<div class="page-container">
+
+    <div class="page-header">
+        <h2>OnDuty Requests</h2>
+        @if (ViewBag.CanAdd)
+        {
+            <a asp-action="Upsert" class="btn-add">+ New Request</a>
+        }
+    </div>
+
+    <!-- Status Filter -->
+    <div class="filter-wrapper d-flex justify-content-end mb-2 gap-2">
+        <a href="?status=All" class="btn btn-outline-secondary btn-sm @(ViewBag.FilterStatus == "All" ? "active" : "")">All</a>
+        <a href="?status=Pending" class="btn btn-outline-warning btn-sm @(ViewBag.FilterStatus == "Pending" ? "active" : "")">Pending</a>
+        <a href="?status=Approved" class="btn btn-outline-success btn-sm @(ViewBag.FilterStatus == "Approved" ? "active" : "")">Approved</a>
+        <a href="?status=Rejected" class="btn btn-outline-danger btn-sm @(ViewBag.FilterStatus == "Rejected" ? "active" : "")">Rejected</a>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="custom-table dataTableEnable">
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Half</th>
+                    <th>Full</th>
+                    <th>Purpose</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            @item.Employee.GetFullName()
+                            <br />
+                            <small class="text-muted">(@item.Employee.EmployeeCode)</small>
+                        </td>
+                        <td>@item.FromDate.ToString("dd-MMM-yyyy")</td>
+                        <td>@item.ToDate.ToString("dd-MMM-yyyy")</td>
+                        <td>@item.HalfDay</td>
+                        <td>@item.FullDay</td>
+                        <td>@item.Purpose</td>
+
+                        <td class="@(item.Status == "Approved" ? "status-active" : item.Status == "Rejected" ? "status-inactive" : "status-pending")">
+                            @item.Status
+                        </td>
+
+                        <td class="table-actions">
+                            @if (item.Status == "Pending")
+                            {
+                                if (ViewBag.CanEdit)
+                                {
+                                    <a asp-action="Upsert" asp-route-id="@item.Id"><i data-feather="edit"></i></a>
+                                }
+                                if (ViewBag.CanDelete)
+                                {
+                                    <a onclick="deleteOnDuty(@item.Id)"><i data-feather="trash-2"></i></a>
+                                }
+                                if (item.CanApprove)
+                                {
+                                    <button class="btn btn-sm btn-primary"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#onDutyApproveModal"
+                                            data-id="@item.Id"
+                                            data-name="@($"{item.Employee?.FirstName} {item.Employee?.LastName}")">
+                                        Approve / Reject
+                                    </button>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted">No Actions</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Modals {
+<!-- ================= MODAL ================= -->
+<div class="modal fade" id="onDutyApproveModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="onDutyApproveForm">
+                <div class="modal-header">
+                    <h5>OnDuty Approval</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" id="OnDutyId" />
+
+                    <p><b>Employee:</b> <span id="OnDutyEmp"></span></p>
+
+                    <div class="mb-2">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="status" value="Approved" id="odApprove">
+                            <label class="form-check-label" for="odApprove">Approve</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="status" value="Rejected" id="odReject">
+                            <label class="form-check-label" for="odReject">Reject</label>
+                        </div>
+                    </div>
+
+                    <textarea id="OnDutyRemarks" class="form-control mt-2" placeholder="Remarks"></textarea>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Submit</button>
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+}
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script>feather.replace();</script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        // ===== DELETE =====
+        function deleteOnDuty(id){
+            Swal.fire({
+                title:"Are you sure?",
+                text:"This request will be deleted permanently.",
+                icon:"warning",
+                showCancelButton:true,
+                confirmButtonText:"Yes, delete it!"
+            }).then((result)=>{
+                if(result.isConfirmed){
+                    $.ajax({
+                        url:'/OnDuty/Delete/'+id,
+                        type:'POST',
+                        success:function(){ location.reload(); }
+                    });
+                }
+            });
+        }
+
+        // ===== OPEN MODAL =====
+        const modal = document.getElementById("onDutyApproveModal");
+        modal.addEventListener("show.bs.modal", function(e){
+            const btn = e.relatedTarget;
+            document.getElementById("OnDutyId").value = btn.getAttribute("data-id");
+            document.getElementById("OnDutyEmp").innerText = btn.getAttribute("data-name");
+
+            document.querySelectorAll('input[name="status"]').forEach(r=>r.checked=false);
+            document.getElementById("OnDutyRemarks").value="";
+        });
+
+        // ===== SUBMIT =====
+        document.getElementById("onDutyApproveForm").addEventListener("submit", function(e){
+            e.preventDefault();
+
+            const id = document.getElementById("OnDutyId").value;
+            const status = document.querySelector("input[name='status']:checked")?.value;
+            const remarks = document.getElementById("OnDutyRemarks").value;
+
+            if(!status){
+                alert("Select Approve or Reject");
+                return;
+            }
+
+            fetch("/OnDuty/ApproveReject",{
+                method:"POST",
+                headers:{ "Content-Type":"application/json" },
+                body: JSON.stringify({ id, status, remarks })
+            })
+            .then(r=>r.json())
+            .then(res=>{
+                alert(res.message);
+                if(res.success) location.reload();
+            });
+        });
+    </script>
+}

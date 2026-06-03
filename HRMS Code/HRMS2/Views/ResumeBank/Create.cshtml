@@ -1,0 +1,457 @@
+﻿@model ResumeBank
+<style>
+
+    .error {
+        display: block;
+        font-size: 13px;
+        margin-top: 4px;
+    }
+
+</style>
+<div class="container mt-4">
+    <div class="card shadow-lg border-0">
+
+        <!-- Header -->
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                @(Model.Id == 0 ? "➕ Add Resume" : "✏️ Edit Resume")
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <form asp-action="Create" method="post" enctype="multipart/form-data">
+
+                <input type="hidden" asp-for="Id" />
+<input type="hidden" asp-for="Seq_No" />
+<input type="hidden" asp-for="ResumePath" />
+<input type="hidden" asp-for="CreatedDate" />
+                <div class="row g-3">
+
+                    <!-- Company -->
+                    <div class="col-md-4">
+                        <label>Company</label>
+                        <select asp-for="CompanyId"
+                                id="CompanyId"
+                                class="form-control searchable"
+                                asp-items="ViewBag.CompanyList">
+                        </select>
+                    </div>
+
+                    <!-- Location -->
+                    <div class="col-md-4">
+                        <label>Location</label>
+                        <select asp-for="LocationId"
+                                id="LocationID"
+                                class="form-control"
+                                asp-items="ViewBag.LocationList">
+                            <option value="">-- Select Location --</option>
+                        </select>
+                    </div>
+
+                    <!-- Candidate Name -->
+                    <div class="col-md-4">
+                        <label class="form-label">Candidate Name</label>
+                        <input asp-for="CandidateName" class="form-control" />
+                    </div>
+
+                    <!-- Gender -->
+                    <div class="col-md-4">
+                        <label class="form-label">Gender</label>
+
+                        <select asp-for="Gender" class="form-control">
+                            <option value="">-- Select --</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+
+                    <!-- Total Experience -->
+                    <div class="col-md-4">
+                        <label class="form-label">Total Experience</label>
+                        <input asp-for="TotalExperience" class="form-control" />
+                    </div>
+
+                    <!-- Relevant Experience -->
+                    <div class="col-md-4">
+                        <label class="form-label">Relevant Experience</label>
+                        <input asp-for="RelevantExperience" class="form-control" />
+                    </div>
+
+                    <!-- ================= SKILLS ================= -->
+                    <div class="col-md-12 mt-3">
+
+                        <label class="form-label fw-bold">
+                            Skills Details
+                        </label>
+
+                        <table class="table table-bordered table-striped"
+                               id="skillsTable">
+
+                            <thead class="table-dark text-center">
+                                <tr>
+                                    <th style="width:40%">Skill</th>
+                                    <th style="width:25%">Experience</th>
+                                    <th style="width:25%">Proficiency</th>
+                                    <th style="width:10%">Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                @if (ViewBag.SkillData != null &&
+                               ViewBag.SkillData.Count > 0)
+                                {
+                                    foreach (var skill in ViewBag.SkillData)
+                                    {
+                                        <tr>
+
+                                            <!-- Skill -->
+                                            <td>
+                                                <select name="SkillNames"
+                                                        class="form-control"
+                                                        asp-items="ViewBag.SkillList">
+
+                                                    <option value="@skill.SkillName" selected>
+                                                        @skill.SkillName
+                                                    </option>
+
+                                                </select>
+                                            </td>
+
+                                            <!-- Experience -->
+                                            <td>
+                                                <input type="number"
+                                                       name="SkillExperience"
+                                                       value="@skill.Experience"
+                                                       class="form-control"
+                                                       step="0.1" />
+                                            </td>
+
+                                            <!-- Proficiency -->
+                                            <td>
+
+                                                <select name="SkillLevel" class="form-control">
+
+                                                    @if (skill.Level == "Beginner")
+                                                    {
+                                                        <option value="">--Select--</option>
+                                                        <option value="Beginner" selected>Beginner</option>
+                                                        <option value="Intermediate">Intermediate</option>
+                                                        <option value="Expert">Expert</option>
+                                                    }
+                                                    else if (skill.Level == "Intermediate")
+                                                    {
+                                                        <option value="">--Select--</option>
+                                                        <option value="Beginner">Beginner</option>
+                                                        <option value="Intermediate" selected>Intermediate</option>
+                                                        <option value="Expert">Expert</option>
+                                                    }
+                                                    else if (skill.Level == "Expert")
+                                                    {
+                                                        <option value="">--Select--</option>
+                                                        <option value="Beginner">Beginner</option>
+                                                        <option value="Intermediate">Intermediate</option>
+                                                        <option value="Expert" selected>Expert</option>
+                                                    }
+                                                    else
+                                                    {
+                                                        <option value="" selected>--Select--</option>
+                                                        <option value="Beginner">Beginner</option>
+                                                        <option value="Intermediate">Intermediate</option>
+                                                        <option value="Expert">Expert</option>
+                                                    }
+
+                                                </select>
+
+                                            </td>
+
+                                            <!-- Action -->
+                                            <td class="text-center">
+                                                <button type="button"
+                                                        class="btn btn-danger btn-sm"
+                                                        onclick="removeRow(this)">
+                                                    X
+                                                </button>
+                                            </td>
+
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <!-- Default Row -->
+
+                                    <tr>
+
+                                        <!-- Skill -->
+                                        <td>
+                                            <select name="SkillNames"
+                                                    class="form-control"
+                                                    asp-items="ViewBag.SkillList">
+
+                                                <option value="">
+                                                    --Select--
+                                                </option>
+
+                                            </select>
+                                        </td>
+
+                                        <!-- Experience -->
+                                        <td>
+                                            <input type="number"
+                                                   name="SkillExperience"
+                                                   class="form-control"
+                                                   step="0.1" />
+                                        </td>
+
+                                        <!-- Proficiency -->
+                                        <td>
+
+                                            <select name="SkillLevel"
+                                                    class="form-control">
+
+                                                <option value="">
+                                                    --Select--
+                                                </option>
+
+                                                <option value="Beginner">
+                                                    Beginner
+                                                </option>
+
+                                                <option value="Intermediate">
+                                                    Intermediate
+                                                </option>
+
+                                                <option value="Expert">
+                                                    Expert
+                                                </option>
+
+                                            </select>
+
+                                        </td>
+
+                                        <!-- Action -->
+                                        <td class="text-center">
+                                            <button type="button"
+                                                    class="btn btn-danger btn-sm"
+                                                    onclick="removeRow(this)">
+                                                X
+                                            </button>
+                                        </td>
+
+                                    </tr>
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                        <button type="button"
+                                class="btn btn-primary btn-sm"
+                                onclick="addRow()">
+
+                            + Add Skill
+
+                        </button>
+
+                    </div>
+
+                    <!-- Current CTC -->
+                    <div class="col-md-6">
+                        <label class="form-label">Current CTC</label>
+                        <input asp-for="CurrentCTC" class="form-control" />
+                    </div>
+
+                    <!-- Expected CTC -->
+                    <div class="col-md-6">
+                        <label class="form-label">Expected CTC</label>
+                        <input asp-for="ExpectedCTC" class="form-control" />
+                    </div>
+
+                    <!-- Overall Proficiency -->
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Overall Proficiency
+                        </label>
+
+                        <select asp-for="Proficiency"
+                                class="form-control">
+
+                            <option value="Beginner">Beginner</option>
+                            <option value="Intermediate">Intermediate</option>
+                            <option value="Expert">Expert</option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- Resume Upload -->
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Upload Resume
+                        </label>
+
+                        <input type="file"
+                               name="resumeFile"
+                               class="form-control" accept=".pdf" />
+
+                    </div>
+
+                    <!-- Resume Preview -->
+                    @if (!string.IsNullOrEmpty(Model.ResumePath))
+                    {
+                        <div class="col-md-12 mt-3">
+
+                            <label class="form-label fw-bold">
+                                Resume Preview
+                            </label>
+
+                            <div style="border:1px solid #ccc;
+                                        border-radius:8px;
+                                        overflow:hidden;">
+
+                                <iframe src="@Model.ResumePath"
+                                        width="100%"
+                                        height="500px"
+                                        style="border:none;">
+                                </iframe>
+
+                            </div>
+
+                        </div>
+                    }
+
+                </div>
+
+                <!-- Buttons -->
+                <div class="mt-4 d-flex justify-content-between">
+
+                    <a href="/ResumeBank/Index"
+                       class="btn btn-secondary">
+
+                        ⬅ Back
+
+                    </a>
+
+                    <button class="btn btn-success">
+
+                        @(Model.Id == 0
+                            ? "Save Resume"
+                            : "Update Resume")
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<!-- ================= JAVASCRIPT ================= -->
+
+
+
+
+<script>
+
+    // ================= GET SKILL DROPDOWN =================
+
+    function getSkillOptions() {
+
+        return `
+            <option value="">--Select--</option>
+
+            @foreach (var item in (IEnumerable<SelectListItem>)ViewBag.SkillList)
+            {
+                    <text>
+                        <option value="@item.Value">
+                            @item.Text
+                        </option>
+                    </text>
+            }
+        `;
+    }
+
+    // ================= ADD ROW =================
+
+    function addRow() {
+
+        var table = document
+            .getElementById("skillsTable")
+            .getElementsByTagName('tbody')[0];
+
+        var newRow = table.insertRow();
+
+        newRow.innerHTML = `
+
+            <td>
+                <select name="SkillNames"
+                        class="form-control">
+
+                    ${getSkillOptions()}
+
+                </select>
+            </td>
+
+            <td>
+                <input type="number"
+                       name="SkillExperience"
+                       class="form-control"
+                       step="0.1" />
+            </td>
+
+            <td>
+
+                <select name="SkillLevel"
+                        class="form-control">
+
+                    <option value="">--Select--</option>
+
+                    <option value="Beginner">
+                        Beginner
+                    </option>
+
+                    <option value="Intermediate">
+                        Intermediate
+                    </option>
+
+                    <option value="Expert">
+                        Expert
+                    </option>
+
+                </select>
+
+            </td>
+
+            <td class="text-center">
+
+                <button type="button"
+                        class="btn btn-danger btn-sm"
+                        onclick="removeRow(this)">
+
+                    X
+
+                </button>
+
+            </td>
+        `;
+    }
+
+    // ================= REMOVE ROW =================
+
+    function removeRow(btn) {
+
+        var row = btn.closest("tr");
+
+        row.remove();
+    }
+
+</script>
+ 
+
+

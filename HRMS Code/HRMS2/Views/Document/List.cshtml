@@ -1,0 +1,130 @@
+﻿@model IEnumerable<HRMS2.Models.DocumentMaster>
+
+@{
+	ViewData["Title"] = "Documents";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+	<div class="alert alert-success alert-dismissible fade show" role="alert">
+		@TempData["SuccessMessage"]
+		<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+	</div>
+}
+
+<div class="container-xxl">
+
+	<!-- HEADER -->
+	<div class="page-header">
+		<h2 class="fw-bold">Documents</h2>
+		<a asp-action="Index" class="btn btn-primary">+ Add Document</a>
+	</div>
+
+	<!-- TABLE -->
+	<div class="table-responsive">
+		<table class="dataTableEnable" style="width:100%">
+			<thead>
+				<tr>
+					<th>Company</th>
+					<th>Location</th>
+					<th>Code</th>
+					<th>Name</th>
+					<th>Type</th>
+					<th>Status</th>
+					<th>File</th>
+					<th>Actions</th>
+				</tr>
+			</thead>
+
+			<tbody>
+				@foreach (var item in Model)
+				{
+					<tr>
+						<td>
+							@item.Company?.CompanyName
+						</td>
+
+						<td>
+							@item.Location?.LocationName
+						</td>
+						<td>@item.DocumentCode</td>
+						<td>@item.DocumentName</td>
+						<td>@item.DocumentType</td>
+
+						<td class="@(item.IsActive ? "status-active" : "status-inactive")">
+							@(item.IsActive ? "Active" : "Inactive")
+						</td>
+
+
+						<!-- EYE ICON -->
+						<td>
+							@if (!string.IsNullOrEmpty(item.FilePath))
+							{
+								<button type="button" class="btn text-primary py-0" data-bs-toggle="modal" data-bs-target="#previewModal" onclick="previewDocument(@item.DocumentId)">
+									<i data-feather="eye" class="icon-eye"></i>
+								</button>
+							}
+							else
+							{
+								<span class="text-muted">No file</span>
+							}
+						</td>
+
+						<!-- ACTIONS -->
+						<td>
+							<a asp-action="Index" asp-route-id="@item.DocumentId"><i data-feather="edit"></i></a>
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+</div>
+@section Modals{
+	<div class="modal fade" id="previewModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-dialog-centered modal-lg">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h5 class="modal-title" id="previewModalLabel">Document Preview</h5>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<div id="previewContainer" class="preview-container"></div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+				</div>
+			</div>
+		</div>
+	</div>
+}
+@section Scripts {
+	<script>
+		function previewDocument(id) {
+		    $.get('/Document/PreviewDocument', { id: id }, function (res) {
+
+		        if (!res.success) {
+		            alert(res.message);
+		            return;
+		        }
+
+		        let html = "";
+		        const url = res.fileUrl.toLowerCase();
+
+		        if (url.endsWith(".pdf")) {
+		            html = `<iframe src="${res.fileUrl}" class="w-100" style="min-height:65vh"></iframe>`;
+		        }
+		        else if (url.match(/\.(jpg|jpeg|png|gif)$/)) {
+					html = `<img src="${res.fileUrl}" class="img-fluid" />`;
+		        }
+		        else {
+		            html = `<a href="${res.fileUrl}" target="_blank">${res.fileName}</a>`;
+		        }
+
+		        $("#previewContainer").html(html);
+				$("#previewModalLabel").text(res.fileName);
+		    });
+		}
+	</script>
+}
+

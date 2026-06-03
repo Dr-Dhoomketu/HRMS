@@ -1,0 +1,213 @@
+﻿@model HRMS2.Models.RecruitmentPlan
+
+
+
+<div class="container">
+
+    <h2>Edit Recruitment Plan</h2>
+
+    @if (TempData["ErrorRec"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorRec"]</div>
+    }
+
+    @if (TempData["SuccessRec"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessRec"]</div>
+    }
+
+    <!-- 🔥 CHANGE HERE -->
+    <form asp-action="Edit" method="post">
+
+        <input type="hidden" asp-for="Id" />
+
+        <!-- ================= HEADER ================= -->
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>Recruitment Plan Number</label>
+                <input asp-for="RecruitmentPlanNumber" class="form-control" readonly />
+            </div>
+
+            <div class="form-group col-md-6">
+                <label>Company</label>
+                <select asp-for="Company" class="form-control" asp-items="ViewBag.CompanyList">
+                    <option value="">-- Select Company --</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>Location</label>
+                <select asp-for="LocationId" class="form-control" asp-items="ViewBag.LocationList">
+                    <option value="">-- Select Location --</option>
+                </select>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label>Source Country</label>
+                <select asp-for="SourceCountry" class="form-control" asp-items="ViewBag.CountryList">
+                    <option value="">-- Select Country --</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>From Date</label>
+                <input asp-for="FromDate" type="date" class="form-control" />
+            </div>
+
+            <div class="form-group col-md-6">
+                <label>To Date</label>
+                <input asp-for="ToDate" type="date" class="form-control" />
+            </div>
+        </div>
+
+        <hr />
+
+        <!-- ================= DETAILS ================= -->
+
+        <h4>Recruitment Details</h4>
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Department</th>
+                    <th>Level</th>
+                    <th>Recruitment Type</th>
+                    <th>No Of Vacancy</th>
+                    <th>Fulfilled</th>
+                    <th>Balance</th>
+                    <th>Qualification</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>
+                        <select asp-for="DepartmentId" class="form-control" asp-items="ViewBag.DepartmentList">
+                            <option value="">-- Select --</option>
+                        </select>
+                    </td>
+
+                    <td>
+                        <select asp-for="Level" class="form-control" asp-items="ViewBag.LevelList">
+                            <option value="">-- Select --</option>
+                        </select>
+                    </td>
+
+                    <td>
+                        <select asp-for="RecruitmentType" class="form-control">
+                            <option value="">-- Select --</option>
+                            <option>Permanent</option>
+                            <option>Contract</option>
+                            <option>Trainee</option>
+                        </select>
+                    </td>
+
+                    <td>
+                        <input asp-for="NoOfVacany" class="form-control qty" />
+                    </td>
+
+                    <td>
+                        <input asp-for="VacancyFulfilled" class="form-control fulfilled" />
+                    </td>
+
+                    <td>
+                        <input asp-for="Balance" class="form-control balance" readonly />
+                    </td>
+                    <td>
+                        <input asp-for="Qualification"  class="form-control" />
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <br />
+
+        <button type="submit" class="btn btn-success">Update</button>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+
+    </form>
+
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    $(document).on('input', '.qty, .fulfilled', function () {
+
+        let qty = parseInt($('.qty').val()) || 0;
+        let fulfilled = parseInt($('.fulfilled').val()) || 0;
+
+        $('.balance').val(qty - fulfilled);
+    });
+</script>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+
+    function LoadDepartments(selectedDepartmentId = null) {
+
+        var companyId = $('#Company').val();
+        var locationId = $('#LocationId').val();
+
+        if (!companyId || !locationId)
+            return;
+
+        $.ajax({
+            url: '/RecruitmentPlan/GetDepartments',
+            type: 'GET',
+            data: {
+                companyId: companyId,
+                locationId: locationId
+            },
+
+            success: function (data) {
+
+                let dropdown = $('#DepartmentId');
+
+                dropdown.empty();
+
+                dropdown.append('<option value="">-- Select --</option>');
+
+                $.each(data, function (i, item) {
+
+                    dropdown.append(
+                        `<option value="${item.departmentId}">
+                            ${item.departmentName}
+                        </option>`
+                    );
+                });
+
+                // 🔥 AUTO SELECT IN EDIT MODE
+                if (selectedDepartmentId) {
+
+                    dropdown.val(selectedDepartmentId);
+                }
+            }
+        });
+    }
+
+    $(document).ready(function () {
+
+        // ================= EDIT AUTO LOAD =================
+
+        var selectedDepartmentId = '@Model.DepartmentId';
+
+        LoadDepartments(selectedDepartmentId);
+
+        // ================= ON CHANGE =================
+
+        $('#Company, #LocationId').change(function () {
+
+            LoadDepartments();
+        });
+
+    });
+
+</script>

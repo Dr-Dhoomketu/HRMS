@@ -1,0 +1,252 @@
+﻿@model AttendanceViewModel
+@using System.Globalization
+
+<nav class="shr-breadcrumb">
+    <a href="/Home/Index"><i class="ti ti-home" style="font-size:.8rem"></i></a>
+    <span class="sep"><i class="ti ti-chevron-right"></i></span>
+    <span class="cur">Attendance</span>
+</nav>
+
+<div class="page-header">
+    <div>
+        <h2>Attendance Management</h2>
+        <p style="font-size:.78rem;color:#6B7280;margin-top:2px;">Record and manage employee attendance</p>
+    </div>
+</div>
+
+<style>
+    .att-wrapper {
+        background: #fff;
+        border: 1px solid #E5E7EB;
+        border-radius: 12px;
+        overflow: auto;
+        max-height: 65vh;
+        box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    }
+    .att-table {
+        border-collapse: separate;
+        border-spacing: 0;
+        width: max-content;
+        min-width: 100%;
+        font-size: .8rem;
+        font-family: 'Inter', sans-serif;
+    }
+    .att-table thead th {
+        position: sticky; top: 0;
+        background: #F9FAFB;
+        color: #6B7280;
+        font-weight: 600;
+        font-size: .7rem;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        padding: 11px 14px;
+        border-bottom: 1px solid #E5E7EB;
+        z-index: 5;
+        white-space: nowrap;
+    }
+    .att-sticky {
+        position: sticky; left: 0;
+        background: #fff;
+        min-width: 180px;
+        z-index: 6;
+        border-right: 2px solid #E5E7EB;
+    }
+    .att-table thead th.att-sticky { background: #F9FAFB; z-index: 7; }
+    .att-table tbody td {
+        text-align: center;
+        padding: 8px 10px;
+        min-width: 120px;
+        border-bottom: 1px solid #F9FAFB;
+        vertical-align: middle;
+    }
+    .att-table tbody tr:hover td { background: #FFFBF7; }
+    .att-table tbody td.att-sticky { background: #fff; text-align: left; }
+    .att-table tbody tr:hover td.att-sticky { background: #FFFBF7; }
+    .att-select { font-size: .75rem; border-radius: 6px; border: 1px solid #E5E7EB; padding: 4px 6px; width: 100%; margin-bottom: 4px; font-family: 'Inter', sans-serif; }
+    .att-select:focus { border-color: #FF902F; outline: none; box-shadow: 0 0 0 2px rgba(255,144,47,.15); }
+    .att-time { font-size: .72rem; border-radius: 6px; border: 1px solid #E5E7EB; padding: 3px 6px; width: 100%; font-family: 'Inter', sans-serif; }
+    .att-time:focus { border-color: #FF902F; outline: none; }
+</style>
+
+<div class="container-fluid py-2">
+    <form asp-action="Index" method="post">
+        <input type="hidden" asp-for="Page" id="Page" />
+        <input type="hidden" asp-for="IsGenerated" />
+
+        <!-- Filter -->
+        <div class="section-card" style="margin-bottom:18px;">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label">Attendance Type</label>
+                    <select asp-for="AttendanceType" class="form-select">
+                        <option>Daily</option>
+                        <option>Weekly</option>
+                        <option>Monthly</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Date</label>
+                    <input asp-for="SelectedDate" type="date" class="form-control" />
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" name="action" value="generate" class="btn btn-primary w-100">
+                        <i class="ti ti-refresh"></i> Generate
+                    </button>
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-success w-100" onclick="saveCurrentPage()">
+                        <i class="ti ti-device-floppy"></i> Save
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        @if (Model.Rows.Any())
+        {
+            <div class="att-wrapper">
+                <table class="att-table">
+                    <thead>
+                        <tr>
+                            <th class="att-sticky">Employee</th>
+                            @foreach (var d in Model.Rows.First().StatusPerDay.Keys)
+                            {
+                                <th>@d</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.Rows)
+                        {
+                            <tr>
+                                <td class="att-sticky">
+                                    <div style="font-weight:600;color:#111827;font-size:.8rem;">@r.EmpName</div>
+                                    <div style="font-size:.68rem;color:#9CA3AF;">@r.EmployeeCode</div>
+                                </td>
+                                @foreach (var k in r.StatusPerDay.Keys)
+                                {
+                                    var day = r.StatusPerDay[k];
+                                    var status = day?.Status;
+                                    <td data-empid="@r.EmployeeId" data-date="@k">
+                                        <select class="att-select attendance-select">
+                                            <option value="">- Select -</option>
+                                            @foreach (var st in Model.ActiveStatuses)
+                                            {
+                                                if (status == st) { <option value="@st" selected>@st</option> }
+                                                else { <option value="@st">@st</option> }
+                                            }
+                                        </select>
+                                        <input type="time" class="att-time in-time" value="@(day?.InTime?.ToString("HH\\:mm") ?? "")" />
+                                        <input type="time" class="att-time out-time" style="margin-top:3px;" value="@(day?.OutTime?.ToString("HH\\:mm") ?? "")" />
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:14px;">
+                <button type="button" onclick="navigateWithSave('prev')" class="btn btn-secondary">
+                    <i class="ti ti-chevron-left"></i> Previous
+                </button>
+                <button type="button" onclick="navigateWithSave('next')" class="btn btn-secondary">
+                    Next <i class="ti ti-chevron-right"></i>
+                </button>
+            </div>
+        }
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+
+                function collectAttendanceData() {
+            const data = {};
+            let hasData = false;
+
+            document.querySelectorAll("tbody td[data-empid]").forEach(td => {
+
+                const empId = td.dataset.empid;   // ✅ correct
+                const date = td.dataset.date;     // ✅ correct
+
+                const select = td.querySelector("select");
+                const timeInputs = td.querySelectorAll("input[type='time']");
+
+                if (!select) return;
+
+                const status = select.value;
+                if (!status) return;
+
+                const inTime = timeInputs[0]?.value || "";
+                const outTime = timeInputs[1]?.value || "";
+
+                // Rule: Present must have inTime
+                if (status === "P" && !inTime) return;
+
+                if (!data[empId]) data[empId] = {};
+
+                data[empId][date] = {
+                    status: status,
+                    inTime: inTime,
+                    outTime: outTime
+                };
+
+                hasData = true;
+            });
+
+            return { data, hasData };
+        }
+
+                function saveAttendance(callback = null) {
+
+            const { data, hasData } = collectAttendanceData();
+
+            console.log("Payload being sent:", JSON.stringify(data, null, 2));
+
+            if (!hasData) {
+                if (callback) callback();
+                else alert("Nothing to save.");
+                return;
+            }
+
+            fetch("/Attendance/SaveAttendanceApi", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ data })
+            })
+            .then(async r => {
+                const text = await r.text();
+
+                console.log("Server response:", text);
+
+                if (!r.ok) throw new Error(text);
+
+                return text;
+            })
+            .then(msg => {
+                if (callback) callback();
+                else alert("Attendance saved successfully");
+            })
+            .catch(err => {
+                console.error("Save failed:", err);
+                alert("Save failed: " + err.message);
+            });
+        }
+
+                function navigateWithSave(direction) {
+            saveAttendance(() => movePage(direction));
+        }
+
+        function movePage(direction) {
+            const input = document.getElementById("Page");
+            let page = parseInt(input.value || "1");
+
+            input.value = direction === "next" ? page + 1 : page - 1;
+            document.forms[0].submit();
+        }
+
+        function saveCurrentPage() {
+            saveAttendance();
+        }
+
+    </script>
+}

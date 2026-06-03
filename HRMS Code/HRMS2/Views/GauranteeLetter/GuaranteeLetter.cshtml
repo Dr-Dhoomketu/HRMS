@@ -1,0 +1,51 @@
+﻿@model GuaranteeLetterVM
+@{
+    Layout = null;
+}
+
+<style>
+    body {
+        font-family: Arial;
+        font-size: 14px;
+        margin: 60px;
+        line-height: 1.8;
+    }
+</style>
+
+<p style="text-align:right">
+    Date: @Model.DateOfIssue
+</p>
+
+<h2 style="text-align:center;text-decoration:underline">
+    GUARANTEE LETTER
+</h2>
+
+<p>
+    <strong>Employee Name:</strong> @Model.EmployeeName<br />
+    <strong>ID:</strong> @Model.EmployeeCode<br />
+    <strong>Date of Issue:</strong> @Model.DateOfIssue
+</p>
+
+<p>
+    I agree that <strong>@Model.GuarantorName</strong>
+    ID: <strong>@Model.GuarantorId</strong>
+    working in <strong>@Model.CompanyName</strong>
+    as <strong>@Model.Designation</strong>,
+    And I confirming to taking care of his responsibility up to his
+    sponsorship change to company, if he do any illegal activity to employer,
+    as he did not submit the original passport.
+</p>
+
+<p><strong>Acknowledgment</strong></p>
+
+<p>
+    Name: @Model.AcknowledgmentName<br />
+    Signature: @Model.SignatureName<br />
+    Date: @Model.AcknowledgementDate?.ToString("dd-MM-yyyy")
+</p>
+
+<p style="margin-top:60px">
+    Regards,<br /><br />
+    <strong>@Model.ManagingDirector</strong><br />
+    Managing Director
+</p>

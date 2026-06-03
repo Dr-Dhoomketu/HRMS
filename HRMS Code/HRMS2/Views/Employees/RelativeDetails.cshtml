@@ -1,0 +1,107 @@
+﻿@model EmployeeRelatives
+<partial name="_EmployeeStepper"
+		 model="new EmployeeStepperViewModel
+   {
+	   Step = 6,
+	   EmployeeId = ViewBag.EmployeeId
+   }" />
+<div class="container">
+	<form asp-action="SaveRelativeDetails" method="post">
+		<div class="row row-cols-md-2 row-cols-1">
+			<h4 class="col-md-12">Relative Details</h4>
+			<hr class="col-md-12" />
+			@if (Model != null && Model.Id != 0)
+			{
+				<input asp-for="Id" hidden readonly />
+			}
+			<input asp-for="EmployeeId" value="@ViewBag.EmployeeId" hidden />
+			<div class="col mb-3">
+				<label asp-for="Name" class="form-label"></label><span class="text-danger">*</span>
+				<input asp-for="Name" class="form-control" placeholder="Enter Name" />
+				<span asp-validation-for="Name" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="Relation" class="form-label"></label><span class="text-danger">*</span>
+				<select asp-for="Relation" class="form-select" asp-items="ViewBag.Relation" required>
+					<option selected disabled value="">Select Relation</option>
+				</select>
+				<span asp-validation-for="Relation" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="Gender" class="form-label"></label><span class="text-danger">*</span>
+				<select asp-for="Gender" class="form-select" asp-items="ViewBag.Gender" required>
+					<option selected disabled value="">Select Gender</option>
+				</select>
+				<span asp-validation-for="Gender" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="Age" class="form-label"></label><span class="text-danger">*</span>
+				<input asp-for="Age" class="form-control only-numbers" placeholder="Enter Age" />
+				<span asp-validation-for="Age" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="ContactNumber" class="form-label"></label>
+				<input asp-for="ContactNumber" class="form-control only-numbers" placeholder="Enter Contact Number" />
+				<span asp-validation-for="ContactNumber" class="text-danger"></span>
+			</div>
+			@if (Model != null && Model.Id != 0)
+			{
+				<div class="col-md-12 mb-3 text-end">
+					<a asp-action="RelativeDetails" asp-route-employeeId="@ViewBag.EmployeeId" class="btn btn-secondary me-2">Clear</a>
+					<input type="submit" value="Update" class="btn btn-primary" />
+				</div>
+			}
+			else
+			{
+				<div class="col-md-12 mb-3 text-end">
+					<input type="submit" value="Save" class="btn btn-primary" />
+				</div>
+			}
+		</div>
+	</form>
+	<div class="table-responsive">
+		<table class="table table-bordered table-striped">
+			<thead>
+				<tr>
+					<th>Name</th>
+					<th>Relation</th>
+					<th>Gender</th>
+					<th>Age</th>
+					<th>Contact Number</th>
+					<th>Action</th>
+				</tr>
+			</thead>
+			<tbody id="experienceTableBody">
+				@foreach (var experience in ViewBag.Data)
+				{
+					<tr>
+						<td>@experience.Name</td>
+						<td>@experience.Relation</td>
+						<td>@experience.Gender</td>
+						<td>@experience.Age</td>
+						<td>@experience.ContactNumber</td>
+						<td>
+							<a asp-action="EditRelativeDetails" asp-route-id="@experience.Id" class="btn btn-primary">
+								Edit
+							</a>
+							<a asp-action="DeleteRelativeDetails" asp-route-id="@experience.Id" class="btn btn-danger">
+								Delete
+							</a>
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+
+	<div class="w-100 d-flex justify-content-between">
+		<div>
+			<a asp-action="ExperienceDetails" asp-route-employeeId="@ViewBag.EmployeeId" class="btn btn-secondary">Back</a>
+			<a asp-action="Index" class="btn btn-secondary">Back to List</a>
+		</div>
+		<a asp-action="BankDetails" asp-route-employeeId="@ViewBag.EmployeeId" class="btn btn-primary">Next</a>
+	</div>
+</div>
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+}

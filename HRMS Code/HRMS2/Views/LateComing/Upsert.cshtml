@@ -1,0 +1,676 @@
+﻿@model LateComingPolicy
+<style>
+	#leavePriorityList li {
+		cursor: move;
+	}
+</style>
+@if (TempData["SuccessMessage"] != null)
+{
+	<div class="alert alert-success alert-dismissible fade show" role="alert">
+		@TempData["SuccessMessage"]
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+	</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+	<div class="alert alert-danger alert-dismissible fade show" role="alert">
+		@TempData["ErrorMessage"]
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+	</div>
+}
+
+<div class="container">
+	<h2 class="fw-bold mb-4">Late Coming Policy</h2>
+
+	<form asp-action="Upsert" method="post">
+		@Html.AntiForgeryToken()
+
+		@if (Model.Id != 0)
+		{
+			<input asp-for="Id" type="hidden" />
+		}
+
+		<div class="accordion" id="policyAccordion">
+
+			<!-- BASIC -->
+			<div class="accordion-item">
+				<h2 class="accordion-header">
+					<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#basic">
+						Basic Details
+					</button>
+				</h2>
+				<div id="basic" class="accordion-collapse collapse show">
+					<div class="accordion-body">
+						<div class="row">
+							<div class="col-md-4 mb-3">
+								<label asp-for="CompanyId" class="form-label">Company <span class="text-danger">*</span></label>
+								<select asp-for="CompanyId" id="companyId" class="form-control" asp-items="ViewBag.Companies">
+									<option selected disabled value="">Select Company</option>
+								</select>
+							</div>
+
+							<div class="col-md-4 mb-3">
+								<label asp-for="LocationId" class="form-label">Location</label>
+								<select asp-for="LocationId" id="locationId" class="form-control" asp-items="ViewBag.Locations">
+									<option selected value="">Select Location</option>
+								</select>
+							</div>
+
+							<div class="col-md-4 mb-3">
+								<label class="form-label">Category</label>
+								<select id="CategoryDropdown" name="SelectedCategoryIds" class="form-select" multiple asp-items="ViewBag.Categories">
+								</select>
+							</div>
+
+							<div class="col-md-4 mb-3">
+								<label asp-for="GraceDuration" class="form-label">Grace Duration <span class="text-danger">*</span></label>
+								<input asp-for="GraceDuration" class="form-control only-numbers" />
+							</div>
+							<div class="col-md-4 mb-3">
+								<label asp-for="PolicyType" class="form-label">Policy Type <span class="text-danger">*</span></label>
+								<select asp-for="PolicyType" class="form-select" required>
+									<option value="Daily">Daily Basis</option>
+									<option value="Weekly">Weekly Basis</option>
+									<option value="Monthly">Monthly Basis</option>
+									<option value="Yearly">Yearly Basis</option>
+								</select>
+							</div>
+							<div class="col-md-4 mb-3">
+								<label asp-for="LateDurationResetAtDeduction" class="form-label">Late Duration Reset Condition</label>
+								<select asp-for="LateDurationResetAtDeduction" class="form-select">
+									<option value="true">Reset At Deduction</option>
+									<option value="false">Reset At Month End</option>
+								</select>
+							</div>
+
+							<div class="col-md-4 mb-3">
+								<label asp-for="Status" class="form-label"></label>
+								<select asp-for="Status" class="form-select">
+									<option value="true">Active</option>
+									<option value="false">Inactive</option>
+								</select>
+							</div>
+							<div class="col-md-4">
+								<label asp-for="FromDate">From Date <span class="text-danger">*</span></label>
+								<input asp-for="FromDate" type="date" class="form-control" />
+							</div>
+
+							<div class="col-md-4">
+								<label asp-for="ToDate">To Date</label>
+								<input asp-for="ToDate" type="date" class="form-control" />
+							</div>
+						</div>
+						<hr />
+						<div class="row">
+							<h5><u>Grace Perdiod Should Be Given to-</u></h5>
+							<div class="col-md-4">
+								<div class="form-check">
+									<input asp-for="InTimeStatus" class="form-check-input" />
+									<label class="form-check-label">Late Coming</label>
+								</div>
+							</div>
+
+							<div class="col-md-4">
+								<div class="form-check">
+									<input asp-for="OutTimeStatus" class="form-check-input" />
+									<label class="form-check-label">Early Going</label>
+								</div>
+							</div>
+
+							<div class="col-md-4">
+								<div class="form-check">
+									<input asp-for="GatePassStatus" class="form-check-input" />
+									<label class="form-check-label">Personal Gate Pass</label>
+								</div>
+							</div>
+						</div>
+					</div>
+
+				</div>
+			</div>
+
+			<!-- TEMP GRACE -->
+			<div class="accordion-item">
+				<h2 class="accordion-header">
+					<button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#tempGrace">
+						Temporary Grace
+					</button>
+				</h2>
+				<div id="tempGrace" class="accordion-collapse collapse">
+					<div class="accordion-body">
+
+						<div class="form-check form-switch mb-3">
+							<input asp-for="TempGraceEnabled" class="form-check-input toggle-parent" data-target=".tempGraceFields" />
+							<label>Enable Temporary Grace</label>
+						</div>
+
+						<div class="tempGraceFields">
+							<div class="row">
+								<div class="col-md-4 mb-3">
+									<label asp-for="NumberOfTempGraceAllowed" class="form-label">
+										Number Of Temporary Grace per Day
+										<i class="bi bi-question-circle-fill text-danger"
+											   data-bs-toggle="tooltip"
+											   data-bs-html="true"
+											   title="Number of Temp Grace that should be given per day.<br>1 - Given once either at Early Coming or Late Going <br>2 - Given twice both at Early Coming and Late Going">
+										</i>
+									</label>
+									<input asp-for="NumberOfTempGraceAllowed" min="1" max="2" class="form-control only-numbers" />
+								</div>
+
+								<div class="col-md-4 mb-3">
+									<label asp-for="TempGraceValidityDays" class="form-label">Temporary Grace Validity <i class="bi bi-question-circle-fill text-danger" data-bs-toggle="tooltip" title="Temp Grace should be valid till how many days from Issued Date."></i></label>
+									<input asp-for="TempGraceValidityDays" class="form-control only-numbers" />
+								</div>
+
+								<div class="col-md-4 mb-3">
+									<label class="form-label" asp-for="TempGraceValidFromToday">Temporary Grace Valid From</label>
+									<select asp-for="TempGraceValidFromToday" class="form-select">
+										<option value="true">Today</option>
+										<option value="false">Next Working Day</option>
+									</select>
+								</div>
+							</div>
+
+							<hr />
+
+							<h6><u>Early Coming</u></h6>
+							<div class="form-check form-switch mb-3">
+								<input asp-for="InTimeTempGraceStatus" class="form-check-input toggle-parent" data-target=".inTimeFields" />
+								<label class="form-check-label">Enable Temp Grace to be given at Early Coming</label>
+							</div>
+
+							<div class="inTimeFields row mb-3">
+								<div class="col-md-6">
+									<label class="form-label" asp-for="InTimeTempGraceDuration">Eary Coming Grace <i class="bi bi-question-circle-fill text-danger" data-bs-toggle="tooltip" title="Temp Grace amount at Early Coming."></i></label>
+									<input asp-for="InTimeTempGraceDuration" class="form-control only-numbers" />
+								</div>
+								<div class="col-md-6">
+									<label class="form-label" asp-for="InTimeTempGraceConditionMinutes">Early Coming Minutes <i class="bi bi-question-circle-fill text-danger" data-bs-toggle="tooltip" title="Early Coming Minutes after which Temp Grace will be given."></i></label>
+									<input asp-for="InTimeTempGraceConditionMinutes" class="form-control only-numbers" />
+								</div>
+							</div>
+
+						
+							<h6><u>Late Going</u></h6>
+							<div class="form-check form-switch mb-3">
+								<input asp-for="OutTimeTempGraceStatus" class="form-check-input toggle-parent" data-target=".outTimeFields" />
+								<label class="form-check-label">Enable Temp Grace to be given at Late Going</label>
+							</div>
+
+							<div class="outTimeFields row">
+								<div class="col-md-6">
+									<label class="form-label" asp-for="OutTimeTempGraceDuration">Late Going Grace <i class="bi bi-question-circle-fill text-danger" data-bs-toggle="tooltip" title="Temp Grace amount at Late Going."></i></label>
+									<input asp-for="OutTimeTempGraceDuration" class="form-control only-numbers" />
+								</div>
+								<div class="col-md-6">
+									<label class="form-label" asp-for="OutTimeTempGraceConditionMinutes">Late Going Minutes <i class="bi bi-question-circle-fill text-danger" data-bs-toggle="tooltip" title="Late Going Minutes after which Temp Grace will be given."></i></label>
+									<input asp-for="OutTimeTempGraceConditionMinutes" class="form-control only-numbers" />
+								</div>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+
+			<!-- Attendace Rule -->
+			<div class="accordion-item">
+				<h2 class="accordion-header">
+					<button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#halfday">
+						Attendance Rules
+					</button>
+				</h2>
+				<div id="halfday" class="accordion-collapse collapse">
+					<div class="accordion-body">
+						<div class="row">
+							<div class="col-md-6">
+								<div class="form-check form-switch mb-3">
+									<input asp-for="HLFStatus" class="form-check-input toggle-parent exclusive-attendance-toggle" data-target=".hlfFields" />
+									<label>Enable Half Day Attendance Rule <i class="bi bi-question-circle-fill text-danger" data-bs-toggle="tooltip" title="Mark Half Day Attendance even after deducting Grace Period."></i></label>
+								</div>
+
+							</div>
+							<div class="col-md-6">
+								<div class="form-check form-switch mb-3">
+									<input asp-for="AbsentStatus" class="form-check-input toggle-parent exclusive-attendance-toggle" data-target=".hlfFields" />
+									<label>Enable Full Absent Rule <i class="bi bi-question-circle-fill text-danger" data-bs-toggle="tooltip" title="Mark Absent even after deducting Grace Period."></i></label>
+								</div>
+							</div>
+						</div>
+						<div class="hlfFields">
+							<h6><u>Late Coming</u></h6>
+							<div class="form-check form-switch mb-3">
+								<input asp-for="InTimeHLFStatus" class="form-check-input toggle-parent" data-target=".inTimeHLFFields" />
+								<label asp-for="InTimeHLFStatus" class="form-check-label">Enable Half Day Rule at Late Coming</label>
+							</div>
+
+							<div class="inTimeHLFFields row mb-3">
+								<div class="col-md-6">
+									<label class="form-label" asp-for="InTimeHLFConditionMinutes">Early Coming Minutes <i class="bi bi-question-circle-fill text-danger" data-bs-toggle="tooltip" title="Late Coming Minutes after which Half Day will be marked."></i></label>
+									<input asp-for="InTimeHLFConditionMinutes" class="form-control only-numbers" />
+								</div>
+							</div>
+
+						
+							<h6><u>Early Going</u></h6>
+							<div class="form-check form-switch mb-3">
+								<input asp-for="OutTimeHLFStatus" class="form-check-input toggle-parent" data-target=".outTimeHLFFields" />
+								<label class="form-check-label">Enable Half Day Rule at Early Going</label>
+							</div>
+
+							<div class="outTimeHLFFields row mb-3">
+								<div class="col-md-6">
+									<label class="form-label" asp-for="OutTimeHLFConditionMinutes">Late Going Minutes <i class="bi bi-question-circle-fill text-danger" data-bs-toggle="tooltip" title="Early Going Minutes after which Half Day will be marked."></i></label>
+									<input asp-for="OutTimeHLFConditionMinutes" class="form-control only-numbers" />
+								</div>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+
+			<!-- Attendance Deduction -->
+			<div class="accordion-item">
+				<h2 class="accordion-header">
+					<button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#attendance">
+						Attendance Deduction (After Grace Period is Over)
+					</button>
+				</h2>
+
+				<div id="attendance" class="accordion-collapse collapse">
+					<div class="accordion-body">
+
+						<!-- MAIN TOGGLE -->
+						<div class="form-check form-switch mb-3">
+							<input asp-for="AttendanceDeductionStatus" class="form-check-input toggle-parent" data-target=".attendanceFields" />
+							<label class="form-check-label">
+								Enable Attendance Deduction
+								<i class="bi bi-question-circle-fill text-danger"
+									   data-bs-toggle="tooltip"
+									   title="X amount of Attendance will be deducted for every Y amount of Minutes after Grace Period is Over.">
+								</i>
+							</label>
+						</div>
+
+						<div class="attendanceFields">
+
+							<!-- BASIC CONFIG -->
+							<div class="row mb-3">
+								<div class="col-md-4">
+									<label asp-for="AttendanceDeduction" class="form-label">
+										Attendance Amount
+										<i class="bi bi-question-circle-fill text-danger"
+											   data-bs-toggle="tooltip"
+											   title="X amount of Attendance">
+										</i>
+									</label>
+									<input asp-for="AttendanceDeduction" class="form-control only-decimals" />
+								</div>
+
+								<div class="col-md-4">
+									<label asp-for="AttendanceDeductionConditionMinutes" class="form-label">
+										Condition Minutes
+										<i class="bi bi-question-circle-fill text-danger"
+											   data-bs-toggle="tooltip"
+											   title="Y amount of Minutes">
+										</i>
+									</label>
+									<input asp-for="AttendanceDeductionConditionMinutes" class="form-control only-numbers" />
+								</div>
+								<div class="col-md-4">
+									<label asp-for="AttendanceDeductionAtMonthEnd" class="form-label">
+										Attendance Deduction At
+									</label>
+									<select asp-for="AttendanceDeductionAtMonthEnd" class="form-select">
+										<option value="true">Deduct at Month End</option>
+										<option value="false">Deduct Immediately</option>
+									</select>
+								</div>
+								<div class="col-md-4">
+									<label asp-for="AttendanceDeductionCycle" class="form-label">
+										Attendance Deduction Mode
+									</label>
+									<select asp-for="AttendanceDeductionCycle" class="form-select">
+										<option value="false">Deduct Only Once (when late minutes exceed limit)</option>
+										<option value="true">Deduct Multiple Times (for every X minutes of delay)</option>
+									</select>
+								</div>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+			<!-- LEAVE -->
+			<div class="accordion-item">
+				<h2 class="accordion-header">
+					<button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#leave">
+						Leave Deduction (After Grace Period is Over)
+					</button>
+				</h2>
+
+				<div id="leave" class="accordion-collapse collapse">
+					<div class="accordion-body">
+
+						<!-- MAIN TOGGLE -->
+						<div class="form-check form-switch mb-3">
+							<input asp-for="LeaveDeductionStatus" class="form-check-input toggle-parent" data-target=".leaveFields" />
+							<label class="form-check-label">
+								Enable Leave Deduction
+								<i class="bi bi-question-circle-fill text-danger"
+									   data-bs-toggle="tooltip"
+									   title="X amount of Leaves will be deducted for every Y amount of Minutes after Grace Period is Over.">
+								</i>
+							</label>
+						</div>
+
+						<div class="leaveFields">
+
+							<!-- BASIC CONFIG -->
+							<div class="row mb-3">
+								<div class="col-md-4">
+									<label asp-for="LeaveDeduction" class="form-label">
+										Leave Amount
+										<i class="bi bi-question-circle-fill text-danger"
+											   data-bs-toggle="tooltip"
+											   title="X amount of Leaves">
+										</i>
+									</label>
+									<input asp-for="LeaveDeduction" class="form-control only-decimals" />
+								</div>
+
+								<div class="col-md-4">
+									<label asp-for="LeaveDeductionConditionMinutes" class="form-label">
+										Condition Minutes
+										<i class="bi bi-question-circle-fill text-danger"
+											   data-bs-toggle="tooltip"
+											   title="Y amount of Minutes">
+										</i>
+									</label>
+									<input asp-for="LeaveDeductionConditionMinutes" class="form-control only-numbers" />
+								</div>
+								<div class="col-md-4">
+									<label asp-for="LeaveDeductionAtMonthEnd" class="form-label">
+										Leave Deduction At -
+									</label>
+									<select asp-for="LeaveDeductionAtMonthEnd" class="form-select">
+										<option value="true">Deduct at Month End</option>
+										<option value="false">Deduct Immediately</option>
+									</select>
+								</div>
+								<div class="col-md-4">
+									<label asp-for="LeaveDeductionCycle" class="form-label">
+										Leave Deduction Mode
+									</label>
+									<select asp-for="LeaveDeductionCycle" class="form-select">
+										<option value="false">Deduct Only Once (when late minutes exceed limit)</option>
+										<option value="true">Deduct Multiple Times (for every X minutes of delay)</option>
+									</select>
+								</div>
+							</div>
+
+							<hr />
+
+							<!-- PRIORITY ORDER -->
+							<h6>
+								Leave Deduction Rules
+								<i class="bi bi-question-circle-fill text-danger"
+									   data-bs-toggle="tooltip"
+									   data-bs-html="true"
+									   title="Select leaves to deduct and arrange their priority">
+								</i>
+							</h6>
+
+							<p class="text-muted small">Check leaves to include, then drag to reorder</p>
+
+							<ul id="leavePriorityList" class="list-group mb-3">
+								@foreach (var leave in ViewBag.Leaves)
+								{
+									<li class="list-group-item d-flex align-items-center justify-content-between"
+										data-id="@leave.Value">
+
+										<div>
+											<input type="checkbox" class="form-check-input me-2 leave-checkbox"
+												   value="@leave.Value" />
+
+											<span class="leave-name">@leave.Text</span>
+										</div>
+
+										<i class="bi bi-arrows-move text-muted drag-handle"></i>
+									</li>
+								}
+							</ul>
+
+							<input type="hidden" id="LeavePriorityData" name="LeavePriorityData" />
+
+							<div class="alert alert-info p-2">
+								<strong>Deduction Flow:</strong>
+								<span id="priorityPreview">None</span>
+							</div>
+
+						</div>
+
+					</div>
+				</div>
+			</div>
+			<!-- Salary Deduction -->
+			<div class="accordion-item">
+				<h2 class="accordion-header">
+					<button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#salary">
+						Salary Deduction (After Grace Period is Over)
+					</button>
+				</h2>
+
+				<div id="salary" class="accordion-collapse collapse">
+					<div class="accordion-body">
+
+						<!-- MAIN TOGGLE -->
+						<div class="form-check form-switch mb-3">
+							<input asp-for="SalaryDeductionStatus" class="form-check-input toggle-parent" data-target=".salaryFields" />
+							<label class="form-check-label">
+								Enable Salary Deduction
+								<i class="bi bi-question-circle-fill text-danger"
+									   data-bs-toggle="tooltip"
+									   title="X amount of Salary will be deducted for every Y amount of Minutes after Grace Period is Over.">
+								</i>
+							</label>
+						</div>
+
+						<div class="salaryFields">
+
+							<!-- BASIC CONFIG -->
+							<div class="row mb-3">
+								<div class="col-md-4">
+									<label asp-for="SalaryDeduction" class="form-label">
+										Salary Amount
+										<i class="bi bi-question-circle-fill text-danger"
+											   data-bs-toggle="tooltip"
+											   title="X amount of Salary">
+										</i>
+									</label>
+									<input asp-for="SalaryDeduction" class="form-control only-decimals" />
+								</div>
+
+								<div class="col-md-4">
+									<label asp-for="SalaryDeductionConditionMinutes" class="form-label">
+										Condition Minutes
+										<i class="bi bi-question-circle-fill text-danger"
+											   data-bs-toggle="tooltip"
+											   title="Y amount of Minutes">
+										</i>
+									</label>
+									<input asp-for="SalaryDeductionConditionMinutes" class="form-control only-numbers" />
+								</div>
+								<div class="col-md-4">
+									<label asp-for="SalaryDeductionAtMonthEnd" class="form-label">
+										Salary Deduction At
+									</label>
+									<select asp-for="SalaryDeductionAtMonthEnd" class="form-select">
+										<option value="true">Add Penalty at Month End</option>
+										<option value="false">Add Penalty Immediately</option>
+									</select>
+								</div>
+								<div class="col-md-4">
+									<label asp-for="SalaryDeductionCycle" class="form-label">
+										Salary Deduction Mode
+									</label>
+									<select asp-for="SalaryDeductionCycle" class="form-select">
+										<option value="false">Deduct Only Once (when late minutes exceed limit)</option>
+										<option value="true">Deduct Multiple Times (for every X minutes of delay)</option>
+									</select>
+								</div>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<br />
+		<div class="d-flex justify-content-between">
+			<button type="button" onclick="history.back()" class="btn btn-secondary">Back</button>
+			<button class="btn btn-primary">Save</button>
+		</div>
+	</form>
+</div>
+
+@section Scripts {
+	<script>
+		$("#CategoryDropdown").select2({
+			placeholder: "Select Categories",
+			allowClear: true,
+			theme: 'bootstrap-5',
+			height: "resolve",
+			closeOnSelect: false
+		});
+		$("#companyId").on("change",function () {
+			var companyId = $(this).val();
+			$("#locationId").empty();
+			$("#CategoryDropdown").empty();
+			if (companyId) {
+				$.ajax({
+					url: '/api/values/GetLocationSelectList',
+					type: 'GET',
+					data: { companyId: companyId },
+					dataType: 'json',
+					success: function (data) {
+						$("#locationId").append('<option selected disabled value="">Select Location</option>');
+						$.each(data, function (i, item) {
+							$("#locationId").append('<option value="' + item.value + '">' + item.text + '</option>');
+						});
+					},
+					error: function (xhr, status, error) {
+						console.error('Error fetching locations:', error);
+					}
+				});
+			}
+		});
+		$("#locationId").on("change",function () {
+			var locationId = $(this).val();
+			$("#CategoryDropdown").empty();
+			if (locationId) {
+				$.ajax({
+					url: '/api/values/GetCategorySelectList',
+					type: 'GET',
+					data: { locationId: locationId,  categoryType : "Employee"},
+					dataType: 'json',
+					success: function (data) {
+						$.each(data, function (i, item) {
+							$("#CategoryDropdown").append('<option value="' + item.value + '">' + item.text + '</option>');
+						});
+					},
+					error: function (xhr, status, error) {
+						console.error('Error fetching locations:', error);
+					}
+				});
+			}
+		});
+		function handleToggle() {
+			$(".toggle-parent").each(function () {
+				var target = $(this).data("target");
+
+				if ($(this).is(":checked")) {
+					$(target).find("input, select").prop("disabled", false);
+				}else if($(this).hasClass("exclusive-attendance-toggle")){
+					return; // Skip disabling if it's an exclusive attendance toggle
+				}
+				else {
+					$(target).find("input, select").prop("disabled", true);
+				}
+			});
+		}
+
+		$("#leavePriorityList").sortable({
+			cancel: ".leave-checkbox, input, label",
+			update: function () {
+				updateLeavePriority();
+			}
+		});
+
+		$(".leave-checkbox").change(function () {
+			updateLeavePriority();
+		});
+
+		function updateLeavePriority() {
+			let result = [];
+			let preview = [];
+
+			$("#leavePriorityList li").each(function (index) {
+				let checkbox = $(this).find(".leave-checkbox");
+
+				if (checkbox.is(":checked")) {
+					let value = checkbox.val();
+					let name = $(this).find(".leave-name").text();
+
+					result.push({
+						LeaveTypeId: parseInt(value),
+						Order: result.length + 1
+					});
+
+					preview.push(name);
+				}
+			});
+
+			$("#LeavePriorityData").val(JSON.stringify(result));
+
+			$("#priorityPreview").text(
+				preview.length ? preview.join(" → ") : "No leave selected"
+			);
+		}
+
+		$(document).ready(function () {
+			handleToggle();
+
+			var selectedCategories = @Html.Raw(Json.Serialize(ViewBag.SelectedCategoryIds ?? new List<int>()));
+			$("#CategoryDropdown").val(selectedCategories).trigger('change');
+
+			var selectedLeaves = @Html.Raw(Json.Serialize(ViewBag.SelectedLeaves ?? new List<int>()));
+
+			$("#leavePriorityList li").each(function () {
+				var id = parseInt($(this).data("id")); // ✅ fix
+
+				if (selectedLeaves.includes(id)) {
+					$(this).find(".leave-checkbox").prop("checked", true);
+				}
+			});
+
+			updateLeavePriority();
+		});
+		$(".toggle-parent").change(function () {
+			var target = $(this).data("target");
+			if ($(this).is(":checked")) {
+				$(target).find("input, select").prop("disabled", false);
+			} else {
+				$(target).find("input, select").prop("disabled", true);
+			}
+		});
+		$(document).on("change", ".exclusive-attendance-toggle", function () {
+			if ($(this).is(":checked")) {
+				$(".exclusive-attendance-toggle").not(this).prop("checked", false);
+			}
+		});
+	</script>
+}

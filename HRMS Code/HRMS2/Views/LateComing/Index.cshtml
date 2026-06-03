@@ -1,0 +1,61 @@
+﻿@model IEnumerable<HRMS2.Models.LateComingPolicy>
+
+@{
+	ViewData["Title"] = "Late Coming Policy";
+}
+@if (TempData["SuccessMessage"] != null)
+{
+	<div class="alert alert-success alert-dismissible fade show" role="alert">
+		@TempData["SuccessMessage"]
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+	</div>
+}
+
+<div class="container-xxl">
+	<div class="page-header">
+		<h2 class="fw-bold">Late Coming Policy</h2>
+		@if (ViewBag.CanAdd)
+		{
+			<a asp-action="Upsert" class="btn btn-primary">+ Add Policy</a>
+		}
+	</div>
+	<div class="table-responsive">
+		<table class="dataTableEnable" style="width:100%">
+			<thead>
+				<tr>
+					<th>Company</th>
+					<th>Location</th>
+					<th>Grace Duration</th>
+					<th>Policy Type</th>
+					<th>Status</th>
+					<th>From</th>
+					<th>Action</th>
+				</tr>
+			</thead>
+			<tbody>
+				@foreach (var item in Model)
+				{
+					<tr>
+						<td>@item.Company?.CompanyName</td>
+						<td>@item.Location?.LocationName</td>
+						<td>@item.GraceDuration</td>
+						<td>@item.PolicyType</td>
+						<td class="@(item.Status ? "text-success" : "text-danger")">
+							@(item.Status ? "Active" : "Inactive")
+						</td>
+						<td>@item.FromDate</td>
+						<td class="table-actions">
+							@if (ViewBag.CanEdit)
+							{
+								<a asp-action="Upsert" asp-route-id="@item.Id"><i data-feather="edit"></i></a>
+							}
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+
+</div>
+
+

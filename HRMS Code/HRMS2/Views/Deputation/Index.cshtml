@@ -1,0 +1,103 @@
+﻿@model IEnumerable<HRMS2.Models.Deputation>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="page-container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <h2>Deputation List</h2>
+
+        @if (ViewBag.CanAdd)
+        {
+            <a asp-action="Create" class="btn-add">+ Add Deputation</a>
+        }
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+        <table class="custom-table dataTableEnable">
+            <thead>
+                <tr>
+                    <th>Employee Code</th>
+                    <th>Parent Company</th>
+                    <th>Parent Location</th>
+                    <th>From Date</th>
+                    <th>To Date</th>
+                    <th>Company A</th>
+                   @*  <th>Location A</th> *@
+                    <th>Project A</th>
+                    <th>Supervisor A</th>
+                    <th>Cost Center A</th>
+                    <th>Company B</th>
+                   @*  <th>Location B</th> *@
+                    <th>Project B</th>
+                    <th>Supervisor B</th>
+                    <th>Cost Center B</th>
+                    <th>On Deputation</th>
+                   @*  <th>Actions</th> *@
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.EmployeeCode</td>
+                        <td>@item.ParentCompany</td>
+                        <td>@item.ParentLocation</td>
+
+                        <td>@item.FromDate.ToString("dd-MM-yyyy")</td>
+                        <td>@item.ToDate?.ToString("dd-MM-yyyy")</td>
+
+                        <td>@item.CompanyA</td>
+                        @* <td>@item.LocationA</td> *@
+                        <td>@item.ProjectA</td>
+                        <td>@item.SupervisorA</td>
+                        <td>@item.CostCenterA</td>
+
+                        <td>@item.CompanyB</td>
+                        @* <td>@item.LocationB</td> *@
+                        <td>@item.ProjectB</td>
+                        <td>@item.SupervisorB</td>
+                        <td>@item.CostCenterB</td>
+
+                        <td class="@(item.OnDeputation ? "status-active" : "status-inactive")">
+                            @(item.OnDeputation ? "Yes" : "No")
+                        </td>
+
+                        @* <td class="table-actions">
+                            @if (ViewBag.CanEdit)
+                            {
+                                <a asp-action="Edit" asp-route-id="@item.Id">
+                                    <i data-feather="edit"></i>
+                                </a>
+                            }
+                            @if (ViewBag.CanDelete)
+                            {
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="delete-btn"
+                                   onclick="return confirm('Are you sure you want to delete this record?');">
+                                    <i data-feather="trash-2"></i>
+                                </a>
+                            }
+                        </td> *@
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/feather-icons"></script>
+<script>
+    feather.replace();
+</script>

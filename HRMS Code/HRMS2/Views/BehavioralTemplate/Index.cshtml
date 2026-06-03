@@ -1,0 +1,804 @@
+﻿@* @model List<HRMS2.Models.BehavioralTemplate>
+
+@{
+    var companyList = ViewBag.CompanyList as List<SelectListItem>;
+    var locationList = ViewBag.LocationList as List<SelectListItem>;
+    var quarterList = ViewBag.QuarterList as List<SelectListItem>;
+}
+<style>
+    :root {
+        --hrms-bg: #f8fafc;
+        --primary-blue: #2563eb;
+    }
+
+    body {
+        background-color: var(--hrms-bg);
+        font-family: 'Inter', sans-serif;
+        color: #334155;
+    }
+
+    /* Table Styling */
+    .hrms-container .table {
+        background: white;
+        border-collapse: separate;
+        border-spacing: 0;
+        width: 100%;
+    }
+
+        .hrms-container .table thead th {
+            background-color: #f1f5f9;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .hrms-container .table tbody td {
+            padding: 0.75rem 1rem; /* Reduced padding slightly to fit inputs better */
+            border-bottom: 1px solid #f1f5f9;
+            vertical-align: middle;
+        }
+
+    /* Fixed Dropdown/Input Appearance */
+    .form-control-sm, .form-select-sm {
+        border-radius: 6px;
+        border: 1px solid #cbd5e1;
+        padding: 0.35rem 0.5rem;
+        font-size: 0.85rem;
+        width: 100%; /* Ensures they fill the cell */
+        min-width: 120px; /* Prevents squishing */
+    }
+
+    /* Specific fix for the Select appearance */
+    select.form-select-sm {
+        background-position: right 0.5rem center;
+        padding-right: 1.5rem;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary-blue);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        outline: none;
+    }
+
+    /* Visual cue for edited rows */
+    tr.editing-row {
+        background-color: #eff6ff !important;
+    }
+
+    .d-none {
+        display: none !important;
+    }
+
+    /* Buttons */
+    .toolbar .btn {
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<div class="container-fluid py-4 hrms-container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-dark m-0">Behavioral Template</h2>
+        <div class="toolbar shadow-sm rounded-3 overflow-hidden">
+            <button id="btnAdd" class="btn btn-success border-0 rounded-0 px-3">
+                <i class="fas fa-plus-circle me-1"></i> Add Row
+            </button>
+            <button id="btnEdit" class="btn btn-primary border-0 rounded-0 px-3">
+                <i class="fas fa-edit me-1"></i> Edit
+            </button>
+            <button id="btnSave" class="btn btn-dark border-0 rounded-0 px-4">
+                <i class="fas fa-save me-1"></i> Save
+            </button>
+        </div>
+    </div>
+
+ 
+    <div class="card border-0 shadow-sm rounded-4">
+    <div class="table-responsive" style="overflow-x: visible;">
+            <table class="table align-middle mb-0" id="grid">
+                <thead>
+                    <tr>
+                        <th class="text-center" style="width: 60px;">Select</th>
+                        <th style="width: 80px;">Sr.No</th>
+                        <th>Company</th>
+                        <th>Location</th>
+                        <th>Title</th>
+                        <th>Description</th>
+                        <th style="width: 160px;">Quarter</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @for (int i = 0; i < Model.Count; i++)
+                    {
+                        <tr>
+                            <td class="text-center">
+                                <input type="checkbox" class="form-check-input row-check" />
+                            </td>
+
+                            <td>
+                                <span class="view fw-medium text-muted">@Model[i].SrNo</span>
+                                <input type="text" class="form-control form-control-sm edit d-none srno" value="@Model[i].SrNo" />
+                            </td>
+
+                            <td>
+                                <span class="view text-dark fw-semibold">
+                                    @(companyList.FirstOrDefault(c => c.Value == Model[i].Ref_CompanyId.ToString())?.Text)
+                                </span>
+
+                                <select class="form-select form-select-sm edit d-none company">
+                                    <option value="">-- Select Company --</option>
+                                    @foreach (var c in companyList)
+                                    {
+                                        <option value="@c.Value" selected="@(c.Value == Model[i].Ref_CompanyId.ToString())">
+                                            @c.Text
+                                        </option>
+                                    }
+                                </select>
+                            </td>
+
+                            <td>
+                                <span class="view text-muted">
+                                    @(locationList.FirstOrDefault(l => l.Value == Model[i].Ref_LocationId.ToString())?.Text)
+                                </span>
+
+                                <select class="form-select form-select-sm edit d-none location">
+                                    <option value="">-- Select Location --</option>
+                                </select>
+                            </td>
+
+                            <td>
+                                <span class="view">@Model[i].Title</span>
+                                <input type="text" class="form-control form-control-sm edit d-none title" value="@Model[i].Title" />
+                            </td>
+
+                            <td>
+                                <span class="view text-truncate d-inline-block" style="max-width: 250px;">@Model[i].Description</span>
+                                <textarea class="form-control form-control-sm edit d-none desc" rows="1">@Model[i].Description</textarea>
+                            </td>
+
+                            <td>
+                                <span class="view badge bg-light text-primary border border-primary-subtle px-3 py-2">@Model[i].Quarter</span>
+
+                                <select class="form-select form-select-sm edit d-none quarter">
+                                    <option value="">-- Select Quarter --</option>
+                                    @foreach (var q in quarterList)
+                                    {
+                                        <option value="@q.Value" selected="@(q.Value == Model[i].Quarter)">
+                                            @q.Text
+                                        </option>
+                                    }
+                                </select>
+                            </td>
+
+                            <input type="hidden" class="row-id" value="@Model[i].Id" />
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    // ================= EDIT LOGIC =================
+    $("#btnEdit").click(function () {
+        $("#grid tbody tr").each(function () {
+            var row = $(this);
+            if (row.find(".row-check").is(":checked")) {
+                row.addClass("editing-row");
+                row.find(".view").hide();
+                row.find(".edit").removeClass("d-none");
+
+                var companyId = row.find(".company").val();
+                var locationDropdown = row.find(".location");
+                locationDropdown.empty().append('<option value="">-- Select Location --</option>');
+
+                if (companyId) {
+                    $.get('/BehavioralTemplate/GetLocations', { companyId: companyId }, function (data) {
+                        $.each(data, function (i, loc) {
+                            locationDropdown.append($('<option>', { value: loc.value, text: loc.text }));
+                        });
+
+                        var selectedText = row.find("td:eq(3) span").text().trim();
+                        locationDropdown.find("option").each(function () {
+                            if ($(this).text() === selectedText) { $(this).prop("selected", true); }
+                        });
+                    });
+                }
+            }
+        });
+    });
+
+    // ================= ADD ROW LOGIC =================
+    function getNextSr() { return $("#grid tbody tr").length + 1; }
+
+       $("#btnAdd").click(function () {
+        var row = `<tr class="editing-row">
+            <td class="text-center"><input type="checkbox" class="form-check-input row-check" checked /></td>
+            <td><input class="form-control form-control-sm srno" value="${getNextSr()}" /></td>
+            <td>
+                <select class="form-select form-select-sm company">
+                    <option value="">-- Select Company --</option>
+                    ${getCompany()}
+                </select>
+            </td>
+            <td>
+                <select class="form-select form-select-sm location">
+                    <option value="">-- Select Location --</option>
+                </select>
+            </td>
+            <td><input class="form-control form-control-sm title" placeholder="Enter title..." /></td>
+            <td><textarea class="form-control form-control-sm desc" rows="1" placeholder="Description..."></textarea></td>
+            <td>
+                <select class="form-select form-select-sm quarter">
+                    ${getQuarter()}
+                </select>
+            </td>
+            <input type="hidden" class="row-id" value="0" />
+        </tr>`;
+        $("#grid tbody").append(row);
+    });
+          
+
+    // ================= SAVE LOGIC =================
+    $("#btnSave").click(function () {
+        var list = [];
+        $("#grid tbody tr").each(function () {
+            var r = $(this);
+            // Only push if it was in edit mode or is a new row
+            if (r.find(".edit").not(".d-none").length > 0 || r.find(".row-id").val() == "0") {
+                list.push({
+                    Id: r.find(".row-id").val(),
+                    SrNo: r.find(".srno").val(),
+                    Ref_CompanyId: r.find(".company").val(),
+                    Ref_LocationId: r.find(".location").val(),
+                    Title: r.find(".title").val(),
+                    Description: r.find(".desc").val(),
+                    Quarter: r.find(".quarter").val()
+                });
+            }
+        });
+
+        if (list.length === 0) {
+            alert("No changes detected to save.");
+            return;
+        }
+
+        $.ajax({
+            url: '/BehavioralTemplate/Save',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(list),
+            success: function () { location.reload(); },
+            error: function() { alert("Error saving data"); }
+        });
+    });
+
+    // ================= DYNAMIC DROPDOWN =================
+    $(document).on("change", ".company", function () {
+        var companyId = $(this).val();
+        var locationDropdown = $(this).closest("tr").find(".location");
+        locationDropdown.empty().append('<option value="">-- Select Location --</option>');
+        if (!companyId) return;
+
+        $.get('/BehavioralTemplate/GetLocations', { companyId: companyId }, function (data) {
+            $.each(data, function (i, loc) {
+                locationDropdown.append($('<option>', { value: loc.value, text: loc.text }));
+            });
+        });
+    });
+
+    // ================= HELPERS =================
+    function getCompany() {
+        var opt = '';
+        @foreach (var c in companyList)
+        {
+            <text>opt += '<option value="@c.Value">@c.Text</option>';</text>
+        }
+        return opt;
+    }
+
+    function getQuarter() {
+        var opt = '';
+        @foreach (var q in quarterList)
+        {
+            <text>opt += '<option value="@q.Value">@q.Text</option>';</text>
+        }
+        return opt;
+    }
+</script>
+@*<script>
+
+    // ================= EDIT =================
+    $("#btnEdit").click(function () {
+
+        $("#grid tbody tr").each(function () {
+
+            var row = $(this);
+
+            if (row.find(".row-check").is(":checked")) {
+
+                row.find(".view").hide();
+                row.find(".edit").removeClass("d-none");
+
+                // 🔥 LOAD LOCATION BASED ON COMPANY
+                var companyId = row.find(".company").val();
+                var locationDropdown = row.find(".location");
+
+                locationDropdown.empty().append('<option value="">-- Select Location --</option>');
+
+                if (companyId) {
+
+                    $.get('/BehavioralTemplate/GetLocations',
+                        { companyId: companyId },
+                        function (data) {
+
+                            $.each(data, function (i, loc) {
+                                locationDropdown.append(
+                                    $('<option>', {
+                                        value: loc.value,
+                                        text: loc.text
+                                    })
+                                );
+                            });
+
+                            // SET SELECTED LOCATION
+                            var selectedText = row.find("td:eq(3) span").text().trim();
+
+                            locationDropdown.find("option").each(function () {
+                                if ($(this).text() === selectedText) {
+                                    $(this).prop("selected", true);
+                                }
+                            });
+                        });
+                }
+            }
+        });
+    });
+
+    // ================= ADD ROW =================
+    function getNextSr() {
+        return $("#grid tbody tr").length + 1;
+    }
+
+    $("#btnAdd").click(function () {
+
+        var row = `<tr>
+            <td><input type="checkbox" class="row-check" checked /></td>
+
+            <td><input class="srno" value="${getNextSr()}" /></td>
+
+            <td>
+                <select class="company">
+                    <option value="">-- Select Company --</option>
+                    ${getCompany()}
+                </select>
+            </td>
+
+            <td>
+                <select class="location">
+                    <option value="">-- Select Location --</option>
+                </select>
+            </td>
+
+            <td><input class="title" /></td>
+            <td><textarea class="desc"></textarea></td>
+
+            <td>
+                <select class="quarter">
+                    ${getQuarter()}
+                </select>
+            </td>
+
+            <input type="hidden" class="row-id" value="0" />
+        </tr>`;
+
+        $("#grid tbody").append(row);
+    });
+
+    // ================= SAVE =================
+    $("#btnSave").click(function () {
+
+        var list = [];
+
+        $("#grid tbody tr").each(function () {
+
+            var r = $(this);
+
+            list.push({
+                Id: r.find(".row-id").val(),
+                SrNo: r.find(".srno").val(),
+                Ref_CompanyId: r.find(".company").val(),
+                Ref_LocationId: r.find(".location").val(),
+                Title: r.find(".title").val(),
+                Description: r.find(".desc").val(),
+                Quarter: r.find(".quarter").val()
+            });
+        });
+
+        $.ajax({
+            url: '/BehavioralTemplate/Save',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(list),
+            success: function () {
+                location.reload();
+            }
+        });
+    });
+
+    // ================= COMPANY → LOCATION =================
+    $(document).on("change", ".company", function () {
+
+        var companyId = $(this).val();
+        var locationDropdown = $(this).closest("tr").find(".location");
+
+        locationDropdown.empty().append('<option value="">-- Select Location --</option>');
+
+        if (!companyId) return;
+
+        $.get('/BehavioralTemplate/GetLocations', { companyId: companyId }, function (data) {
+
+            $.each(data, function (i, loc) {
+                locationDropdown.append(
+                    $('<option>', {
+                        value: loc.value,
+                        text: loc.text
+                    })
+                );
+            });
+        });
+    });
+
+    // ================= OPTIONS =================
+    function getCompany() {
+        var opt = '';
+        @foreach (var c in companyList)
+        {
+                <text>opt += '<option value="@c.Value">@c.Text</option>';</text>
+        }
+        return opt;
+    }
+
+    function getQuarter() {
+        var opt = '';
+        @foreach (var q in quarterList)
+        {
+                <text>opt += '<option value="@q.Value">@q.Text</option>';</text>
+        }
+        return opt;
+    }
+
+</script> *@ 
+
+    @model List<HRMS2.Models.BehavioralTemplate>
+
+@{
+    var companyList = ViewBag.CompanyList as List<SelectListItem> ?? new List<SelectListItem>();
+    var locationList = ViewBag.LocationList as List<SelectListItem> ?? new List<SelectListItem>();
+    var quarterList = ViewBag.QuarterList as List<SelectListItem> ?? new List<SelectListItem>();
+    ViewData["Title"] = "Behavioral Template";
+}
+
+<!-- Styling & Dependencies -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    :root {
+        --primary-blue: #2563eb;
+        --secondary-purple: #764ba2;
+        --light-bg: #f8fafc;
+    }
+
+    body { 
+        background-color: var(--light-bg); 
+        font-family: 'Inter', sans-serif; 
+    }
+
+    /* Card Layout Integration */
+    .hrms-card {
+        border: none;
+        border-radius: 15px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        background: white;
+    }
+
+    /* Table Header Customization */
+    .table-header-custom {
+        background: #f1f3f9;
+        color: #495057;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 1px;
+    }
+
+    /* Row Hover & Matrix Transitions */
+    .table tbody tr {
+        transition: all 0.2s ease;
+        vertical-align: middle;
+    }
+    .table tbody tr:hover {
+        background-color: #fbfcfe;
+    }
+
+    /* Row Highlight Mode Modifier */
+    tr.editing-row {
+        background-color: rgba(37, 99, 235, 0.06) !important;
+        border-left: 4px solid var(--primary-blue);
+    }
+    
+    /* Inline Editing Form Elements */
+    .form-control-sm, .form-select-sm {
+        height: 34px;
+        font-size: 0.85rem;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+    }
+    .form-control-sm:focus, .form-select-sm:focus {
+        border-color: var(--primary-blue);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    /* Clean Badge Design */
+    .badge-soft {
+        padding: 0.5em 0.8em;
+        border-radius: 8px;
+        font-weight: 500;
+        display: inline-block;
+    }
+    .badge-soft-primary { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+</style>
+
+<div class="container-fluid py-4">
+    <!-- Header Controls Container -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-dark mb-1">Behavioral Template</h3>
+            <p class="text-muted small mb-0">Manage corporate behavioral standards and quarterly benchmarks</p>
+        </div>
+        
+        <div class="d-flex gap-2">
+            <button id="btnAdd" class="btn btn-success px-3 shadow-sm fw-bold rounded-3">
+                <i class="fas fa-plus-circle me-1"></i> Add New Row
+            </button>
+            <button id="btnEdit" class="btn btn-primary px-3 shadow-sm fw-bold rounded-3" style="background: var(--secondary-purple); border: none;">
+                <i class="fas fa-edit me-1"></i> Edit Selected
+            </button>
+            <button id="btnSave" class="btn btn-dark px-4 shadow-sm fw-bold rounded-3">
+                <i class="fas fa-save me-1"></i> Save Changes
+            </button>
+        </div>
+    </div>
+
+    <!-- Layout Grid Matrix Table Card -->
+    <div class="card hrms-card">
+        <div class="px-4 py-3 border-bottom d-flex align-items-center">
+            <h5 class="mb-0 fw-semibold text-dark" style="font-size: 0.95rem;">
+                <i class="fa-solid fa-layer-group me-2 text-muted"></i>Template Configuration Matrix
+            </h5>
+        </div>
+
+        <div class="card-body p-0 table-responsive">
+            <table class="table table-hover mb-0" id="grid">
+                <thead class="table-header-custom">
+                    <tr class="text-nowrap">
+                        <th class="text-center ps-4" style="width: 60px;">Select</th>
+                        <th style="width: 80px;">Sr.No</th>
+                        <th>Company</th>
+                        <th>Location</th>
+                        <th>Competency Title</th>
+                        <th>Detailed Description</th>
+                        <th style="width: 180px;" class="pe-4">Target Quarter</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Model.Count; i++)
+                    {
+                        <tr>
+                            <td class="text-center ps-4">
+                                <input type="checkbox" class="form-check-input row-check" />
+                            </td>
+
+                            <td>
+                                <span class="view fw-medium text-muted">@Model[i].SrNo</span>
+                                <input type="text" class="form-control form-control-sm edit d-none srno" value="@Model[i].SrNo" />
+                            </td>
+
+                            <td>
+                                <span class="view text-dark fw-semibold">
+                                    @(companyList.FirstOrDefault(c => c.Value == Model[i].Ref_CompanyId.ToString())?.Text ?? "N/A")
+                                </span>
+                                <select class="form-select form-select-sm edit d-none company">
+                                    <option value="">-- Select Company --</option>
+                                    @foreach (var c in companyList)
+                                    {
+                                        <option value="@c.Value" selected="@(c.Value == Model[i].Ref_CompanyId.ToString())">@c.Text</option>
+                                    }
+                                </select>
+                            </td>
+
+                            <td>
+                                <span class="view text-muted">
+                                    @(locationList.FirstOrDefault(l => l.Value == Model[i].Ref_LocationId.ToString())?.Text ?? "N/A")
+                                </span>
+                                <select class="form-select form-select-sm edit d-none location">
+                                    <option value="">-- Select Location --</option>
+                                </select>
+                            </td>
+
+                            <td>
+                                <span class="view fw-medium">@Model[i].Title</span>
+                                <input type="text" class="form-control form-control-sm edit d-none title" value="@Model[i].Title" />
+                            </td>
+
+                            <td>
+                                <span class="view text-truncate d-inline-block" style="max-width: 250px;" title="@Model[i].Description">@Model[i].Description</span>
+                                <textarea class="form-control form-control-sm edit d-none desc" rows="1">@Model[i].Description</textarea>
+                            </td>
+
+                            <td class="pe-4">
+                                <span class="view badge-soft badge-soft-primary">@Model[i].Quarter</span>
+                                <select class="form-select form-select-sm edit d-none quarter">
+                                    <option value="">-- Select Quarter --</option>
+                                    @foreach (var q in quarterList)
+                                    {
+                                        <option value="@q.Value" selected="@(q.Value == Model[i].Quarter)">@q.Text</option>
+                                    }
+                                </select>
+                            </td>
+                            <input type="hidden" class="row-id" value="@Model[i].Id" />
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+        
+        // ================= EDIT ROW TOGGLE LOGIC =================
+        $("#btnEdit").click(function () {
+            var selectedRows = $("#grid tbody tr").filter(function() {
+                return $(this).find(".row-check").is(":checked");
+            });
+
+            if(selectedRows.length === 0) {
+                alert("Please select at least one row to modify.");
+                return;
+            }
+
+            selectedRows.each(function () {
+                var row = $(this);
+                row.addClass("editing-row");
+                row.find(".view").addClass("d-none");
+                row.find(".edit").removeClass("d-none");
+
+                var companyId = row.find(".company").val();
+                var locationDropdown = row.find(".location");
+                var currentLocationText = row.find("td:eq(3) span").text().trim();
+
+                if (companyId) {
+                    $.get('/BehavioralTemplate/GetLocations', { companyId: companyId }, function (data) {
+                        locationDropdown.empty().append('<option value="">-- Select Location --</option>');
+                        $.each(data, function (i, loc) {
+                            var selected = (loc.text === currentLocationText) ? "selected" : "";
+                            locationDropdown.append(`<option value="${loc.value}" ${selected}>${loc.text}</option>`);
+                        });
+                    });
+                }
+            });
+        });
+
+        // ================= APP ADD ROW MATRIX MECHANICAL =================
+        $("#btnAdd").click(function () {
+            var nextSr = $("#grid tbody tr").length + 1;
+            var newRow = `
+                <tr class="editing-row">
+                    <td class="text-center ps-4"><input type="checkbox" class="form-check-input row-check" checked /></td>
+                    <td><input class="form-control form-control-sm srno" value="${nextSr}" /></td>
+                    <td>
+                        <select class="form-select form-select-sm company">
+                            <option value="">-- Select Company --</option>
+                            ${getCompanyOptions()}
+                        </select>
+                    </td>
+                    <td>
+                        <select class="form-select form-select-sm location">
+                            <option value="">-- Select Location --</option>
+                        </select>
+                    </td>
+                    <td><input class="form-control form-control-sm title" placeholder="Enter title..." /></td>
+                    <td><textarea class="form-control form-control-sm desc" rows="1" placeholder="Description..."></textarea></td>
+                    <td class="pe-4">
+                        <select class="form-select form-select-sm quarter">
+                            <option value="">-- Select Quarter --</option>
+                            ${getQuarterOptions()}
+                        </select>
+                    </td>
+                    <input type="hidden" class="row-id" value="0" />
+                </tr>`;
+            $("#grid tbody").append(newRow);
+        });
+
+        // ================= SAVE DATA TRANSACTION LOGIC =================
+        $("#btnSave").click(function () {
+            var list = [];
+            $("#grid tbody tr").each(function () {
+                var r = $(this);
+                if (r.hasClass("editing-row") || r.find(".row-id").val() == "0") {
+                    list.push({
+                        Id: r.find(".row-id").val(),
+                        SrNo: r.find(".srno").val(),
+                        Ref_CompanyId: r.find(".company").val(),
+                        Ref_LocationId: r.find(".location").val(),
+                        Title: r.find(".title").val(),
+                        Description: r.find(".desc").val(),
+                        Quarter: r.find(".quarter").val()
+                    });
+                }
+            });
+
+            if (list.length === 0) {
+                alert("No active modifications detected.");
+                return;
+            }
+
+            $.ajax({
+                url: '/BehavioralTemplate/Save',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(list),
+                success: function () { location.reload(); },
+                error: function () { alert("An error occurred executing transactions on server."); }
+            });
+        });
+
+        // ================= CASCADING DYNAMIC DROPDOWNS =================
+        $(document).on("change", ".company", function () {
+            var row = $(this).closest("tr");
+            var locDrop = row.find(".location");
+            var companyId = $(this).val();
+
+            locDrop.empty().append('<option value="">-- Loading... --</option>');
+            if (!companyId) {
+                locDrop.empty().append('<option value="">-- Select Location --</option>');
+                return;
+            }
+
+            $.get('/BehavioralTemplate/GetLocations', { companyId: companyId }, function (data) {
+                locDrop.empty().append('<option value="">-- Select Location --</option>');
+                $.each(data, function (i, loc) {
+                    locDrop.append($('<option>', { value: loc.value, text: loc.text }));
+                });
+            });
+        });
+
+        // ================= OPTION STRINGS HELPER FUNCTIONS =================
+        function getCompanyOptions() {
+            var opt = '';
+            @foreach (var c in companyList) { <text>opt += '<option value="@c.Value">@c.Text</option>';</text> }
+            return opt;
+        }
+
+        function getQuarterOptions() {
+            var opt = '';
+            @foreach (var q in quarterList) { <text>opt += '<option value="@q.Value">@q.Text</option>';</text> }
+            return opt;
+        }
+    });
+</script>

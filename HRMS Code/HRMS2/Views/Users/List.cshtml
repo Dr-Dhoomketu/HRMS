@@ -1,0 +1,241 @@
+﻿@model IEnumerable<HRMS2.Models.User>
+@using HRMS2.Models
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+@functions {
+
+    public string GetDepartmentName(List<DepartmentMaster> list, object id)
+    {
+        if (list == null || id == null)
+            return "";
+
+        int deptId;
+
+        if (!int.TryParse(id.ToString(), out deptId))
+            return "";
+
+        var dept = list.FirstOrDefault(x => x.DepartmentId == deptId);
+
+        return dept != null ? dept.DepartmentName : "";
+    }
+}
+
+<div class="page-container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <h2>Users</h2>
+        <a asp-action="Create" class="btn-add">+ Add User</a>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+        <table class="custom-table dataTableEnable">
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Role</th>
+                    <th>Email</th>
+                    <th>Mobile</th>
+                    <th>Password</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @{
+                    // Get department list from controller
+                    var deptList = (List<DepartmentMaster>)ViewBag.DepartmentList;
+                }
+
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td>@user.UserID</td>
+                        <td>@user.Name</td>
+
+                        <!-- FIXED: Show department name -->
+                        <td>@GetDepartmentName(deptList, user.Department)</td>
+
+                        <td>@user.RoleName</td>
+                        <td>@user.Email</td>
+                        <td>@user.MobileNumber</td>
+                        <td>
+                            <span class="pwd-mask" data-pwd="@user.Password">••••••••</span>
+                            <i class="toggle-eye" data-feather="eye" style="cursor:pointer;"></i>
+                        </td>
+                        <td class="@(user.IsActive ? "status-active" : "status-inactive")">
+                            @(user.IsActive ? "Active" : "Inactive")
+                        </td>
+
+                        <td class="table-actions">
+                            <a asp-action="Create" asp-route-id="@user.Id">
+                                <i data-feather="edit"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://unpkg.com/feather-icons"></script>
+<script>
+    feather.replace();
+    document.addEventListener("click", function (event) {
+
+        // Check if eye icon clicked
+        if (event.target.classList.contains("toggle-eye")) {
+
+            let icon = event.target;
+            let span = icon.previousElementSibling;      // password text element
+            let actualPwd = span.dataset.pwd;            // real password
+
+            // Toggle: hide → show
+            if (span.textContent === "••••••••") {
+                span.textContent = actualPwd;
+                icon.dataset.feather = "eye-off";
+            }
+            // Toggle: show → hide
+            else {
+                span.textContent = "••••••••";
+                icon.dataset.feather = "eye";
+            }
+
+            // Re-render feather icons after change
+            feather.replace();
+        }
+    });
+</script>
+
+
+
+
+
+@* @model IEnumerable<HRMS2.Models.User>
+@using HRMS2.Models
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+@functions {
+    // Returns department name even if saved as numeric ID or string ("IT", "INPD")
+    string GetDepartmentName(List<DepartmentMaster> list, object id)
+    {
+        if (id == null) return "";
+
+        string value = id.ToString();
+
+        // Case 1 — department is text ("IT", "INPD", "HR")
+        int deptId;
+        if (!int.TryParse(value, out deptId))
+            return value;
+
+
+        // Case 2 — department is ID → find name
+        return list.FirstOrDefault(x => x.DepartmentId == deptId)?.DepartmentName
+               ?? value;
+    }
+}
+
+<div class="page-container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <h2>Users</h2>
+        <a asp-action="Create" class="btn-add">+ Add User</a>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+        <table class="custom-table dataTableEnable">
+            <thead>
+                <tr>
+                    <th>User ID</th>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Role</th>
+                    <th>Email</th>
+                    <th>Mobile</th>
+                    <th>Password</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @{
+                    // Get department list from controller
+                    var deptList = (List<DepartmentMaster>)ViewBag.DepartmentList;
+                }
+
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td>@user.UserID</td>
+                        <td>@user.Name</td>
+
+                        <!-- FIXED: Show department name -->
+                        <td>@GetDepartmentName(deptList, user.Department)</td>
+
+                        <td>@user.RoleName</td>
+                        <td>@user.Email</td>
+                        <td>@user.MobileNumber</td>
+                        <td>
+                            <span class="pwd-mask" data-pwd="@user.Password">••••••••</span>
+                            <i class="toggle-eye" data-feather="eye" style="cursor:pointer;"></i>
+                        </td>
+                        <td class="@(user.IsActive ? "status-active" : "status-inactive")">
+                            @(user.IsActive ? "Active" : "Inactive")
+                        </td>
+
+                        <td class="table-actions">
+                            <a asp-action="Create" asp-route-id="@user.Id">
+                                <i data-feather="edit"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://unpkg.com/feather-icons"></script>
+<script>
+    feather.replace();
+    document.addEventListener("click", function (event) {
+
+        // Check if eye icon clicked
+        if (event.target.classList.contains("toggle-eye")) {
+
+            let icon = event.target;
+            let span = icon.previousElementSibling;      // password text element
+            let actualPwd = span.dataset.pwd;            // real password
+
+            // Toggle: hide → show
+            if (span.textContent === "••••••••") {
+                span.textContent = actualPwd;
+                icon.dataset.feather = "eye-off";
+            }
+            // Toggle: show → hide
+            else {
+                span.textContent = "••••••••";
+                icon.dataset.feather = "eye";
+            }
+
+            // Re-render feather icons after change
+            feather.replace();
+        }
+    });
+</script>
+
+
+
+ *@

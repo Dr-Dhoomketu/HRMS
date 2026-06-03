@@ -1,0 +1,256 @@
+﻿@model List<DeptSalaryRegisterRowVM>
+
+
+<form method="get" onsubmit="return cleanDepartment();">
+    <div class="row mb-3 align-items-end">
+
+        <div class="col-md-2">
+            <label>Month</label>
+            <select name="month" class="form-control" required>
+                @for (int m = 1; m <= 12; m++)
+                {
+                    var monthName = System.Globalization.CultureInfo
+                    .CurrentCulture
+                    .DateTimeFormat
+                    .GetMonthName(m);
+
+                    <option value="@m"
+                            selected="@(Context.Request.Query["month"] == m.ToString())">
+                        @monthName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label>Year</label>
+            <select name="year" class="form-control" required>
+                @for (int y = DateTime.Now.Year - 5; y <= DateTime.Now.Year + 1; y++)
+                {
+                    <option value="@y"
+                            selected="@(Context.Request.Query["year"] == y.ToString())">
+                        @y
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label>Department</label>
+            <select name="department" class="form-control">
+                <option value="">All Departments</option>
+
+                @{
+                    var departments = ViewBag.Departments as List<string> ?? new();
+                }
+
+                @foreach (var d in departments)
+                {
+                    <option value="@d"
+                            selected="@(Context.Request.Query["department"] == d)">
+                        @d
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100">Generate</button>
+        </div>
+
+        <div class="col-md-3">
+            <a class="btn btn-success w-100"
+                   asp-action="ExportExcel"
+                   asp-route-month="@Context.Request.Query["month"]"
+                   asp-route-year="@Context.Request.Query["year"]"
+                   asp-route-department="@Context.Request.Query["department"]">
+                Export Excel
+            </a>
+        </div>
+
+    </div>
+    @*   <div class="row mb-3">
+
+        <div class="col-md-3">
+            <label>Month</label>
+            <select name="month" class="form-control" required>
+                @for (int m = 1; m <= 12; m++)
+                {
+                    var monthName = System.Globalization.CultureInfo
+                    .CurrentCulture
+                    .DateTimeFormat
+                    .GetMonthName(m);
+
+                    <option value="@m"
+                            selected="@(Context.Request.Query["month"] == m.ToString())">
+                        @monthName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label>Year</label>
+            <select name="year" class="form-control" required>
+                @for (int y = DateTime.Now.Year - 5; y <= DateTime.Now.Year + 1; y++)
+                {
+                    <option value="@y"
+                            selected="@(Context.Request.Query["year"] == y.ToString())">
+                        @y
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label>Department</label>
+            <select name="department" class="form-control">
+                <option value="">All Departments</option>
+
+                @{
+                    var departments = ViewBag.Departments as List<string> ?? new();
+                }
+
+                @foreach (var d in departments)
+                {
+                    <option value="@d"
+                            selected="@(Context.Request.Query["department"] == d)">
+                        @d
+                    </option>
+                }
+            </select>
+        </div>
+
+
+
+
+        <div class="col-md-2">
+      
+            <button class="btn btn-primary w-100">Generate</button>
+        </div>
+        <div class="col-md-2">
+            <a class="btn btn-success w-100"
+               asp-action="ExportExcel"
+               asp-route-month="@Context.Request.Query["month"]"
+               asp-route-year="@Context.Request.Query["year"]"
+               asp-route-department="@Context.Request.Query["department"]">
+                Export Excel
+            </a>
+        </div>
+    </div> *@
+</form>
+
+<script>
+    function cleanDepartment() {
+        const dept = document.querySelector('select[name="department"]');
+        if (dept && dept.value === "") {
+            dept.disabled = true;
+        }
+        return true;
+    }
+</script>
+
+@if (Model != null && Model.Any())
+{
+    var earningHeads = ViewBag.EarningHeads as List<string> ?? new();
+    var deductionHeads = ViewBag.DeductionHeads as List<string> ?? new();
+
+    decimal grandNet = 0;
+
+    @foreach (var dept in Model.GroupBy(x => x.Department))
+    {
+        <h5 class="mt-4 text-primary">@dept.Key</h5>
+
+        <table class="table table-bordered table-sm">
+            <thead class="table-dark">
+                <tr>
+                    <th>EmpCode</th>
+                    <th>Name</th>
+                    <th>Designation</th>
+                    <th>Entitled</th>
+                    <th>Pay Days</th>
+
+                    @foreach (var head in earningHeads)
+                    {
+                        <th>@head</th>
+                    }
+
+                    <th>Total Earn</th>
+
+                    @foreach (var head in deductionHeads)
+                    {
+                        <th>@head</th>
+                    }
+
+                    <th>Total Ded</th>
+                    <th>Net Pay</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var r in dept)
+                {
+                    <tr>
+                        <td>@r.EmpCode</td>
+                        <td>@r.EmpName</td>
+                        <td>@r.Designation</td>
+                        <td>@r.EntitledSalary</td>
+                        <td>@r.PayableDays</td>
+
+                        @foreach (var head in earningHeads)
+                        {
+                            <td>@(r.Earnings.ContainsKey(head) ? r.Earnings[head] : 0)</td>
+                        }
+
+                        <td>@r.TotalEarning</td>
+
+                        @foreach (var head in deductionHeads)
+                        {
+                            <td>@(r.Deductions.ContainsKey(head) ? r.Deductions[head] : 0)</td>
+                        }
+
+                        <td>@r.TotalDeduction</td>
+                        <td>@r.NetPay</td>
+                    </tr>
+
+                    grandNet += r.NetPay;
+                }
+
+                <!-- 🔥 DEPARTMENT TOTAL -->
+                <tr class="table-warning fw-bold">
+                    <td colspan="5">Department Total</td>
+
+                    @foreach (var head in earningHeads)
+                    {
+                        <td>@dept.Sum(x => x.Earnings.ContainsKey(head) ? x.Earnings[head] : 0)</td>
+                    }
+
+                    <td>@dept.Sum(x => x.TotalEarning)</td>
+
+                    @foreach (var head in deductionHeads)
+                    {
+                        <td>@dept.Sum(x => x.Deductions.ContainsKey(head) ? x.Deductions[head] : 0)</td>
+                    }
+
+                    <td>@dept.Sum(x => x.TotalDeduction)</td>
+                    <td>@dept.Sum(x => x.NetPay)</td>
+                </tr>
+
+            </tbody>
+        </table>
+    }
+
+    <!-- 🔥 GRAND TOTAL -->
+    <table class="table table-bordered table-dark">
+        <tr class="fw-bold">
+            <td colspan="@(5 + earningHeads.Count + 1 + deductionHeads.Count)">
+                GRAND TOTAL
+            </td>
+            <td>@grandNet</td>
+        </tr>
+    </table>
+}
+else
+{
+    <div class="alert alert-info">No data available</div>
+}

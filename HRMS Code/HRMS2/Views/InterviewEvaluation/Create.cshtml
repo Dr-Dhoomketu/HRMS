@@ -1,0 +1,507 @@
+﻿
+@model HRMS2.Models.InterviewEvaluation
+
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<style>
+    body {
+        background: #f4f6f9;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #4e73df, #224abe);
+        color: white;
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 20px;
+        font-weight: 600;
+    }
+
+    .card-box {
+        background: #fff;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .section-title {
+        font-weight: 600;
+        color: #4e73df;
+        margin-bottom: 10px;
+    }
+
+    .form-control {
+        border-radius: 6px;
+        height: 38px;
+    }
+
+    textarea.form-control {
+        height: auto;
+    }
+
+    .btn-primary {
+        background: #4e73df;
+        border: none;
+    }
+
+        .btn-primary:hover {
+            background: #2e59d9;
+        }
+
+    .round-card {
+        border-left: 4px solid #4e73df;
+        padding: 10px;
+        margin-top: 10px;
+        background: #f8f9fc;
+        border-radius: 6px;
+    }
+</style>
+
+<div class="container mt-3">
+
+    <div class="page-header">
+        🎯 Interview Evaluation
+    </div>
+    <form asp-action="Create" method="post">
+        <input type="hidden" asp-for="Id" />
+    <!-- JOB + CANDIDATE -->
+    <div class="card-box">
+        <div class="section-title">Basic Details</div>
+
+        <div class="row">
+            <div class="col-md-4">
+                <label>Job</label>
+                   
+                        <select asp-for="JobId" class="form-control searchable"
+                                asp-items="@(new SelectList(ViewBag.JobList, "Id", "JobTitle"))">
+                            <option value="">-- Select Job --</option>
+                        </select>
+            </div>
+
+            <div class="col-md-4">
+                <label>Candidate</label>
+                <select asp-for="CandidateName"
+                        class="form-control searchable"
+                        asp-items="@(new SelectList(ViewBag.CandidateList, "Name", "Name"))">
+                    <option value="">-- Select Candidate --</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label>Experience Match</label>
+                <select asp-for="ExperienceMatch" class="form-control">
+                    <option value="0">-- Select --</option>
+                    <option>Excellent</option>
+                    <option>Good</option>
+                    <option>Average</option>
+                    <option>Poor</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- ASSESSMENT -->
+    <div class="card-box">
+        <div class="section-title">Assessment</div>
+
+        <div class="row">
+            <div class="col-md-4">
+                <label>Knowledge Type</label>
+                <select asp-for="KnowledgeType" class="form-control">
+                    <option value="0">-- Select --</option>
+                    <option>Technical</option>
+                    <option>Non-Technical</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label>Knowledge Level</label>
+                <select asp-for="KnowledgeLevel" class="form-control">
+                    <option value="0">-- Select --</option>
+                    <option>Excellent</option>
+                    <option>Good</option>
+                    <option>Average</option>
+                    <option>Poor</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label>Skill Fit</label>
+                <select asp-for="SkillFit" class="form-control">
+                    <option value="0">-- Select --</option>
+                    <option>Strong</option>
+                    <option>Moderate</option>
+                    <option>Weak</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row mt-2">
+            <div class="col-md-4">
+                <label>Cultural Fit</label>
+                <select asp-for="CulturalFit" class="form-control">
+                    <option value="0">-- Select --</option>
+                    <option>Excellent</option>
+                    <option>Good</option>
+                    <option>Average</option>
+                    <option>Poor</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label>Trade Test</label>
+                <select asp-for="TradeTestResult" class="form-control">
+                    <option value="0">-- Select --</option>
+                    <option>Pass</option>
+                    <option>Fail</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label>Final Decision</label>
+                <select asp-for="Recommended" class="form-control">
+                    <option value="0">-- Select --</option>
+                    <option>Selected</option>
+                    <option>Hold</option>
+                    <option>Rejected</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="mt-2">
+            <label>Remarks</label>
+            <textarea asp-for="Remarks" class="form-control"></textarea>
+        </div>
+    </div>
+
+    <!-- ROUNDS -->
+    <div class="card-box">
+        <div class="section-title">Interview Rounds</div>
+        <div id="roundContainer"></div>
+    </div>
+
+    <!-- BUTTON -->
+    <div class="mt-3">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </div>
+    </form>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+
+        $('.searchable').select2();
+
+        let isEditMode = false;
+        let isSubmitting = false;
+
+        function addRoundBlock(roundNo, r = null) {
+
+            let html = `
+            <div class="round-card" data-round="${roundNo}">
+                <h6 style="color:#4e73df;">Round ${roundNo}</h6>
+
+                <div class="row mt-2">
+
+                    <div class="col-md-3">
+                        <label>Interviewer</label>
+                        <input class="form-control interviewer"
+                               value="${r?.interviewerName ?? ''}" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label>Technical Score</label>
+                        <input type="number"
+                               class="form-control technical"
+                               value="${r?.technicalScore ?? ''}" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label>Communication Score</label>
+                        <input type="number"
+                               class="form-control communication"
+                               value="${r?.communicationScore ?? ''}" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label>Status</label>
+                        <select class="form-control status">
+                            <option value="">-- Select --</option>
+                            <option ${r?.roundStatus=='Pending'?'selected':''}>Pending</option>
+                            <option ${r?.roundStatus=='Selected'?'selected':''}>Selected</option>
+                            <option ${r?.roundStatus=='Rejected'?'selected':''}>Rejected</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="row mt-2">
+                    <div class="col-md-12">
+                        <label>Remarks</label>
+                        <input type="text"
+                               class="form-control remarks"
+                               value="${r?.remarks ?? ''}" />
+                    </div>
+                </div>
+
+            </div>`;
+
+            $('#roundContainer').append(html);
+        }
+
+
+        // ================= EDIT MODE =================
+        var existingRounds = @Html.Raw(Json.Serialize(ViewBag.Rounds ?? new List<object>()));
+
+        if (existingRounds && existingRounds.length > 0) {
+            isEditMode = true;
+            $('#roundContainer').empty();
+
+            existingRounds.forEach((r, i) => {
+                addRoundBlock(i + 1, r);
+            });
+        }
+
+
+        // ================= CREATE MODE =================
+        $('#JobId').on('change', function () {
+
+            if (isEditMode) return;
+
+            var jobId = $(this).val();
+
+            if (!jobId) {
+                $('#roundContainer').empty();
+                return;
+            }
+
+            $.get('/InterviewEvaluation/GetJobRounds',
+                { jobId: jobId },
+                function (roundCount) {
+
+                    $('#roundContainer').empty();
+
+                    for (let i = 1; i <= roundCount; i++) {
+                        addRoundBlock(i);
+                    }
+                });
+        });
+
+
+        // ================= SUBMIT =================
+        $('form').on('submit', function () {
+
+            if (isSubmitting) return false;
+            isSubmitting = true;
+
+            let index = 0;
+
+            $('#roundContainer .round-card').each(function () {
+
+                let interviewer = $(this).find('.interviewer').val();
+                let tech = $(this).find('.technical').val();
+                let comm = $(this).find('.communication').val();
+                let status = $(this).find('.status').val();
+                let remarks = $(this).find('.remarks').val();
+
+                // skip empty rows
+                if (!interviewer && !tech && !comm && !status && !remarks)
+                    return;
+
+                // remove previous names
+                $(this).find('input,select').removeAttr('name');
+
+                // remove old hidden round number
+                $(this).find('.round-number-hidden').remove();
+
+                // assign names
+                $(this).find('.interviewer')
+                    .attr('name', `Rounds[${index}].InterviewerName`);
+
+                $(this).find('.technical')
+                    .attr('name', `Rounds[${index}].TechnicalScore`);
+
+                $(this).find('.communication')
+                    .attr('name', `Rounds[${index}].CommunicationScore`);
+
+                $(this).find('.status')
+                    .attr('name', `Rounds[${index}].RoundStatus`);
+
+                $(this).find('.remarks')
+                    .attr('name', `Rounds[${index}].Remarks`);
+
+                // round number
+                $(this).append(
+                    `<input type="hidden"
+                        class="round-number-hidden"
+                        name="Rounds[${index}].RoundNumber"
+                        value="${index + 1}" />`
+                );
+
+                index++;
+            });
+
+        });
+
+    });
+</script>
+
+@* <script>
+    $(document).ready(function () {
+
+        $('.searchable').select2();
+
+        let isEditMode = false;
+        let isSubmitting = false;
+
+        function addRoundBlock(roundNo, r = null) {
+
+            let html = `
+            <div class="round-card" data-round="${roundNo}">
+                <h6 style="color:#4e73df;">Round ${roundNo}</h6>
+
+                <div class="row mt-2">
+
+                    <div class="col-md-3">
+                        <label>Interviewer</label>
+                        <input class="form-control interviewer"
+                               value="${r?.interviewerName ?? ''}" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label>Technical Score</label>
+                        <input type="number"
+                               class="form-control technical"
+                               value="${r?.technicalScore ?? ''}" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label>Communication Score</label>
+                        <input type="number"
+                               class="form-control communication"
+                               value="${r?.communicationScore ?? ''}" />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label>Status</label>
+                        <select class="form-control status">
+                            <option value="">-- Select --</option>
+                            <option ${r?.roundStatus=='Pending'?'selected':''}>Pending</option>
+                            <option ${r?.roundStatus=='Selected'?'selected':''}>Selected</option>
+                            <option ${r?.roundStatus=='Rejected'?'selected':''}>Rejected</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="row mt-2">
+                    <div class="col-md-12">
+                        <label>Remarks</label>
+                        <input type="text"
+                               class="form-control remarks"
+                               value="${r?.remarks ?? ''}" />
+                    </div>
+                </div>
+
+            </div>`;
+
+            $('#roundContainer').append(html);
+        }
+
+        // EDIT MODE
+        var existingRounds = @Html.Raw(Json.Serialize(ViewBag.Rounds ?? new List<object>()));
+
+        if (existingRounds && existingRounds.length > 0) {
+            isEditMode = true;
+            $('#roundContainer').empty();
+
+            existingRounds.forEach((r, i) => {
+                addRoundBlock(i + 1, r);
+            });
+        }
+
+        // CREATE MODE
+        $('#JobId').on('change', function () {
+
+            if (isEditMode) return;
+
+            var jobId = $(this).val();
+
+            if (!jobId) {
+                $('#roundContainer').empty();
+                return;
+            }
+
+            $.get('/InterviewEvaluation/GetJobRounds',
+                { jobId: jobId },
+                function (roundCount) {
+
+                    $('#roundContainer').empty();
+
+                    for (let i = 1; i <= roundCount; i++) {
+                        addRoundBlock(i);
+                    }
+                });
+        });
+
+        // SUBMIT
+        $('form').on('submit', function () {
+
+            if (isSubmitting) return false;
+            isSubmitting = true;
+
+            let index = 0;
+
+            $('#roundContainer .round-card').each(function () {
+
+                let interviewer = $(this).find('.interviewer').val();
+                let tech = $(this).find('.technical').val();
+                let comm = $(this).find('.communication').val();
+                let status = $(this).find('.status').val();
+                let remarks = $(this).find('.remarks').val();
+
+                // skip empty row
+                if (!interviewer && !tech && !comm && !status && !remarks)
+                    return;
+
+                // remove old names
+                $(this).find('input,select').removeAttr('name');
+
+                // assign names
+                $(this).find('.interviewer')
+                    .attr('name', `Rounds[${index}].InterviewerName`);
+
+                $(this).find('.technical')
+                    .attr('name', `Rounds[${index}].TechnicalScore`);
+
+                $(this).find('.communication')
+                    .attr('name', `Rounds[${index}].CommunicationScore`);
+
+                $(this).find('.status')
+                    .attr('name', `Rounds[${index}].RoundStatus`);
+
+                $(this).find('.remarks')
+                    .attr('name', `Rounds[${index}].Remarks`);
+
+                // ADD ROUND NUMBER (IMPORTANT FIX)
+                $(this).append(
+                    `<input type="hidden"
+                        name="Rounds[${index}].RoundNumber"
+                        value="${index + 1}" />`
+                );
+
+                index++;
+            });
+
+        });
+
+    });
+</script>
+ *@

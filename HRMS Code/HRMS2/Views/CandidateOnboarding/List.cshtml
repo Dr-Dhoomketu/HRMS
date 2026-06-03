@@ -1,0 +1,555 @@
+﻿@model IEnumerable<HRMS2.Models.CandidateOnboarding>
+
+@{
+    ViewData["Title"] = "Candidate Onboarding List";
+}
+
+<link rel="stylesheet"
+      href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" />
+
+<link rel="stylesheet"
+      href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css" />
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet" />
+
+<style>
+
+    body {
+        background: #f4f6f9;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg,#4e73df,#224abe);
+        color: white;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 22px;
+        font-weight: 600;
+    }
+
+    .card-box {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    /* HEADER COLOR */
+
+    table.dataTable thead th {
+        background-color: #2f4f8f !important;
+        color: white !important;
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    table tbody td {
+        vertical-align: middle;
+    }
+
+    .badge-success {
+        background: #28a745;
+        color: white;
+        padding: 6px 10px;
+        border-radius: 10px;
+    }
+
+    .badge-warning {
+        background: #ffc107;
+        color: #2f4f8f;
+        padding: 6px 10px;
+        border-radius: 10px;
+    }
+
+    .badge-danger {
+        background: #dc3545;
+        color: white;
+        padding: 6px 10px;
+        border-radius: 10px;
+    }
+
+    .badge-info {
+        background: #17a2b8;
+        color: white;
+        padding: 6px 10px;
+        border-radius: 10px;
+    }
+
+    .dt-buttons .btn {
+        margin-right: 5px;
+    }
+
+    .table.table-bordered thead {
+        background-color: #2f4f8f !important;
+        color: white !important;
+    }
+</style>
+
+<div class="container mt-4">
+
+    <div class="page-header">
+        Candidate Onboarding List
+    </div>
+
+    <div class="card-box">
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["Success"]
+            </div>
+        }
+
+        <div class="table-responsive">
+
+            <table id="onboardingTable"
+                   class="table table-bordered">
+
+                <thead>
+
+                    <tr>
+
+                        <th>S.No</th>
+
+                        <th>Full Name</th>
+
+                        <th>Gender</th>
+
+                        <th>Experience</th>
+
+                        <th>Status</th>
+
+                        <th>Created Date</th>
+
+                        <th width="220">Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @{
+                        int i = 1;
+                    }
+
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+
+                            <td>@i</td>
+
+                            <td>@item.FullName</td>
+
+                            <td>@item.Gender</td>
+
+                            <td>@item.Experience</td>
+
+                            <td>
+
+                                @if (item.OfferStatus == "Accepted")
+                                {
+                                    <span class="badge-success">
+                                        Accepted
+                                    </span>
+                                }
+                                else if (item.OfferStatus == "Hold")
+                                {
+                                    <span class="badge-warning">
+                                        Hold
+                                    </span>
+                                }
+                                else if (item.OfferStatus == "Rejected")
+                                {
+                                    <span class="badge-danger">
+                                        Rejected
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge-info">
+                                        @item.OfferStatus
+                                    </span>
+                                }
+
+                            </td>
+
+                            <td>
+                                @item.CreatedDate.ToString("dd MMM yyyy")
+                            </td>
+
+                            <td>
+                                <a asp-action="Create"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-warning btn-sm">
+                                    Edit
+                                </a>
+
+                                
+
+                                <a asp-action="Delete"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-danger btn-sm"
+                                   onclick="return confirm('Are you sure you want to delete this record?')">
+                                    Delete
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        i++;
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- JQUERY -->
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+
+<!-- DATATABLE -->
+
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+<!-- EXPORT BUTTONS -->
+
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+
+<script>
+
+    $(document).ready(function () {
+
+        $('#onboardingTable').DataTable({
+
+            paging: true,
+
+            searching: true,
+
+            ordering: true,
+
+            scrollX: true,
+
+            responsive: true,
+
+            pageLength: 10,
+
+            dom: 'Bfrtip',
+
+            buttons: [
+
+                {
+                    extend: 'excelHtml5',
+                    text: 'Export Excel',
+                    className: 'btn btn-success'
+                },
+
+                {
+                    extend: 'print',
+                    text: 'Print',
+                    className: 'btn btn-primary'
+                }
+
+            ]
+
+        });
+
+    });
+
+</script>
+
+
+@* @model IEnumerable<HRMS2.Models.CandidateOnboarding>
+
+@{
+    ViewData["Title"] = "Candidate Onboarding List";
+}
+
+<link rel="stylesheet"
+      href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" />
+
+<link rel="stylesheet"
+      href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css" />
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet" />
+
+<style>
+
+    body {
+        background: #f4f6f9;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg,#4e73df,#224abe);
+        color: white;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 22px;
+        font-weight: 600;
+    }
+
+    .card-box {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+    }
+
+    table.dataTable thead th {
+        background: #4e73df !important;
+        color: white !important;
+    }
+
+    .badge-success {
+        background: #28a745;
+        color: white;
+        padding: 6px 10px;
+        border-radius: 10px;
+    }
+
+    .badge-warning {
+        background: #ffc107;
+        color: black;
+        padding: 6px 10px;
+        border-radius: 10px;
+    }
+
+    .badge-danger {
+        background: #dc3545;
+        color: white;
+        padding: 6px 10px;
+        border-radius: 10px;
+    }
+
+    .badge-info {
+        background: #17a2b8;
+        color: white;
+        padding: 6px 10px;
+        border-radius: 10px;
+    }
+
+</style>
+
+<div class="container mt-4">
+
+    <div class="page-header">
+        Candidate Onboarding List
+    </div>
+
+    <div class="card-box">
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["Success"]
+            </div>
+        }
+
+        <div class="table-responsive">
+
+            <table id="onboardingTable"
+                   class="table table-bordered table-hover">
+
+                <thead>
+
+                    <tr>
+
+                        <th>S.No</th>
+
+                        <th>Full Name</th>
+
+                        <th>Gender</th>
+
+                        <th>Experience</th>
+                       
+
+                        <th>Status</th>
+
+                        <th>Created Date</th>
+
+                        <th width="180">Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    @{
+                        int i = 1;
+                    }
+
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+
+                            <td>@i</td>
+
+                            <td>@item.FullName</td>
+
+                            <td>@item.Gender</td>
+
+                            <td>@item.Experience</td>
+
+
+                            <td>
+
+                                @if (item.OfferStatus == "Accepted")
+                                {
+                                    <span class="badge-success">
+                                        Accepted
+                                    </span>
+                                }
+                                else if (item.OfferStatus == "Hold")
+                                {
+                                    <span class="badge-warning">
+                                        Hold
+                                    </span>
+                                }
+                                else if (item.OfferStatus == "Rejected")
+                                {
+                                    <span class="badge-danger">
+                                        Rejected
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge-info">
+                                        @item.OfferStatus
+                                    </span>
+                                }
+
+                            </td>
+
+                            <td>
+                                @item.CreatedDate.ToString("dd MMM yyyy")
+                            </td>
+
+                            <td>
+
+                                <a asp-action="Edit"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-warning btn-sm">
+                                    Edit
+                                </a>
+
+                                <a asp-action="Details"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-info btn-sm">
+                                    View
+                                </a>
+
+                                <a asp-action="Delete"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-danger btn-sm"
+                                   onclick="return confirm('Are you sure?')">
+                                    Delete
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        i++;
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- JQUERY -->
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+
+<!-- DATATABLE -->
+
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+<!-- EXPORT BUTTONS -->
+
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+
+<script>
+
+    $(document).ready(function () {
+
+        $('#onboardingTable').DataTable({
+
+            "paging": true,
+
+            "searching": true,
+
+            "ordering": true,
+
+            "scrollX": true,
+
+            "pageLength": 10,
+
+            dom: 'Bfrtip',
+
+            buttons: [
+
+                {
+                    extend: 'excelHtml5',
+                    text: 'Export Excel',
+                    className: 'btn btn-success'
+                },
+
+                {
+                    extend: 'print',
+                    text: 'Print',
+                    className: 'btn btn-primary'
+                }
+
+            ]
+
+        });
+
+    });
+
+</script> *@

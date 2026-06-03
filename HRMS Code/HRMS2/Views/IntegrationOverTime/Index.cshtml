@@ -1,0 +1,222 @@
+﻿@model IEnumerable<HRMS2.Models.IntegrationOverTime>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<style>
+    /* ===== MODAL FIX (GatePass style) ===== */
+    #otApproveModal .modal-body *::before,
+    #otApproveModal .modal-body *::after {
+        content: none !important;
+        display: none !important;
+    }
+
+    #otApproveModal .form-check {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        align-items: center;
+    }
+
+    #otApproveModal .modal-body * {
+        position: static !important;
+    }
+
+    #otApproveModal .form-check-input {
+        margin-top: 0.1rem !important;
+        margin-left: 2px;
+    }
+</style>
+
+<div class="page-container">
+
+    <div class="page-header">
+        <h2>OverTime Requests</h2>
+        @if (ViewBag.CanAdd)
+        {
+            <a asp-action="Upsert" class="btn-add">+ New Request</a>
+        }
+    </div>
+
+    <!-- Status Filter -->
+    <div class="filter-wrapper d-flex justify-content-end mb-2 gap-2">
+        <a href="?status=All" class="btn btn-outline-secondary btn-sm @(ViewBag.FilterStatus == "All" ? "active" : "")">All</a>
+        <a href="?status=Pending" class="btn btn-outline-warning btn-sm @(ViewBag.FilterStatus == "Pending" ? "active" : "")">Pending</a>
+        <a href="?status=Approved" class="btn btn-outline-success btn-sm @(ViewBag.FilterStatus == "Approved" ? "active" : "")">Approved</a>
+        <a href="?status=Rejected" class="btn btn-outline-danger btn-sm @(ViewBag.FilterStatus == "Rejected" ? "active" : "")">Rejected</a>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="custom-table dataTableEnable">
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Half</th>
+                    <th>Full</th>
+                    <th>Purpose</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            @item.Employee?.FirstName @item.Employee?.LastName <br />
+                            <small>@item.EmployeeId</small>
+                        </td>
+                        <td>@item.FromDate.ToString("dd-MMM-yyyy")</td>
+                        <td>@item.ToDate.ToString("dd-MMM-yyyy")</td>
+                        <td>@item.HalfDay</td>
+                        <td>@item.FullDay</td>
+                        <td>@item.Purpose</td>
+
+                        <td class="@(item.Status == "Approved" ? "status-active" : item.Status == "Rejected" ? "status-inactive" : "status-pending")">
+                            @item.Status
+                        </td>
+
+                        <td class="table-actions">
+                            @if (item.Status == "Pending")
+                            {
+                                if (ViewBag.CanEdit)
+                                {
+                                    <a asp-action="Upsert" asp-route-id="@item.Id"><i data-feather="edit"></i></a>
+                                }
+                                if (ViewBag.CanDelete)
+                                {
+                                    <a onclick="deleteOverTime(@item.Id)"><i data-feather="trash-2"></i></a>
+                                }
+                                if (item.CanApprove)
+                                {
+                                    <button class="btn btn-sm btn-primary"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#otApproveModal"
+                                            data-id="@item.Id"
+                                            data-name="@($"{item.Employee?.FirstName} {item.Employee?.LastName}")">
+                                        Approve / Reject
+                                    </button>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted">No Actions</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Modals {
+    <div class="modal fade" id="otApproveModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form id="otApproveForm">
+                    <div class="modal-header">
+                        <h5>OverTime Approval</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <input type="hidden" id="OTId" />
+                        <p><b>Employee:</b> <span id="OTEmp"></span></p>
+
+                        <div class="mb-2">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="status" value="Approved" id="otApprove">
+                                <label class="form-check-label" for="otApprove">Approve</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="status" value="Rejected" id="otReject">
+                                <label class="form-check-label" for="otReject">Reject</label>
+                            </div>
+                        </div>
+
+                        <textarea id="OTRemarks" class="form-control mt-2" placeholder="Remarks"></textarea>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success">Submit</button>
+                        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script>feather.replace();</script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        function deleteOverTime(id){
+            Swal.fire({
+                title:"Are you sure?",
+                text:"This request will be deleted permanently.",
+                icon:"warning",
+                showCancelButton:true,
+                confirmButtonText:"Yes, delete it!"
+            }).then((result)=>{
+                if(result.isConfirmed){
+                    $.ajax({
+                        url:'/OverTime/Delete/'+id,
+                        type:'POST',
+                        success:function(){ location.reload(); }
+                    });
+                }
+            });
+        }
+
+        const modal = document.getElementById("otApproveModal");
+        modal.addEventListener("show.bs.modal", function(e){
+            const btn = e.relatedTarget;
+            document.getElementById("OTId").value = btn.getAttribute("data-id");
+            document.getElementById("OTEmp").innerText = btn.getAttribute("data-name");
+
+            document.querySelectorAll('input[name="status"]').forEach(r=>r.checked=false);
+            document.getElementById("OTRemarks").value="";
+        });
+
+        document.getElementById("otApproveForm").addEventListener("submit", function(e){
+            e.preventDefault();
+
+            const id = document.getElementById("OTId").value;
+            const status = document.querySelector("input[name='status']:checked")?.value;
+            const remarks = document.getElementById("OTRemarks").value;
+
+            if(!status){
+                alert("Select Approve or Reject");
+                return;
+            }
+
+            fetch("/OverTime/ApproveReject",{
+                method:"POST",
+                headers:{ "Content-Type":"application/json" },
+                body: JSON.stringify({ id, status, remarks })
+            })
+            .then(r=>r.json())
+            .then(res=>{
+                alert(res.message);
+                if(res.success) location.reload();
+            });
+        });
+    </script>
+}

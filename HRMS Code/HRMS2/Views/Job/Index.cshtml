@@ -1,0 +1,54 @@
+﻿@model IEnumerable<JobListVM>
+
+@{
+	ViewData["Title"] = "Job Vacancy";
+}
+@if (TempData["SuccessMessage"] != null)
+{
+	<div class="alert alert-success alert-dismissible fade show" role="alert">
+		@TempData["SuccessMessage"]
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+	</div>
+}
+
+<div class="container-xxl">
+	<div class="page-header">
+		<h2 class="fw-bold">Job Vacancy</h2>
+		@if (ViewBag.CanAdd)
+		{
+			<a asp-action="Create" class="btn-add">+ Add Job Vacancy</a>
+		}
+	</div>
+	<div class="table-responsive">
+		<table class="dataTableEnable" style="width:100%">
+			<thead>
+				<tr>
+					<th>Job Code</th>
+					<th>Company</th>
+					<th>Location</th>
+					<th>Department</th>
+					<th>Desingnation</th>
+					<th>Number of Vacancy</th>
+					<th>Required By Date</th>
+					<th>Action</th>
+				</tr>
+			</thead>
+			<tbody>
+				@foreach (var item in Model)
+				{
+					<tr>
+						<td>@item.JobCode</td>
+						<td>@item.Company</td>
+						<td>@item.Location</td>
+						<td>@item.Department</td>
+						<td>@item.Designation</td>
+						<td>@item.NoOfVacancy</td>
+						<td>@item.RequiredDate</td>
+						<td>Action</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+
+</div>

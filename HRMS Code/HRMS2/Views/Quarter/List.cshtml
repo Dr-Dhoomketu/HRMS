@@ -1,0 +1,109 @@
+﻿@model IEnumerable<HRMS2.Models.KRAPeriod>
+
+@{
+    ViewData["Title"] = "KRA Period";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="page-container">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <h2>KRA Period Master</h2>
+
+        <a asp-action="Index" class="btn-add">
+            + Add KRA Period
+        </a>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-wrapper">
+        <table class="custom-table dataTableEnable">
+
+            <thead>
+                <tr>
+                    <th>Year</th>
+                    <th>Period</th>
+                    <th>Company</th>
+                    <th>Location</th>
+                    <th>Period start Date</th>
+                    <th>Period End Date</th>
+                    <th>Status</th>
+                   @*  <th>File</th> *@
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Year</td>
+                        <td>@item.PeriodTitle</td>
+                        <td>@item.Company?.CompanyName</td>
+                        <td>@item.Location?.LocationName</td>
+
+                        <td>@item.PeriodStartDate?.ToString("dd-MM-yyyy")</td>
+                        <td>@item.PeriodEndDate?.ToString("dd-MM-yyyy")</td>
+
+                        <td class="@(item.Status ? "status-active" : "status-inactive")">
+                            @(item.Status ? "Active" : "Inactive")
+                        </td>
+
+                        <!-- FILE DOWNLOAD -->
+                       @*  <td>
+                            @if (!string.IsNullOrEmpty(item.FilePath))
+                            {
+                                <a href="@Url.Content(item.FilePath)" target="_blank">
+                                    View
+                                </a>
+                            }
+                            else
+                            {
+                                <span>-</span>
+                            }
+                        </td> *@
+
+                        <!-- ACTIONS -->
+                        <td class="table-actions">
+                            <a asp-action="Index"
+                               asp-route-id="@item.Id"
+                               title="Edit">
+                                <i data-feather="edit"></i>
+                            </a>
+
+                            
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    feather.replace();
+
+    $(document).ready(function () {
+        if ($('.dataTableEnable').length && $.fn.DataTable) {
+            $('.dataTableEnable').DataTable();
+        }
+    });
+
+   
+</script>
+
+@Html.AntiForgeryToken()

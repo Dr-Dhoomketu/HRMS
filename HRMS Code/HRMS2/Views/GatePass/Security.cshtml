@@ -1,0 +1,127 @@
+﻿<table id="gatePassTable" class="table table-bordered">
+	<thead>
+		<tr>
+			<th>Code</th>
+			<th>Employee Code</th>
+			<th>Name</th>
+			<th>Department</th>
+			<th>Start Time</th>
+			<th>End Time</th>
+			<th>Action</th>
+		</tr>
+	</thead>
+</table>
+@section Scripts {
+	<script>
+        $(document).ready(function () {
+
+            var table = $('#gatePassTable').DataTable({
+                ajax: {
+                    url: '/GatePass/GetData',
+                    type: 'GET'
+                },
+                columns: [
+                    { data: 'gatePassNo' },
+                    { data: 'employeeCode' },
+                    { data: 'employeeName' },
+                    { data: 'departmentName' },
+                    {
+                        data: 'startTime',
+                        render: function (data) {
+                            return data ? formatTime(data) : '-';
+                        }
+                    },
+                    {
+                        data: null,
+                        render: function (data, type, row) {
+
+                            if (row.status === "Started" && row.startTime) {
+                                return `<span class="running-timer" data-start="${row.startTime}">00:00:00</span>`;
+                            }
+
+                            if (row.endTime) {
+                                return formatTime(row.endTime);
+                            }
+
+                            return '-';
+                        }
+                    },
+                    {
+                        data: 'id',
+                        render: function (data, type, row) {
+
+                            if (row.status === "Approved") {
+                                return `<button class="btn btn-success start-btn" data-id="${data}">Start</button>`;
+                            }
+
+                            if (row.status === "Started") {
+                                return `<button class="btn btn-danger stop-btn" data-id="${data}">Stop</button>`;
+                            }
+
+                            return `<span class="badge bg-secondary">Expired</span>`;
+                        }
+                    }
+                ]
+            });
+
+            // START BUTTON
+            $('#gatePassTable').on('click', '.start-btn', function () {
+                var id = $(this).data('id');
+
+                $(this).prop('disabled', true); // prevent double click
+
+                $.post('/GatePass/Start', { id: id }, function () {
+                    table.ajax.reload(null, false);
+                });
+            });
+
+            // STOP BUTTON
+            $('#gatePassTable').on('click', '.stop-btn', function () {
+                var id = $(this).data('id');
+
+                $(this).prop('disabled', true);
+
+                $.post('/GatePass/Stop', { id: id }, function () {
+                    table.ajax.reload(null, false);
+                });
+            });
+
+            // 🔥 GLOBAL TIMER (runs every second)
+            setInterval(function () {
+
+                $('.running-timer').each(function () {
+
+                    let el = $(this);
+                    let startTime = new Date(el.data('start'));
+
+                    if (isNaN(startTime)) return; // safety check
+
+                    let now = new Date();
+                    let diff = now - startTime;
+
+                    let runningTime = new Date(startTime.getTime() + diff);
+
+                    let hrs = String(runningTime.getHours()).padStart(2, '0');
+                    let mins = String(runningTime.getMinutes()).padStart(2, '0');
+                    let secs = String(runningTime.getSeconds()).padStart(2, '0');
+
+                    el.text(`${hrs}:${mins}:${secs}`);
+                });
+
+            }, 1000);
+
+            // helper function for formatting time
+            function formatTime(dateString) {
+                let date = new Date(dateString);
+                if (isNaN(date)) return dateString;
+
+                let hrs = String(date.getHours()).padStart(2, '0');
+                let mins = String(date.getMinutes()).padStart(2, '0');
+                let secs = String(date.getSeconds()).padStart(2, '0');
+
+                return `${hrs}:${mins}:${secs}`;
+            }
+
+        });
+	</script>
+}

@@ -1,0 +1,36 @@
+﻿@model SkillMaster
+<title>Skill Master</title>
+<div class="container">
+	<h2 class="fw-bold mb-4">Skill Master</h2>
+	<form asp-action="Upsert" method="post">
+		@if (Model != null && Model.Id != 0)
+		{
+			<input asp-for="Id" hidden readonly />
+		}
+		<div class="row row-cols-md-2 row-cols-sm-1">
+			<div class="col mb-3">
+				<label class="form-label" asp-for="Name"></label><span class="text-danger">*</span>
+				<input class="form-control" asp-for="Name" />
+				<span class="text-danger" asp-validation-for="Name"></span>
+			</div>
+			<div class="col mb-3">
+				<label class="form-label" asp-for="SkillType"></label>
+				<select class="form-select" asp-for="SkillType" asp-items="ViewBag.SkillTypes">
+					<option selected value="">Select Skill Type</option>
+				</select>
+				<span class="text-danger" asp-validation-for="SkillType"></span>
+			</div>
+			<div class="col-md-12 mb-3">
+				<label class="form-label" asp-for="Description"></label>
+				<textarea class="form-control" asp-for="Description" rows="3"></textarea>
+				<span class="text-danger" asp-validation-for="Description"></span>
+			</div>
+			<div class="col-md-12 mb-3 d-flex justify-content-between">
+				<a asp-action="Index" class="btn btn-secondary">Back</a>
+				<button type="submit" class="btn btn-primary">Save</button>
+			</div>
+		</div>
+	</form>
+</div>
+
+<partial name="_ValidationScriptsPartial" />

@@ -1,0 +1,73 @@
+﻿@model HRMS2.Models.EmployeeBankDetails
+<partial name="_EmployeeStepper"
+		 model="new EmployeeStepperViewModel
+   {
+	   Step = 7,
+	   EmployeeId = Model.EmployeeId
+   }" />
+<div class="container">
+	<form asp-action="SaveBankDetails" method="post">
+		<div class="row row-cols-md-2 row-cols-1">
+			<h4 class="col-md-12">Bank Details</h4>
+			<hr class="col-md-12" />
+			<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+			<input asp-for="Id" hidden readonly />
+			<input asp-for="EmployeeId" hidden readonly />
+			<div class="col mb-3">
+				<label asp-for="AccountNumber" class="form-label"></label><span class="text-danger">*</span>
+				<input asp-for="AccountNumber" class="form-control" placeholder="Enter Account Number" />
+				<span asp-validation-for="AccountNumber" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="BankName" class="form-label"></label><span class="text-danger">*</span>
+				<input asp-for="BankName" class="form-control" placeholder="Enter Bank Name" />
+				<span asp-validation-for="BankName" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="BranchName" class="form-label"></label>
+				<input asp-for="BranchName" class="form-control" placeholder="Enter Branch Name" />
+				<span asp-validation-for="BranchName" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="BankCodeType" class="form-label"></label><span class="text-danger">*</span>
+				<select asp-for="BankCodeType" class="form-select" required asp-items="ViewBag.BankCode">
+					<option selected disabled value="">Select Bank Code Type</option>
+				</select>
+				<span asp-validation-for="BankCodeType" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="BankCode" class="form-label"></label><span class="text-danger">*</span>
+				<input asp-for="BankCode" class="form-control" placeholder="Enter Bank Code" />
+				<span asp-validation-for="BankCode" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="ESICNumber" class="form-label"></label>
+				<input asp-for="ESICNumber" class="form-control" placeholder="Enter ESIC Number" />
+				<span asp-validation-for="ESICNumber" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="UANNumber" class="form-label"></label>
+				<input asp-for="UANNumber" class="form-control" placeholder="Enter UAN Number" />
+				<span asp-validation-for="UANNumber" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="PFNumber" class="form-label"></label>
+				<input asp-for="PFNumber" class="form-control" placeholder="Enter PF Number" />
+				<span asp-validation-for="PFNumber" class="text-danger"></span>
+			</div>
+			<div class="col-md-12 d-flex justify-content-between mb-3">
+				<div>
+					<a asp-action="RelativeDetails" asp-route-employeeId="@Model.EmployeeId" class="btn btn-secondary">Back</a>
+					<a asp-action="Index" class="btn btn-secondary">Back to List</a>
+				</div>
+				<input type="submit" value="Save & Next" class="btn btn-primary" />
+			</div>
+		</div>
+	</form>
+</div>
+
+@section Scripts {
+	@{
+		await Html.RenderPartialAsync("_ValidationScriptsPartial");
+	}
+}

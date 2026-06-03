@@ -1,0 +1,294 @@
+﻿@{
+    ViewData["Title"] = "Salary Register";
+    var table = ViewBag.SalaryData as IEnumerable<dynamic>;
+}
+
+<div class="container-fluid mt-4">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-primary">
+            <i class="bi bi-cash-stack"></i> Salary Register
+        </h3>
+    </div>
+
+    <!-- FILTER CARD -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+
+            <form method="get" asp-action="Index">
+                <div class="row g-3">
+
+                    <!-- Month -->
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">Month</label>
+                        <select name="month" class="form-select" required>
+                            <option value="">Select</option>
+                            @for (int m = 1; m <= 12; m++)
+                            {
+                                <option value="@m" selected="@(ViewBag.Month == m)">
+                                    @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <!-- Year -->
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">Year</label>
+                        <select name="year" class="form-select" required>
+                            <option value="">Select</option>
+                            @for (int y = DateTime.Now.Year - 2; y <= DateTime.Now.Year + 1; y++)
+                            {
+                                <option value="@y" selected="@(ViewBag.Year == y)">
+                                    @y
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <!-- Company -->
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">Company</label>
+                        <select name="companyId" class="form-select" required>
+                            <option value="">Select Company</option>
+                            @foreach (var c in ViewBag.Companies)
+                            {
+                                <option value="@c.CompanyId"
+                                        selected="@(ViewBag.CompanyId == c.CompanyId)">
+                                    @c.CompanyName
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <!-- Location -->
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">Location</label>
+                        <select name="locationId" class="form-select" required>
+                            <option value="">Select Location</option>
+                            @foreach (var l in ViewBag.Locations)
+                            {
+                                <option value="@l.LocationId"
+                                        selected="@(ViewBag.LocationId == l.LocationId)">
+                                    @l.LocationName
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i> View
+                        </button>
+                    </div>
+
+                    <div class="col-md-2 d-flex align-items-end">
+                        @* @if (table != null && table.Any())
+                        {
+                            <a asp-action="ExportSalaryRegister"
+                               asp-route-month="@ViewBag.Month"
+                               asp-route-year="@ViewBag.Year"
+                               asp-route-companyId="@ViewBag.CompanyId"
+                               asp-route-locationId="@ViewBag.LocationId"
+                               class="btn btn-success w-100">
+                                <i class="bi bi-file-earmark-excel"></i> Export
+                            </a>
+                        } *@
+                        <a asp-action="ExportSalaryRegister"
+                           asp-route-month="@ViewBag.Month"
+                           asp-route-year="@ViewBag.Year"
+                           asp-route-companyId="@ViewBag.CompanyId"
+                           asp-route-locationId="@ViewBag.LocationId"
+                           class="btn btn-success w-100">
+                            <i class="bi bi-file-earmark-excel"></i> Export
+                        </a>
+                    </div>
+
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+
+    <!-- RESULT TABLE -->
+    @if (table != null && table.Any())
+    {
+        var first = table.First();
+        var props = first.GetType().GetProperties();
+
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+
+                <div class="table-responsive" style="max-height:70vh">
+
+                    <table class="table table-hover table-bordered align-middle">
+
+                        <thead class="table-dark text-center">
+                            <tr>
+                                @foreach (var p in props)
+                                {
+                                    <th>@p.Name</th>
+                                }
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var row in table)
+                            {
+                                <tr>
+                                    @foreach (var p in props)
+                                    {
+                                        <td>@p.GetValue(row)</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+        </div>
+    }
+    else if (ViewBag.SalaryData != null)
+    {
+        <div class="alert alert-warning shadow-sm">
+            <i class="bi bi-exclamation-triangle"></i>
+            No data found for selected filters.
+        </div>
+    }
+
+</div>
+
+
+
+@* @{
+    ViewData["Title"] = "Salary Register";
+    var table = ViewBag.SalaryData as System.Data.DataTable;
+}
+
+<div class="container-fluid mt-3">
+
+    <h4 class="mb-3">Salary Register</h4>
+
+    <!-- ================= FILTER (GET) ================= -->
+    <form method="get" action="/SalaryRegister/Index">
+        <div class="row g-3 mb-3">
+            <div class="col-md-2">
+                <label>Month</label>
+                <select name="month" class="form-control" required>
+                    <option value="">--Select--</option>
+                    @for (int m = 1; m <= 12; m++)
+                    {
+                        <option value="@m" selected="@(ViewBag.Month == m)">
+                            @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label>Year</label>
+                <select name="year" class="form-control" required>
+                    <option value="">--Select--</option>
+                    @for (int y = DateTime.Now.Year - 2; y <= DateTime.Now.Year + 1; y++)
+                    {
+                        <option value="@y" selected="@(ViewBag.Year == y)">@y</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label>Company</label>
+                <select name="companyId" class="form-control" required>
+                    <option value="">-- All Companies --</option>
+                    @foreach (System.Data.DataRow r in ViewBag.Companies.Rows)
+                    {
+                        <option value="@r["CompanyID"]"
+                                selected="@(ViewBag.CompanyId?.ToString() == r["CompanyID"].ToString())">
+                            @r["CompanyName"]
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <label>Location</label>
+                <select name="locationId" class="form-control" required>
+                    <option value="">-- All Locations --</option>
+                    @foreach (System.Data.DataRow r in ViewBag.Locations.Rows)
+                    {
+                        <option value="@r["LocationID"]"
+                                selected="@(ViewBag.LocationId?.ToString() == r["LocationID"].ToString())">
+                            @r["LocationName"]
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    View Report
+                </button>
+            </div>
+            <div class="col-md-2">
+                @if (table != null && table.Rows.Count > 0)
+                {
+                    <a href="@Url.Action(
+        "ExportSalaryRegister",
+        "SalaryRegister",
+        new {
+            month = ViewBag.Month,
+            year = ViewBag.Year,
+            companyId = ViewBag.CompanyId,
+            locationId = ViewBag.LocationId
+        })"
+                       class="btn btn-success mb-2">
+                        Export All to Excel
+                    </a>
+                }
+
+
+            </div>
+        </div>
+    </form>
+
+    <!-- ================= RESULT ================= -->
+    @if (table != null && table.Rows.Count > 0)
+    {
+        <div class="table-responsive" style="max-height:70vh">
+            <table class="table table-bordered table-sm table-striped">
+                <thead class="table-white">
+                    <tr>
+                        @foreach (System.Data.DataColumn col in table.Columns)
+                        {
+                            <th>@col.ColumnName</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (System.Data.DataRow row in table.Rows)
+                    {
+                        <tr>
+                            @foreach (var cell in row.ItemArray)
+                            {
+                                <td>@cell</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else if (ViewBag.SalaryData != null)
+    {
+        <div class="alert alert-warning">
+            No data found.
+        </div>
+    }
+</div>
+ *@

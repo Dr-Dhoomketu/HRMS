@@ -1,0 +1,162 @@
+﻿@* @model IEnumerable<HRMS2.Models.ApplicationLicense>
+@{
+    ViewData["Title"] = "Application License List";
+}
+
+<h2>Application License List</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+<div class="mb-3 text-end">
+    <a asp-action="Create" class="btn btn-success">+ Create New License</a>
+</div>
+
+<table class="custom-table dataTableEnable">
+    <thead style="background-color:#1C75BC; color:white;">
+        <tr>
+            <th>Corporate Code</th>
+            <th>License Code</th>
+            
+            <th>Number Of License </th>
+            <th>Issue Date</th>
+            <th>Expiry Date</th>
+            <th>Annual Renewal Date</th>
+           
+            
+            <th>Is Active</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Any())
+        {
+            foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.CorporateCode</td>
+                    <td>@item.LicenseCode</td>
+                   
+                    <td>@item.NumberOfLicenseDays</td>
+                    <td>@item.IssueDate.ToString("dd-MM-yyyy")</td>
+                    <td>@item.ExpiryDate.ToString("dd-MM-yyyy")</td>
+                    <td>@item.AnnualRenewalDate.ToString("dd-MM-yyyy")</td>
+                   
+                  
+                    <td>
+                        @if (item.IsActive)
+                        {
+                            <span class="badge bg-success">Active</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Inactive</span>
+                        }
+                    </td>
+                     <td>
+                        <a asp-action="Edit" asp-route-id="@item.LicenseID" class="btn btn-sm btn-primary">Edit</a>
+
+                        <form asp-action="Delete" asp-route-id="@item.LicenseID" method="post" style="display:inline-block">
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure to delete this license?');">Delete</button>
+                        </form>
+                    </td> 
+                </tr>
+            }
+        }
+        else
+        {
+            <tr><td colspan="7" class="text-center text-muted">No records found</td></tr>
+        }
+    </tbody>
+</table>
+ *@
+
+
+@model IEnumerable<HRMS2.Models.ApplicationLicense>
+
+@{
+    ViewData["Title"] = "Application License List";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="page-container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <h2>Application License List</h2>
+        <a asp-action="Create" class="btn-add">+ Create New License</a>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+        <table class="custom-table dataTableEnable">
+            <thead>
+                <tr>
+                    <th>Corporate Code</th>
+                    <th>License Code</th>
+                    <th>Number Of License</th>
+                    <th>Number Of Company</th>
+                    <th>Issue Date</th>
+                    <th>Expiry Date</th>
+                    <th>Annual Renewal Date</th>
+                    <th>Is Active</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.CorporateCode</td>
+                            <td>@item.LicenseCode</td>
+                            <td>@item.NumberOfLicenseDays</td>
+                            <td>@item.No_Of_Company</td>
+                            <td>@item.IssueDate.ToString("dd-MMM-yyyy")</td>
+                            <td>@item.ExpiryDate.ToString("dd-MMM-yyyy")</td>
+                            <td>@item.AnnualRenewalDate.ToString("dd-MMM-yyyy")</td>
+
+                            <td class="@(item.IsActive ? "status-active" : "status-inactive")">
+                                @(item.IsActive ? "Active" : "Inactive")
+                            </td>
+                            <td>
+                                <a asp-action="Edit" asp-route-id="@item.LicenseID" class="btn btn-sm btn-primary">Edit</a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">No records found</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>

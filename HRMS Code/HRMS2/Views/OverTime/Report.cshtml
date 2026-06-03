@@ -1,0 +1,78 @@
+﻿@model IEnumerable<OvertimeReportVM>
+@{
+	ViewData["Title"] = "Overtime Report";
+}
+@if (TempData["SuccessMessage"] != null)
+{
+	<div class="alert alert-success alert-dismissible fade show" role="alert">
+		@TempData["SuccessMessage"]
+		<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+	</div>
+}
+
+<div class="container-xxl">
+	<div class="page-header">
+		<h2 class="fw-bold">Overtime Report</h2>
+		<a asp-action="ExportOTReport" class="btn btn-primary">Export Report</a>
+	</div>
+	<div class="table-responsive">
+		<table class="dataTableEnable table-bordered table-striped" style="width:100%">
+			<thead class="table-dark">
+				<tr>
+					<th>Employee Code</th>
+					<th>Name</th>
+					<th>Company</th>
+					<th>Location</th>
+					<th>Department</th>
+					<th>Designation</th>
+					<th>Date</th>
+					<th>Shift</th>
+					<th>Shift Hours</th>
+					<th>Worked Hours</th>
+					<th>OT Hours</th>
+					<th>Applied OT Hours</th>
+					<th>OT Rate</th>
+					<th>OT Amount</th>
+					<th>Status</th>
+					<th>Remarks</th>
+				</tr>
+			</thead>
+			<tbody>
+				@foreach (var item in Model)
+				{
+					<tr>
+						<td>@item.EmployeeCode</td>
+						<td>@item.EmployeeName</td>
+						<td>@item.Company</td>
+						<td>@item.Location</td>
+						<td>@item.Department</td>
+						<td>@item.Designation</td>
+						<td>@item.Date</td>
+						<td>@item.Shift</td>
+						<td>@item.ShiftHours</td>
+						<td>@item.WorkingHours</td>
+						<td>@item.OvertimeHours</td>
+						<td>@item.AppliedOvertimeHours</td>
+						<td>@item.OTRate</td>
+						<td>@item.OTAmount</td>
+						<td>
+							@if (item.Status == "Approved")
+							{
+								<span class="badge bg-success">Approved</span>
+							}
+							else if (item.Status == "Pending")
+							{
+								<span class="badge bg-warning">Pending</span>
+							}
+							else
+							{
+								<span class="badge bg-danger">Rejected</span>
+							}
+						</td>
+						<td>@item.Remarks</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+</div>

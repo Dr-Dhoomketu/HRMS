@@ -1,0 +1,159 @@
+﻿@model EmployeeQualifications
+<partial name="_EmployeeStepper"
+		 model="new EmployeeStepperViewModel
+   {
+	   Step = 4,
+	   EmployeeId = ViewBag.EmployeeId
+   }" />
+<div class="container">
+	<form asp-action="SaveQualificationDetails" enctype="multipart/form-data" method="post">
+		<div class="row row-cols-md-2 row-cols-1">
+			<h4 class="col-md-12">Qualification Details</h4>
+			<hr class="col-md-12" />
+			@if (Model != null && Model.Id != 0)
+			{
+				<input asp-for="Id" hidden readonly />
+			}
+			<input asp-for="EmployeeId" value="@ViewBag.EmployeeId" hidden />
+			<input asp-for="CertificatePath" hidden readonly />
+			<div class="col mb-3">
+				<label asp-for="Name" class="form-label"></label><span class="text-danger">*</span>
+				<input asp-for="Name" class="form-control" placeholder="Enter Qualification Name (eg. 10th, 12th)" />
+				<span asp-validation-for="Name" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="Institute" class="form-label"></label><span class="text-danger">*</span>
+				<input asp-for="Institute" class="form-control" placeholder="Enter University / Institute Name" />
+				<span asp-validation-for="Institute" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="From" class="form-label"></label><span class="text-danger">*</span>
+				<input asp-for="From" class="form-control only-numbers" min="1900" max="2100" placeholder="YYYY" />
+				<span asp-validation-for="From" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="To" class="form-label"></label><span class="text-danger">*</span>
+				<input asp-for="To" class="form-control only-numbers" min="1900" max="2100" placeholder="YYYY" />
+				<span asp-validation-for="To" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="Grade" class="form-label"></label>
+				<input asp-for="Grade" class="form-control only-decimals" type="number" placeholder="Enter Percentage / CGPA" />
+				<span asp-validation-for="Grade" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="CertificatePath" class="form-label"></label>
+				<input name="file_input" class="form-control" type="file" />
+				<span asp-validation-for="CertificatePath" class="text-danger"></span>
+			</div>
+			@if (Model != null && Model.Id != 0)
+			{
+				<div class="col-md-12 mb-3 text-end">
+					<a asp-action="QualificationDetails" asp-route-employeeId="@ViewBag.EmployeeId" class="btn btn-secondary me-2">Clear</a>
+					<input type="submit" value="Update" class="btn btn-primary" />
+				</div>
+			}
+			else
+			{
+				<div class="col-md-12 mb-3 text-end">
+					<input type="submit" value="Save" class="btn btn-primary" />
+				</div>
+			}
+		</div>
+	</form>
+	<div class="table-responsive">
+		<table class="table table-bordered table-striped">
+			<thead>
+				<tr>
+					<th>Qualification Name</th>
+					<th>University/Institute</th>
+					<th>From</th>
+					<th>To</th>
+					<th>Grades</th>
+					<th>Certificate / Marksheet</th>
+					<th>Action</th>
+				</tr>
+			</thead>
+			<tbody id="qualificationTableBody">
+				@foreach (var qualification in ViewBag.Data)
+				{
+					<tr>
+						<td>@qualification.Name</td>
+						<td>@qualification.Institute</td>
+						<td>@qualification.From</td>
+						<td>@qualification.To</td>
+						<td>@qualification.Grade</td>
+						<td>
+							@if (!string.IsNullOrEmpty(qualification.CertificatePath))
+							{
+								<button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#previewModal" data-src="@Url.Content($"~/{qualification.CertificatePath}")">
+									<i data-feather="eye" class="icon-eye"></i>
+								</button>
+							}
+							else
+							{
+								<span>No Certificate Uploaded</span>
+							}
+						</td>
+						<td>
+							<a asp-action="EditQualificationDetails" asp-route-id="@qualification.Id" class="btn btn-primary">
+								Edit
+							</a>
+							<a asp-action="DeleteQualicationDetails" asp-route-id="@qualification.Id" class="btn btn-danger">
+								Delete
+							</a>
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+
+	<div class="w-100 d-flex justify-content-between">
+		<div>
+			<a asp-action="EmergencyContactDetails" asp-route-employeeId="@ViewBag.EmployeeId" class="btn btn-secondary">Back</a>
+			<a asp-action="Index" class="btn btn-secondary">Back to List</a>
+		</div>
+		<a asp-action="ExperienceDetails" asp-route-employeeId="@ViewBag.EmployeeId" class="btn btn-primary">Next</a>
+	</div>
+</div>
+@section Modals {
+	<div class="modal fade" id="previewModal" tabindex="-1" aria-labelledby="previewModalLabel" aria-hidden="true">
+		<div class="modal-dialog modal-lg">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h1 class="modal-title fs-5" id="previewModalLabel">Document Preview</h1>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<div class="modal-body">
+					<div id="previewContainer" class="preview-container"></div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+				</div>
+			</div>
+		</div>
+	</div>
+}
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+	<script>
+		document.getElementById('previewModal').addEventListener('show.bs.modal', function (event) {
+			const button = event.relatedTarget;
+			const src = button.getAttribute('data-src').toLowerCase();
+			let html = "";
+			if (src.match(/\.(jpg|jpeg|png|gif)$/)) {
+				html = `<img src="${src}" class="img-fluid" />`;
+			}else{
+				html = `<iframe src="${src}" class="w-100" style="min-height:65vh" frameborder="0"></iframe>`;
+			}
+
+			$("#previewContainer").html(html);
+		});
+
+		// Optional: clear iframe on close
+		document.getElementById('previewModal').addEventListener('hidden.bs.modal', function () {
+			this.querySelector('#previewContainer').html = '';
+		});
+	</script>
+}

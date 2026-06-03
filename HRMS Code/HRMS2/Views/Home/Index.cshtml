@@ -1,0 +1,801 @@
+@model SelfDashboardVM
+@{
+    ViewData["Title"] = "Employee Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var punchIn  = ViewBag.PunchIn  as string ?? "--:--";
+    var punchOut = ViewBag.PunchOut as string ?? "--:--";
+    var totalHrs = ViewBag.TotalHours as string ?? "00:00:00";
+    var isPunchedIn  = punchIn  != "--:--";
+    var isPunchedOut = punchOut != "--:--";
+}
+@section Styles {
+<style>
+/* ── Employee Dashboard ── */
+.ed-card{background:rgba(255,255,255,0.75);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.9);border-radius:18px;box-shadow:0 8px 32px rgba(15,23,42,0.04);overflow:hidden;transition:box-shadow .25s,transform .25s;display:flex;flex-direction:column;}
+.ed-card:hover{box-shadow:0 12px 40px rgba(15,23,42,0.08);transform:translateY(-2px);}
+.ed-card > div:last-child { flex: 1; }
+.ed-hdr{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid #F8FAFC;}
+.ed-title{font-size:.875rem;font-weight:700;color:#111827;}
+.ed-link{font-size:.72rem;color:#3B82F6;text-decoration:none;font-weight:600;}
+.ed-link:hover{opacity:.75;text-decoration:none;}
+/* Profile */
+.ed-profile-top{background:linear-gradient(135deg,#1B2850 0%,#2D4A8A 60%,#3B82F6 100%);padding:20px;display:flex;align-items:center;gap:14px;position:relative;overflow:hidden;}
+.ed-profile-top::before{content:'';position:absolute;top:-40px;right:-40px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.06);}
+.ed-profile-top::after{content:'';position:absolute;bottom:-30px;right:60px;width:100px;height:100px;border-radius:50%;background:rgba(59,130,246,.15);}
+.ed-avatar{width:52px;height:52px;border-radius:50%;border:3px solid rgba(255,255,255,.3);background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.25rem;font-weight:800;color:#fff;flex-shrink:0;position:relative;z-index:1;}
+/* Punch */
+.ed-punch-ring{width:130px;height:130px;border-radius:50%;border:12px solid #F1F5F9;border-top-color:#3B82F6;margin:0 auto 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:border-top-color .4s;position:relative;}
+.ed-punch-ring.active{border-top-color:#22C55E;animation:ed-spin 3s linear infinite;}
+@@keyframes ed-spin{to{transform:rotate(360deg);}}
+.ed-punch-btn{width:100%;padding:12px;border:none;border-radius:10px;font-size:.875rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;position:relative;overflow:hidden;}
+.ed-punch-btn.in{background:linear-gradient(135deg,#3B82F6,#93C5FD);color:#fff;box-shadow:0 4px 16px rgba(59,130,246,.35);}
+.ed-punch-btn.out{background:linear-gradient(135deg,#EF4444,#F87171);color:#fff;box-shadow:0 4px 16px rgba(239,68,68,.3);}
+.ed-punch-btn.done{background:#F3F4F6;color:#9CA3AF;cursor:default;}
+.ed-punch-btn:not(.done):hover{filter:brightness(1.08);transform:translateY(-2px);}
+/* Hours stat */
+.ed-hours-card{background:rgba(255,255,255,0.75);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.9);border-radius:14px;padding:14px 16px;box-shadow:0 8px 32px rgba(15,23,42,0.04);transition:all .25s;cursor:pointer;}
+.ed-hours-card:hover{box-shadow:0 12px 40px rgba(15,23,42,0.08);transform:translateY(-2px);}
+/* Leave stat */
+.ed-leave-stat{text-align:center;padding:12px 8px;border-radius:10px;transition:all .2s;cursor:pointer;}
+.ed-leave-stat:hover{transform:translateY(-2px);}
+/* Team member */
+.ed-team-av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.875rem;font-weight:700;color:#fff;margin:0 auto 6px;transition:transform .2s;}
+.ed-team-av:hover{transform:scale(1.1);}
+/* Notif */
+.ed-notif-row{display:flex;align-items:flex-start;gap:10px;padding:10px 16px;border-bottom:1px solid #F9FAFB;transition:background .15s;cursor:pointer;}
+.ed-notif-row:hover{background:#FFFBF7;}
+/* Meeting */
+.ed-meet-row{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #F9FAFB;transition:background .15s;}
+.ed-meet-row:hover{background:#FFFBF7;}
+/* Mini cards */
+.ed-mini{background:rgba(255,255,255,0.75);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,0.9);border-radius:14px;padding:14px 16px;box-shadow:0 8px 32px rgba(15,23,42,0.04);display:flex;align-items:center;justify-content:space-between;transition:all .25s;}
+.ed-mini:hover{box-shadow:0 12px 40px rgba(15,23,42,0.08);transform:translateY(-2px);}
+/* Animations */
+@@keyframes ed-up{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.ed-anim{animation:ed-up .4s ease both;}
+.ed-a1{animation-delay:.04s;}.ed-a2{animation-delay:.08s;}.ed-a3{animation-delay:.12s;}
+.ed-a4{animation-delay:.16s;}.ed-a5{animation-delay:.20s;}.ed-a6{animation-delay:.24s;}
+.ed-a7{animation-delay:.28s;}.ed-a8{animation-delay:.32s;}.ed-a9{animation-delay:.36s;}
+/* Alert */
+.ed-alert{background:linear-gradient(135deg,#EFF6FF,#FFFBF7);border:1px solid #93C5FD;border-radius:10px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;font-size:.8125rem;color:#92400E;animation:ed-up .3s ease both;}
+
+/* ── Layout fixes (prevent overlapping on smaller screens) ── */
+.ed-row1,.ed-row2,.ed-row3,.ed-hours-grid{display:grid;gap:18px;margin-bottom:18px;}
+.ed-row1{grid-template-columns:1fr 1.3fr 1fr;}
+.ed-row2{grid-template-columns:260px 1fr;}
+.ed-row3{grid-template-columns:repeat(3, minmax(0, 1fr));align-items:start;margin-bottom:0;}
+.ed-hours-grid{grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px;}
+.ed-row1 > *,.ed-row2 > *,.ed-row3 > *,.ed-hours-grid > *{min-width:0;}
+
+@@media (max-width: 1400px){
+  .ed-row3{grid-template-columns:repeat(2, minmax(0, 1fr));}
+}
+@@media (max-width: 900px){
+  .ed-row3{grid-template-columns:1fr;}
+}
+@@media (max-width: 1200px){
+  .ed-row1{grid-template-columns:1fr; }
+  .ed-row2{grid-template-columns:1fr; }
+  .ed-hours-grid{grid-template-columns:repeat(2,1fr); }
+}
+@@media (max-width: 640px){
+  .ed-hours-grid{grid-template-columns:1fr; }
+}
+
+/* ── Geometric Background Elements ── */
+.geom-bg-wrapper { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.geom-wrapper { position: absolute; pointer-events: auto; }
+.geom-shape { opacity: 0.35; transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease, filter 0.4s ease; transform-origin: center; }
+.geom-wrapper:hover .geom-shape { transform: scale(1.4) rotate(15deg); opacity: 0.7; filter: drop-shadow(0 4px 12px rgba(59,130,246,0.3)); cursor: pointer; }
+
+.geom-circle { border-radius: 50%; border: 6px solid #3B82F6; width: 55px; height: 55px; }
+.geom-dot-grid { width: 80px; height: 80px; background-image: radial-gradient(#22C55E 3px, transparent 3px); background-size: 16px 16px; opacity: 0.4; }
+.geom-zigzag { width: 70px; height: 20px; background: linear-gradient(135deg, transparent, transparent 45%, #F59E0B, transparent 55%, transparent 100%), linear-gradient(45deg, transparent, transparent 45%, #F59E0B, transparent 55%, transparent 100%); background-size: 20px 20px; opacity: 0.4; }
+.geom-plus { width: 44px; height: 44px; position: relative; }
+.geom-plus::before, .geom-plus::after { content: ''; position: absolute; background: #8B5CF6; border-radius: 3px; }
+.geom-plus::before { top: 18px; left: 0; width: 44px; height: 8px; }
+.geom-plus::after { top: 0; left: 18px; width: 8px; height: 44px; }
+.geom-triangle { width: 0; height: 0; border-left: 25px solid transparent; border-right: 25px solid transparent; border-bottom: 45px solid #EF4444; opacity: 0.3; }
+
+/* Animations */
+@@keyframes float1 { 0% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-25px) rotate(15deg); } 100% { transform: translateY(0px) rotate(0deg); } }
+@@keyframes float2 { 0% { transform: translateY(0px) translateX(0px) rotate(0deg); } 50% { transform: translateY(20px) translateX(20px) rotate(-15deg); } 100% { transform: translateY(0px) translateX(0px) rotate(0deg); } }
+.geom-anim-1 { animation: float1 9s infinite ease-in-out; }
+.geom-anim-2 { animation: float2 11s infinite ease-in-out reverse; }
+.ed-row1, .ed-row2, .ed-row3 { position: relative; z-index: 1; }
+
+
+/* ── Attendance Calendar ── */
+.att-cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+.att-cal-day{
+  position:relative;border-radius:6px;height:26px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.65rem;font-weight:600;cursor:pointer;
+  border:1.5px solid transparent;
+  transition:transform .15s,box-shadow .15s,filter .15s;
+}
+.att-cal-day:hover{transform:scale(1.15);box-shadow:0 3px 10px rgba(0,0,0,.15);z-index:10;filter:brightness(1.05);}
+.att-cal-day.today{border-color:#3B82F6 !important;box-shadow:0 0 0 2px rgba(59,130,246,.25);}
+.att-cal-tip{
+  position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);
+  background:#1B2850;color:#fff;font-size:.58rem;font-weight:600;
+  padding:3px 7px;border-radius:5px;white-space:nowrap;pointer-events:none;
+  opacity:0;transition:opacity .12s;z-index:99;
+}
+.att-cal-tip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:3px solid transparent;border-top-color:#1B2850;}
+.att-cal-day:hover .att-cal-tip{opacity:1;}
+</style>
+}
+
+<!-- Breadcrumb -->
+<nav class="shr-breadcrumb" style="position: relative; z-index: 1;">
+    <a href="/Home/Index"><i class="ti ti-home" style="font-size:.8rem"></i></a>
+    <span class="sep"><i class="ti ti-chevron-right"></i></span>
+    <a href="/Home/Index">Dashboard</a>
+    <span class="sep"><i class="ti ti-chevron-right"></i></span>
+    <span class="cur">Employee Dashboard</span>
+</nav>
+
+<!-- Background Geometric Elements -->
+<div class="geom-bg-wrapper">
+    <div class="geom-wrapper geom-anim-1" style="top: 15%; left: 5%;"><div class="geom-shape geom-circle"></div></div>
+    <div class="geom-wrapper geom-anim-2" style="top: 10%; right: 10%;"><div class="geom-shape geom-dot-grid"></div></div>
+    <div class="geom-wrapper geom-anim-1" style="bottom: 20%; left: 10%; animation-delay: 2s;"><div class="geom-shape geom-zigzag"></div></div>
+    <div class="geom-wrapper geom-anim-2" style="bottom: 15%; right: 15%; animation-delay: 1s;"><div class="geom-shape geom-plus"></div></div>
+    <div class="geom-wrapper geom-anim-1" style="top: 40%; right: 5%; animation-delay: 3s;"><div class="geom-shape geom-circle" style="width: 35px; height: 35px; border-width: 4px; border-color: #22C55E;"></div></div>
+    <div class="geom-wrapper geom-anim-2" style="top: 45%; left: 8%;"><div class="geom-shape geom-triangle"></div></div>
+    <div class="geom-wrapper geom-anim-1" style="top: 70%; right: 40%; animation-delay: 4s;"><div class="geom-shape geom-zigzag" style="opacity: 0.25;"></div></div>
+    <div class="geom-wrapper geom-anim-2" style="bottom: 5%; left: 45%; animation-delay: 1.5s;"><div class="geom-shape geom-dot-grid" style="background-image: radial-gradient(#3B82F6 3px, transparent 3px);"></div></div>
+    <div class="geom-wrapper geom-anim-1" style="top: 25%; left: 50%;"><div class="geom-shape geom-plus" style="opacity: 0.2;"></div></div>
+</div>
+
+<!-- Alert -->
+@if (Model.Notifications.Any())
+{
+    <div class="ed-alert">
+        <span><i class="ti ti-info-circle" style="margin-right:6px;color:#3B82F6;"></i>Your Leave Request on "<strong>@Model.Notifications.First().StartDate.ToString("dd MMM yyyy")</strong>" has been <strong>@Model.Notifications.First().Status</strong>!!!</span>
+        <button onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;color:#92400E;font-size:1rem;padding:0;line-height:1;">×</button>
+    </div>
+}
+
+<!-- ROW 1: Profile + Leave Details + Leave Summary -->
+<div class="ed-row1">
+
+    <!-- Profile Card -->
+    <div class="ed-card ed-anim ed-a1">
+        <div class="ed-profile-top">
+            <div class="ed-avatar">@(User.Identity?.Name?.Length > 0 ? User.Identity.Name[0].ToString().ToUpper() : "U")</div>
+            <div style="position:relative;z-index:1;">
+                <div style="color:#fff;font-size:1rem;font-weight:700;letter-spacing:-.2px;">@User.Identity?.Name</div>
+                <div style="color:rgba(255,255,255,.65);font-size:.72rem;margin-top:2px;">Employee · HRMS</div>
+            </div>
+        </div>
+        <div style="padding:14px 18px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:.8rem;">
+                <div style="width:28px;height:28px;border-radius:7px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="ti ti-phone" style="color:#3B82F6;font-size:.85rem;"></i></div>
+                <span style="color:#6B7280;flex:1;">Phone</span>
+                <span style="color:#111827;font-weight:500;">+1 324 3453 545</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:.8rem;">
+                <div style="width:28px;height:28px;border-radius:7px;background:#EFF6FF;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="ti ti-mail" style="color:#1B2850;font-size:.85rem;"></i></div>
+                <span style="color:#6B7280;flex:1;">Email</span>
+                <span style="color:#111827;font-weight:500;font-size:.72rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px;">@(User.Identity?.Name?.ToLower() + "@company.com")</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:.8rem;">
+                <div style="width:28px;height:28px;border-radius:7px;background:#F0FDF4;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="ti ti-building" style="color:#22C55E;font-size:.85rem;"></i></div>
+                <span style="color:#6B7280;flex:1;">Report Office</span>
+                <span style="color:#111827;font-weight:500;">HR Manager</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:.8rem;">
+                <div style="width:28px;height:28px;border-radius:7px;background:#F5F3FF;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="ti ti-calendar" style="color:#8B5CF6;font-size:.85rem;"></i></div>
+                <span style="color:#6B7280;flex:1;">Joined on</span>
+                <span style="color:#111827;font-weight:500;">@DateTime.Now.ToString("dd MMM yyyy")</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leave Details with Donut -->
+    <div class="ed-card ed-anim ed-a2">
+        <div class="ed-hdr">
+            <span class="ed-title">Leave Details</span>
+            <span style="font-size:.68rem;color:#9CA3AF;background:#F8FAFC;padding:3px 8px;border-radius:6px;">@DateTime.Now.Year</span>
+        </div>
+        <div style="padding:16px 18px;display:flex;align-items:center;gap:20px;">
+            <div id="leaveDonutEmp" style="min-width:130px;flex-shrink:0;"></div>
+            <div style="flex:1;">
+                @{
+                    var leaveSummary = Model.LeaveSummary ?? new List<LeaveSummaryVM>();
+                    var leaveColors = new[]{"#3B82F6","#1B2850","#22C55E","#EF4444","#8B5CF6"};
+                    int lci = 0;
+                }
+                @foreach (var lv in leaveSummary.Take(5))
+                {
+                    var lc = leaveColors[lci % leaveColors.Length]; lci++;
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;">
+                        <span style="font-size:.78rem;color:#374151;display:flex;align-items:center;gap:6px;font-weight:500;"><span style="width:8px;height:8px;border-radius:50%;background:@lc;display:inline-block;flex-shrink:0;"></span>@lv.LeaveTypeName</span>
+                        <span style="font-size:.78rem;font-weight:700;color:#111827;">@lv.Count</span>
+                    </div>
+                }
+                @if (!leaveSummary.Any())
+                {
+                    <div style="font-size:.78rem;color:#9CA3AF;text-align:center;padding:10px 0;">No leave data</div>
+                }
+                <div style="margin-top:10px;padding:8px 12px;background:#F0FDF4;border-radius:8px;font-size:.72rem;color:#16A34A;font-weight:600;display:flex;align-items:center;gap:5px;">
+                    <i class="ti ti-trending-up"></i> Better than 85% of Employees
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leave Summary Stats -->
+    <div class="ed-card ed-anim ed-a3">
+        <div class="ed-hdr">
+            <span class="ed-title">Leave Summary</span>
+            <span style="font-size:.68rem;color:#9CA3AF;background:#F8FAFC;padding:3px 8px;border-radius:6px;">@DateTime.Now.Year</span>
+        </div>
+        <div style="padding:14px 18px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+                <div class="ed-leave-stat" style="background:#EFF6FF;">
+                    <div style="font-size:1.5rem;font-weight:800;color:#3B82F6;" data-counter="@((int)(Model.ApprovedLeaves + Model.PendingLeaves + Model.RejectedLeaves))">@(Model.ApprovedLeaves + Model.PendingLeaves + Model.RejectedLeaves)</div>
+                    <div style="font-size:.68rem;color:#6B7280;margin-top:2px;">Total Leaves</div>
+                </div>
+                <div class="ed-leave-stat" style="background:#F0FDF4;">
+                    <div style="font-size:1.5rem;font-weight:800;color:#22C55E;" data-counter="@((int)Model.ApprovedLeaves)">@Model.ApprovedLeaves</div>
+                    <div style="font-size:.68rem;color:#6B7280;margin-top:2px;">Taken</div>
+                </div>
+                <div class="ed-leave-stat" style="background:#FEF2F2;">
+                    <div style="font-size:1.5rem;font-weight:800;color:#EF4444;" data-counter="@((int)Model.AbsentDays)">@Model.AbsentDays</div>
+                    <div style="font-size:.68rem;color:#6B7280;margin-top:2px;">Absent</div>
+                </div>
+                <div class="ed-leave-stat" style="background:#FFFBEB;">
+                    <div style="font-size:1.5rem;font-weight:800;color:#F59E0B;" data-counter="@((int)Model.PendingLeaves)">@Model.PendingLeaves</div>
+                    <div style="font-size:.68rem;color:#6B7280;margin-top:2px;">Pending</div>
+                </div>
+                <div class="ed-leave-stat" style="background:#EFF6FF;">
+                    <div style="font-size:1.5rem;font-weight:800;color:#1B2850;" data-counter="@((int)Model.WorkedDays)">@Model.WorkedDays</div>
+                    <div style="font-size:.68rem;color:#6B7280;margin-top:2px;">WFH</div>
+                </div>
+                <div class="ed-leave-stat" style="background:#F5F3FF;">
+                    <div style="font-size:1.5rem;font-weight:800;color:#8B5CF6;" data-counter="@((int)Model.RejectedLeaves)">@Model.RejectedLeaves</div>
+                    <div style="font-size:.68rem;color:#6B7280;margin-top:2px;">LWP</div>
+                </div>
+            </div>
+            <a asp-controller="LeaveApply" asp-action="List" style="display:block;padding:11px;background:linear-gradient(135deg,#1B2850,#2D4A8A);color:#fff;border:none;border-radius:10px;font-size:.8125rem;font-weight:700;text-align:center;text-decoration:none;transition:all .2s;box-shadow:0 4px 12px rgba(27,40,80,.25);" onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform=''">
+                Apply New Leave
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- ROW 2: Attendance Punch + Hours Stats -->
+<div class="ed-row2">
+
+    <!-- Punch Card -->
+    <div class="ed-card ed-anim ed-a4">
+        <div class="ed-hdr">
+            <span class="ed-title">Attendance</span>
+            <span style="font-size:.68rem;color:#9CA3AF;">@DateTime.Now.ToString("hh:mm tt, dd MMM")</span>
+        </div>
+        <div style="padding:18px;text-align:center;">
+            <div class="ed-punch-ring @(isPunchedIn && !isPunchedOut ? "active" : "")" id="punchRing">
+                <span style="font-size:.6rem;color:#9CA3AF;text-transform:uppercase;letter-spacing:.05em;">Total Hours</span>
+                <span style="font-size:1rem;font-weight:800;color:#111827;margin-top:2px;" id="punchTimer">@totalHrs</span>
+            </div>
+            <div style="font-size:.72rem;margin-bottom:12px;">
+                @if (isPunchedIn) { <span style="color:#22C55E;font-weight:600;"><i class="ti ti-circle-check"></i> Punch In at @punchIn</span> }
+                else { <span style="color:#9CA3AF;font-weight:600;font-size:.85rem;" id="liveClockDisp">--:--:--</span> }
+            </div>
+            <div style="display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid #F8FAFC;border-bottom:1px solid #F8FAFC;margin-bottom:14px;">
+                <div style="text-align:center;flex:1;">
+                    <div style="font-size:.6rem;color:#9CA3AF;text-transform:uppercase;letter-spacing:.05em;">Punch In</div>
+                    <div style="font-size:.875rem;font-weight:700;color:#111827;margin-top:2px;" id="punchInDisp">@punchIn</div>
+                </div>
+                <div style="width:1px;background:#F1F5F9;"></div>
+                <div style="text-align:center;flex:1;">
+                    <div style="font-size:.6rem;color:#9CA3AF;text-transform:uppercase;letter-spacing:.05em;">Punch Out</div>
+                    <div style="font-size:.875rem;font-weight:700;color:#111827;margin-top:2px;" id="punchOutDisp">@punchOut</div>
+                </div>
+            </div>
+            @if (!isPunchedIn)
+            {
+                <button class="ed-punch-btn in" id="punchBtn" onclick="doPunchIn()">
+                    <i class="ti ti-login"></i> Punch In
+                </button>
+            }
+            else if (!isPunchedOut)
+            {
+                <button class="ed-punch-btn out" id="punchBtn" onclick="doPunchOut()">
+                    <i class="ti ti-logout"></i> Punch Out
+                </button>
+            }
+            else
+            {
+                <button class="ed-punch-btn done" disabled>
+                    <i class="ti ti-check"></i> Completed for Today
+                </button>
+            }
+        </div>
+    </div>
+
+    <!-- Hours Stats + Timeline -->
+    <div style="display: flex; flex-direction: column;">
+        <!-- Visualizer card: bar view (default) + compact calendar toggle -->
+        <div class="ed-card ed-anim ed-a6" style="padding:16px 18px; flex:1;">
+
+            <!-- Card header with toggle -->
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                <div style="display:flex;gap:3px;background:#F1F5F9;border-radius:8px;padding:3px;">
+                    <button id="btnBarView" onclick="switchAttView('bar')" style="padding:4px 12px;border-radius:6px;border:none;font-size:.72rem;font-weight:700;cursor:pointer;background:#fff;color:#1B2850;box-shadow:0 1px 3px rgba(0,0,0,.08);transition:all .15s;">Overview</button>
+                    <button id="btnCalView" onclick="switchAttView('cal')" style="padding:4px 12px;border-radius:6px;border:none;font-size:.72rem;font-weight:700;cursor:pointer;background:transparent;color:#9CA3AF;transition:all .15s;"><i class="ti ti-calendar" style="font-size:.72rem;"></i> Calendar</button>
+                </div>
+                <!-- Month nav — only visible in calendar view -->
+                <div id="attCalNav" style="display:none;align-items:center;gap:5px;">
+                    <button onclick="attCalPrev()" style="width:26px;height:26px;border-radius:6px;border:1px solid #E2E8F0;background:#F8FAFC;cursor:pointer;font-size:.75rem;color:#6B7280;">‹</button>
+                    <span id="attCalMonthLabel" style="font-size:.75rem;font-weight:700;color:#374151;min-width:72px;text-align:center;"></span>
+                    <button onclick="attCalNext()" style="width:26px;height:26px;border-radius:6px;border:1px solid #E2E8F0;background:#F8FAFC;cursor:pointer;font-size:.75rem;color:#6B7280;">›</button>
+                </div>
+            </div>
+
+            <!-- BAR VIEW (original visualizer) -->
+            <div id="attBarView">
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px;text-align:center;">
+                    <div>
+                        <div style="font-size:.65rem;color:#6B7280;display:flex;align-items:center;justify-content:center;gap:3px;margin-bottom:3px;"><span style="width:7px;height:7px;border-radius:50%;background:#22C55E;display:inline-block;"></span>Working</div>
+                        <div style="font-size:.875rem;font-weight:700;color:#111827;">@Model.WorkedDays days</div>
+                    </div>
+                    <div>
+                        <div style="font-size:.65rem;color:#6B7280;display:flex;align-items:center;justify-content:center;gap:3px;margin-bottom:3px;"><span style="width:7px;height:7px;border-radius:50%;background:#3B82F6;display:inline-block;"></span>Leave</div>
+                        <div style="font-size:.875rem;font-weight:700;color:#111827;">@Model.ApprovedLeaves days</div>
+                    </div>
+                    <div>
+                        <div style="font-size:.65rem;color:#6B7280;display:flex;align-items:center;justify-content:center;gap:3px;margin-bottom:3px;"><span style="width:7px;height:7px;border-radius:50%;background:#F59E0B;display:inline-block;"></span>Late</div>
+                        <div style="font-size:.875rem;font-weight:700;color:#111827;">@Model.LateDays days</div>
+                    </div>
+                    <div>
+                        <div style="font-size:.65rem;color:#6B7280;display:flex;align-items:center;justify-content:center;gap:3px;margin-bottom:3px;"><span style="width:7px;height:7px;border-radius:50%;background:#EF4444;display:inline-block;"></span>Absent</div>
+                        <div style="font-size:.875rem;font-weight:700;color:#111827;">@Model.AbsentDays days</div>
+                    </div>
+                </div>
+                <div style="height:10px;border-radius:5px;background:#F1F5F9;overflow:hidden;display:flex;gap:2px;">
+                    <div style="height:100%;width:@(Math.Min((double)Model.WorkedDays/26*100,100))%;background:#22C55E;border-radius:3px;transition:width 1.2s ease;"></div>
+                    <div style="height:100%;width:@(Math.Min((double)Model.ApprovedLeaves/26*100,100))%;background:#3B82F6;border-radius:3px;transition:width 1.2s ease;"></div>
+                    <div style="height:100%;width:@(Math.Min((double)Model.LateDays/26*100,100))%;background:#F59E0B;border-radius:3px;transition:width 1.2s ease;"></div>
+                    <div style="height:100%;width:@(Math.Min((double)Model.AbsentDays/26*100,100))%;background:#EF4444;border-radius:3px;transition:width 1.2s ease;"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:.65rem;color:#9CA3AF;">
+                    <span>Total Working hours: <strong style="color:#111827;">@Model.WorkedDays days</strong></span>
+                    <span>Grace Left: <strong style="color:#22C55E;">@Model.GraceLeft</strong></span>
+                    <span>Late Minutes: <strong style="color:#F59E0B;">@Model.LateMinutes min</strong></span>
+                </div>
+            </div>
+
+            <!-- CALENDAR VIEW (hidden by default) -->
+            <div id="attCalView" style="display:none;">
+                <!-- Legend pills -->
+                <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;">
+                    <span style="display:inline-flex;align-items:center;gap:3px;font-size:.6rem;font-weight:600;color:#15803D;background:#DCFCE7;padding:2px 8px;border-radius:20px;"><span style="width:6px;height:6px;border-radius:50%;background:#22C55E;display:inline-block;"></span>Working</span>
+                    <span style="display:inline-flex;align-items:center;gap:3px;font-size:.6rem;font-weight:600;color:#1D4ED8;background:#DBEAFE;padding:2px 8px;border-radius:20px;"><span style="width:6px;height:6px;border-radius:50%;background:#3B82F6;display:inline-block;"></span>WFH</span>
+                    <span style="display:inline-flex;align-items:center;gap:3px;font-size:.6rem;font-weight:600;color:#7C3AED;background:#EDE9FE;padding:2px 8px;border-radius:20px;"><span style="width:6px;height:6px;border-radius:50%;background:#8B5CF6;display:inline-block;"></span>Leave</span>
+                    <span style="display:inline-flex;align-items:center;gap:3px;font-size:.6rem;font-weight:600;color:#B45309;background:#FEF3C7;padding:2px 8px;border-radius:20px;"><span style="width:6px;height:6px;border-radius:50%;background:#F59E0B;display:inline-block;"></span>Late</span>
+                    <span style="display:inline-flex;align-items:center;gap:3px;font-size:.6rem;font-weight:600;color:#B91C1C;background:#FEE2E2;padding:2px 8px;border-radius:20px;"><span style="width:6px;height:6px;border-radius:50%;background:#EF4444;display:inline-block;"></span>Absent</span>
+                    <span style="display:inline-flex;align-items:center;gap:3px;font-size:.6rem;font-weight:600;color:#94A3B8;background:#F8FAFC;padding:2px 8px;border-radius:20px;border:1px solid #E2E8F0;"><span style="width:6px;height:6px;border-radius:50%;background:#CBD5E1;display:inline-block;"></span>Off</span>
+                </div>
+                <!-- Day labels -->
+                <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px;">
+                    @foreach(var dn in new[]{"Sun","Mon","Tue","Wed","Thu","Fri","Sat"})
+                    {<div style="text-align:center;font-size:.58rem;font-weight:700;color:#CBD5E1;padding:2px 0;letter-spacing:.03em;">@dn</div>}
+                </div>
+                <!-- Grid rendered by JS -->
+                <div id="attCalGrid" class="att-cal-grid"></div>
+                <!-- Selected day info bar -->
+                <div id="attCalInfo" style="display:none;margin-top:10px;padding:8px 12px;border-radius:10px;background:#F8FAFC;border:1px solid #E2E8F0;font-size:.72rem;color:#374151;display:flex;align-items:center;gap:8px;">
+                    <span id="attCalInfoDot" style="width:10px;height:10px;border-radius:50%;flex-shrink:0;"></span>
+                    <span id="attCalInfoText"></span>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ROW 3: Team Members + Celebration | Notifications | Right Panel -->
+<div style="display:grid;grid-template-columns:1fr 1fr 300px;gap:18px;align-items:start;margin-bottom:18px;">
+
+    <!-- Col 1: Team Members + Celebration stacked -->
+    <div style="display:flex;flex-direction:column;gap:14px;">
+    <div class="ed-card ed-anim ed-a7">
+        <div class="ed-hdr">
+            <span class="ed-title">Team Members</span>
+            <a asp-controller="Employees" asp-action="Index" class="ed-link">View All</a>
+        </div>
+        <div style="padding:10px 16px;">
+            @{
+                var teamColors = new[]{"linear-gradient(135deg,#3B82F6,#93C5FD)","linear-gradient(135deg,#1B2850,#2D4A8A)","linear-gradient(135deg,#22C55E,#86EFAC)","linear-gradient(135deg,#8B5CF6,#C4B5FD)","linear-gradient(135deg,#F59E0B,#FCD34D)","linear-gradient(135deg,#EF4444,#FCA5A5)"};
+                int tci = 0;
+            }
+            @foreach (var emp in Model.EmployeeStatuses.Take(6))
+            {
+                var tc = teamColors[tci % teamColors.Length]; tci++;
+                <div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #F9FAFB;">
+                    <div class="ed-team-av" style="background:@tc;width:34px;height:34px;font-size:.75rem;margin:0;flex-shrink:0;">@(emp.Name?.Length > 0 ? emp.Name[0].ToString().ToUpper() : "?")</div>
+                    <div style="flex:1;min-width:0;">
+                        <div style="font-size:.78rem;font-weight:600;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">@emp.Name</div>
+                        <div style="font-size:.65rem;color:#9CA3AF;">@emp.Status</div>
+                    </div>
+                    <div style="display:flex;gap:4px;">
+                        <button style="width:24px;height:24px;border-radius:6px;background:#F8FAFC;border:1px solid #F1F5F9;display:flex;align-items:center;justify-content:center;cursor:pointer;"><i class="ti ti-phone" style="font-size:.65rem;color:#6B7280;"></i></button>
+                        <button style="width:24px;height:24px;border-radius:6px;background:#F8FAFC;border:1px solid #F1F5F9;display:flex;align-items:center;justify-content:center;cursor:pointer;"><i class="ti ti-message" style="font-size:.65rem;color:#6B7280;"></i></button>
+                    </div>
+                </div>
+            }
+            @if (!Model.EmployeeStatuses.Any())
+            {
+                <div style="text-align:center;padding:20px;color:#9CA3AF;font-size:.8rem;">No team members</div>
+            }
+        </div>
+    </div>
+    <!-- Celebration -->
+    <div class="ed-card" style="overflow:hidden;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #F3F4F6;background:#FAFAFA;">
+            <div style="font-size:.82rem;font-weight:700;color:#111827;display:flex;align-items:center;gap:7px;"><span>🎉</span> Celebration</div>
+            <select style="background:#fff;border:1px solid #E5E7EB;border-radius:6px;padding:3px 22px 3px 8px;font-size:.72rem;color:#374151;outline:none;cursor:pointer;appearance:none;">
+                <option>Current Year</option><option>All</option>
+            </select>
+        </div>
+        <div style="padding:8px 12px;display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto;">
+            <label style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;border:1px solid #F3F4F6;background:#FAFAFA;cursor:pointer;" onmouseover="this.style.background='#EFF6FF'" onmouseout="this.style.background='#FAFAFA'">
+                <img src="https://ui-avatars.com/api/?name=Ratnesh+Bhardwaj&background=dbeafe&color=2563eb&bold=true" style="width:32px;height:32px;border-radius:50%;flex-shrink:0;" />
+                <div style="flex:1;min-width:0;"><div style="font-size:.75rem;font-weight:700;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">RATNESH BHARDWAJ</div><div style="font-size:.65rem;color:#6B7280;">🎂 Birthday</div></div>
+                <div style="font-size:.67rem;font-weight:600;color:#3B82F6;background:#EFF6FF;padding:2px 7px;border-radius:20px;flex-shrink:0;">Jun 02</div>
+            </label>
+            <label style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;border:1px solid #F3F4F6;background:#FAFAFA;cursor:pointer;" onmouseover="this.style.background='#EFF6FF'" onmouseout="this.style.background='#FAFAFA'">
+                <img src="https://ui-avatars.com/api/?name=Chitranjan+Kumar&background=dbeafe&color=2563eb&bold=true" style="width:32px;height:32px;border-radius:50%;flex-shrink:0;" />
+                <div style="flex:1;min-width:0;"><div style="font-size:.75rem;font-weight:700;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">CHITRANJAN KUMAR</div><div style="font-size:.65rem;color:#6B7280;">🎂 Birthday</div></div>
+                <div style="font-size:.67rem;font-weight:600;color:#3B82F6;background:#EFF6FF;padding:2px 7px;border-radius:20px;flex-shrink:0;">Jun 03</div>
+            </label>
+            <label style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;border:1px solid #F3F4F6;background:#FAFAFA;cursor:pointer;" onmouseover="this.style.background='#EFF6FF'" onmouseout="this.style.background='#FAFAFA'">
+                <img src="https://ui-avatars.com/api/?name=Harendra+Singh&background=dbeafe&color=2563eb&bold=true" style="width:32px;height:32px;border-radius:50%;flex-shrink:0;" />
+                <div style="flex:1;min-width:0;"><div style="font-size:.75rem;font-weight:700;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">HARENDRA SINGH</div><div style="font-size:.65rem;color:#6B7280;">🎂 Birthday</div></div>
+                <div style="font-size:.67rem;font-weight:600;color:#3B82F6;background:#EFF6FF;padding:2px 7px;border-radius:20px;flex-shrink:0;">Jun 02</div>
+            </label>
+        </div>
+        <div style="padding:10px 12px;border-top:1px solid #F3F4F6;background:#FAFAFA;">
+            <button style="width:100%;padding:9px;border:none;border-radius:8px;font-weight:600;font-size:.8rem;background:linear-gradient(135deg,#3B82F6,#2563EB);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;">
+                Send Wishes <i class="ti ti-send"></i>
+            </button>
+        </div>
+    </div>
+    </div><!-- end col 1 -->
+
+    <!-- Col 2: Notifications + Late Coming stacked -->
+    <div style="display:flex;flex-direction:column;gap:14px;">
+
+    <div class="ed-card ed-anim ed-a8">
+        <div class="ed-hdr">
+            <span class="ed-title">Notifications & Announcements</span>
+            <a href="#" class="ed-link">View All</a>
+        </div>
+        <div style="max-height:280px;overflow-y:auto;">
+            @if (Model.Announcements != null && Model.Announcements.Any())
+            {
+                foreach (var ann in Model.Announcements)
+                {
+                    <div class="ed-notif-row" style="background:#F8FAFC;border-left:3px solid #3B82F6;">
+                        <div style="width:34px;height:34px;border-radius:8px;background:#EFF6FF;color:#3B82F6;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;">
+                            <i class="ti ti-bell-ringing"></i>
+                        </div>
+                        <div style="flex:1;min-width:0;">
+                            <div style="font-size:.78rem;color:#111827;font-weight:700;line-height:1.2;">@ann.Title</div>
+                            <div style="font-size:.72rem;color:#4B5563;margin-top:3px;white-space:pre-wrap;">@ann.Description</div>
+                            <div style="font-size:.65rem;color:#9CA3AF;margin-top:4px;">@ann.PublishDate.ToString("dd MMM yyyy, hh:mm tt")</div>
+                        </div>
+                    </div>
+                }
+            }
+
+            @if (Model.Notifications != null && Model.Notifications.Any())
+            {
+                foreach (var n in Model.Notifications.Take(5))
+                {
+                    <div class="ed-notif-row">
+                        <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#93C5FD);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#fff;flex-shrink:0;">
+                            @(n.EmployeeName?.Length > 0 ? n.EmployeeName[0].ToString().ToUpper() : "N")
+                        </div>
+                        <div style="flex:1;min-width:0;">
+                            <div style="font-size:.78rem;color:#374151;line-height:1.4;"><strong>@n.EmployeeName</strong> — @n.LeaveType</div>
+                            <div style="font-size:.65rem;color:#9CA3AF;margin-top:2px;">@n.StartDate.ToString("dd MMM yyyy") · @n.Status</div>
+                        </div>
+                    </div>
+                }
+            }
+            @if ((Model.Notifications == null || !Model.Notifications.Any()) && (Model.Announcements == null || !Model.Announcements.Any()))
+            {
+                <div style="padding:32px;text-align:center;color:#9CA3AF;font-size:.8rem;"><i class="ti ti-bell-off" style="font-size:1.5rem;display:block;margin-bottom:6px;"></i>No notifications</div>
+            }
+        </div>
+    </div>
+
+    <!-- Late Coming -->
+    <div class="ed-card" style="overflow:hidden;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #F3F4F6;background:#FAFAFA;">
+            <div style="font-size:.8rem;font-weight:700;color:#111827;display:flex;align-items:center;gap:7px;">
+                <i class="ti ti-clock-off" style="color:#EF4444;font-size:1rem;"></i> Late Coming
+            </div>
+            <div style="background:#FEF2F2;border:1px solid #FECACA;color:#EF4444;width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;">
+                <i class="ti ti-calendar-event" style="font-size:.85rem;"></i>
+            </div>
+        </div>
+        <div style="display:flex;padding:14px 8px;">
+            <div style="flex:1;text-align:center;padding:10px 4px;border-radius:10px;background:#F9FAFB;border:1px solid #F3F4F6;margin:0 3px;">
+                <div style="font-size:1.5rem;font-weight:800;background:linear-gradient(135deg,#1E293B,#475569);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;">0</div>
+                <div style="font-size:.6rem;font-weight:600;color:#9CA3AF;margin-top:4px;text-transform:uppercase;letter-spacing:.04em;">Days</div>
+            </div>
+            <div style="flex:1;text-align:center;padding:10px 4px;border-radius:10px;background:#F9FAFB;border:1px solid #F3F4F6;margin:0 3px;">
+                <div style="font-size:1.5rem;font-weight:800;background:linear-gradient(135deg,#1E293B,#475569);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;">0</div>
+                <div style="font-size:.6rem;font-weight:600;color:#9CA3AF;margin-top:4px;text-transform:uppercase;letter-spacing:.04em;">Mins Late</div>
+            </div>
+            <div style="flex:1;text-align:center;padding:10px 4px;border-radius:10px;background:#F9FAFB;border:1px solid #F3F4F6;margin:0 3px;">
+                <div style="font-size:1.5rem;font-weight:800;background:linear-gradient(135deg,#1E293B,#475569);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;">0</div>
+                <div style="font-size:.6rem;font-weight:600;color:#9CA3AF;margin-top:4px;text-transform:uppercase;letter-spacing:.04em;">Grace Left</div>
+            </div>
+        </div>
+        <div style="padding:6px 14px 12px;display:flex;align-items:center;gap:6px;">
+            <span style="display:inline-flex;align-items:center;gap:4px;font-size:.65rem;font-weight:600;background:#FEF2F2;color:#EF4444;padding:2px 8px;border-radius:20px;"><i class="ti ti-info-circle" style="font-size:.72rem;"></i> This month</span>
+            <span style="font-size:.68rem;color:#9CA3AF;">Your late coming summary</span>
+        </div>
+    </div>
+
+    </div><!-- end col 2 -->
+
+    <!-- Right: Birthday + Policy + Holiday + Quick Requests -->
+    <div style="display:flex;flex-direction:column;gap:12px;" class="ed-anim ed-a9">
+        @if (Model.Celebrations.Any())
+        {
+            var cel = Model.Celebrations.First();
+            <div style="background:linear-gradient(135deg,#1B2850,#2D4A8A);border-radius:14px;padding:16px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 16px rgba(27,40,80,.2);transition:all .25s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
+                <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#93C5FD);display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:700;color:#fff;flex-shrink:0;">@(cel.EmployeeName?.Length > 0 ? cel.EmployeeName[0].ToString().ToUpper() : "?")</div>
+                <div style="flex:1;min-width:0;">
+                    <div style="font-size:.72rem;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.05em;">Team Birthday</div>
+                    <div style="font-size:.875rem;font-weight:700;color:#fff;margin-top:2px;">@cel.EmployeeName</div>
+                    <div style="font-size:.68rem;color:rgba(255,255,255,.5);">@cel.EventDate.ToString("dd MMM")</div>
+                </div>
+                <button style="padding:6px 12px;background:#3B82F6;color:#fff;border:none;border-radius:7px;font-size:.72rem;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .2s;" onmouseover="this.style.background='#2563EB'" onmouseout="this.style.background='#3B82F6'">Send Wishes</button>
+            </div>
+        }
+        <div class="ed-mini" style="background:linear-gradient(135deg,#F0FDF4,#ECFDF5);">
+            <div>
+                <div style="font-size:.72rem;color:#9CA3AF;text-transform:uppercase;letter-spacing:.05em;">Next Holiday</div>
+                <div style="font-size:.8rem;font-weight:600;color:#111827;margin-top:2px;">
+                    @if (Model.UpcomingHolidayDate != null) { @($"{Model.UpcomingHolidayName}, {Model.UpcomingHolidayDate.Value:dd MMM yyyy}") }
+                    else { <text>No upcoming holidays</text> }
+                </div>
+            </div>
+            <a asp-controller="Holiday" asp-action="Index" class="ed-link">View All</a>
+        </div>
+        <!-- Quick Requests -->
+        <div class="ed-card" style="padding:14px;">
+            <div style="font-size:.8rem;font-weight:700;color:#111827;margin-bottom:10px;">Quick Requests</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <a asp-controller="LeaveApply" asp-action="Index" style="text-decoration:none;background:#EFF6FF;border-radius:10px;padding:10px;text-align:center;transition:all .2s;border:1px solid #BFDBFE;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(59,130,246,.2)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+                    <i class="ti ti-calendar-off" style="font-size:1.2rem;color:#3B82F6;display:block;margin-bottom:3px;"></i>
+                    <div style="font-size:.68rem;font-weight:700;color:#3B82F6;">Leave</div>
+                </a>
+                <a asp-controller="OverTime" asp-action="Index" style="text-decoration:none;background:#F0FDF4;border-radius:10px;padding:10px;text-align:center;transition:all .2s;border:1px solid #BBF7D0;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(34,197,94,.2)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+                    <i class="ti ti-clock-hour-4" style="font-size:1.2rem;color:#22C55E;display:block;margin-bottom:3px;"></i>
+                    <div style="font-size:.68rem;font-weight:700;color:#22C55E;">Overtime</div>
+                </a>
+                <a asp-controller="OnDuty" asp-action="Index" style="text-decoration:none;background:#EFF6FF;border-radius:10px;padding:10px;text-align:center;transition:all .2s;border:1px solid #BFDBFE;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(27,40,80,.15)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+                    <i class="ti ti-briefcase" style="font-size:1.2rem;color:#1B2850;display:block;margin-bottom:3px;"></i>
+                    <div style="font-size:.68rem;font-weight:700;color:#1B2850;">On Duty</div>
+                </a>
+                <a asp-controller="Compensatory" asp-action="Index" style="text-decoration:none;background:#F5F3FF;border-radius:10px;padding:10px;text-align:center;transition:all .2s;border:1px solid #DDD6FE;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 4px 12px rgba(139,92,246,.2)'" onmouseout="this.style.transform='';this.style.boxShadow=''">
+                    <i class="ti ti-calendar-check" style="font-size:1.2rem;color:#8B5CF6;display:block;margin-bottom:3px;"></i>
+                    <div style="font-size:.68rem;font-weight:700;color:#8B5CF6;">Comp Off</div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/apexcharts@3.45.2/dist/apexcharts.min.js"></script>
+<script>
+// ── Leave Donut ────────────────────────────────────────────
+var empLeaveLabels = [@Html.Raw(string.Join(",", Model.LeaveSummary.Take(5).Select(x => $"'{x.LeaveTypeName}'")))];
+var empLeaveSeries = [@Html.Raw(string.Join(",", Model.LeaveSummary.Take(5).Select(x => x.Count)))];
+if (empLeaveLabels.length === 0) { empLeaveLabels = ['No Data']; empLeaveSeries = [1]; }
+
+new ApexCharts(document.getElementById('leaveDonutEmp'), {
+    chart: { type: 'donut', width: 130, height: 130, sparkline: { enabled: true }, animations: { enabled: true, easing: 'easeinout', speed: 1000 } },
+    series: empLeaveSeries,
+    labels: empLeaveLabels,
+    colors: ['#3B82F6','#1B2850','#22C55E','#EF4444','#8B5CF6'],
+    plotOptions: { pie: { donut: { size: '68%', labels: { show: true, total: { show: true, label: 'Total', fontSize: '10px', color: '#9CA3AF', formatter: function(w) { return w.globals.seriesTotals.reduce((a,b)=>a+b,0); } } } } } },
+    dataLabels: { enabled: false },
+    legend: { show: false },
+    stroke: { width: 2, colors: ['#fff'] },
+    tooltip: { theme: 'light', style: { fontFamily: 'Inter,sans-serif' } }
+}).render();
+
+// ── Punch In/Out ───────────────────────────────────────────
+var isPunchedIn = @(isPunchedIn ? "true" : "false");
+var isPunchedOut = @(isPunchedOut ? "true" : "false");
+var punchedInTime = null;
+var timerInterval = null;
+
+@if (isPunchedIn && !isPunchedOut)
+{
+    <text>
+    var parts = '@punchIn'.split(':');
+    if(parts.length>=2){
+        var now=new Date();
+        punchedInTime=new Date(now.getFullYear(),now.getMonth(),now.getDate(),parseInt(parts[0]),parseInt(parts[1]),0);
+        startTimer();
+    }
+    </text>
+}
+
+function startTimer(){
+    if(timerInterval)clearInterval(timerInterval);
+    timerInterval=setInterval(function(){
+        if(!punchedInTime)return;
+        var diff=Math.floor((new Date()-punchedInTime)/1000);
+        var h=Math.floor(diff/3600).toString().padStart(2,'0');
+        var m=Math.floor((diff%3600)/60).toString().padStart(2,'0');
+        var s=(diff%60).toString().padStart(2,'0');
+        var el=document.getElementById('punchTimer');
+        if(el)el.textContent=h+':'+m+':'+s;
+    },1000);
+}
+
+// Live clock for when not punched in
+(function liveClock(){
+    function tick(){
+        var el=document.getElementById('liveClockDisp');
+        if(!el)return;
+        var now=new Date();
+        var h=now.getHours().toString().padStart(2,'0');
+        var m=now.getMinutes().toString().padStart(2,'0');
+        var s=now.getSeconds().toString().padStart(2,'0');
+        el.textContent=h+':'+m+':'+s;
+    }
+    tick();
+    setInterval(tick,1000);
+})();
+
+function getToken(){
+    var t=document.querySelector('input[name="__RequestVerificationToken"]');
+    return t?t.value:'';
+}
+
+function showToast(msg,type){
+    if(typeof Swal!=='undefined'){
+        Swal.fire({toast:true,position:'top-end',icon:type,title:msg,showConfirmButton:false,timer:2500,timerProgressBar:true});
+    }
+}
+
+function doPunchIn(){
+    var btn=document.getElementById('punchBtn');
+    if(btn)btn.disabled=true;
+    fetch('/Home/PunchIn',{method:'POST',headers:{'RequestVerificationToken':getToken()}})
+    .then(r=>r.json()).then(d=>{
+        if(d.success){
+            document.getElementById('punchInDisp').textContent=d.time;
+            document.getElementById('punchRing').classList.add('active');
+            punchedInTime=new Date();
+            startTimer();
+            if(btn){btn.className='ed-punch-btn out';btn.innerHTML='<i class="ti ti-logout"></i> Punch Out';btn.onclick=doPunchOut;btn.disabled=false;}
+            showToast('Punched in at '+d.time,'success');
+        }else{
+            showToast(d.message||'Error','error');
+            if(btn)btn.disabled=false;
+        }
+    }).catch(()=>{if(btn)btn.disabled=false;});
+}
+
+function doPunchOut(){
+    var btn=document.getElementById('punchBtn');
+    if(btn)btn.disabled=true;
+    fetch('/Home/PunchOut',{method:'POST',headers:{'RequestVerificationToken':getToken()}})
+    .then(r=>r.json()).then(d=>{
+        if(d.success){
+            document.getElementById('punchOutDisp').textContent=d.time;
+            document.getElementById('punchRing').classList.remove('active');
+            if(timerInterval)clearInterval(timerInterval);
+            var el=document.getElementById('punchTimer');
+            if(el)el.textContent=d.totalHours+':00';
+            if(btn){btn.className='ed-punch-btn done';btn.innerHTML='<i class="ti ti-check"></i> Completed for Today';btn.disabled=true;btn.onclick=null;}
+            showToast('Punched out at '+d.time,'success');
+        }else{
+            showToast(d.message||'Error','error');
+            if(btn)btn.disabled=false;
+        }
+    }).catch(()=>{if(btn)btn.disabled=false;});
+}
+
+// ── Attendance View Toggle ───────────────────────────────────
+function switchAttView(view) {
+    var barView = document.getElementById('attBarView');
+    var calView = document.getElementById('attCalView');
+    var calNav  = document.getElementById('attCalNav');
+    var btnBar  = document.getElementById('btnBarView');
+    var btnCal  = document.getElementById('btnCalView');
+    if (view === 'cal') {
+        barView.style.display = 'none';
+        calView.style.display = 'block';
+        calNav.style.display  = 'flex';
+        btnBar.style.background = 'transparent'; btnBar.style.color = '#9CA3AF'; btnBar.style.boxShadow = 'none';
+        btnCal.style.background = '#fff'; btnCal.style.color = '#1B2850'; btnCal.style.boxShadow = '0 1px 3px rgba(0,0,0,.08)';
+        attCalRender();
+    } else {
+        barView.style.display = 'block';
+        calView.style.display = 'none';
+        calNav.style.display  = 'none';
+        btnBar.style.background = '#fff'; btnBar.style.color = '#1B2850'; btnBar.style.boxShadow = '0 1px 3px rgba(0,0,0,.08)';
+        btnCal.style.background = 'transparent'; btnCal.style.color = '#9CA3AF'; btnCal.style.boxShadow = 'none';
+    }
+}
+
+// ── Attendance Calendar ──────────────────────────────────────
+var attCalDate = new Date();
+// Attendance data from server: map of "YYYY-MM-DD" -> status
+var attCalData = {
+    @if (Model.AttendanceCalendar != null) {
+        foreach (var kv in Model.AttendanceCalendar) {
+            <text>"@kv.Key": "@kv.Value",</text>
+        }
+    }
+};
+var monthNames = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+function attCalRender() {
+    var grid = document.getElementById('attCalGrid');
+    var label = document.getElementById('attCalMonthLabel');
+    if (!grid) return;
+    var y = attCalDate.getFullYear(), m = attCalDate.getMonth();
+    label.textContent = monthNames[m] + ' ' + y;
+    var firstDay = new Date(y, m, 1).getDay();
+    var daysInMonth = new Date(y, m+1, 0).getDate();
+    var today = new Date();
+    var html = '';
+    for (var i = 0; i < firstDay; i++) html += '<div></div>';
+    for (var d = 1; d <= daysInMonth; d++) {
+        var dateStr = y + '-' + String(m+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+        var status = attCalData[dateStr] || '';
+        var isToday = (d === today.getDate() && m === today.getMonth() && y === today.getFullYear());
+        var bg='#F1F5F9',fg='#94A3B8',border='transparent',lbl='';
+        if(status==='Working')  {bg='#DCFCE7';fg='#15803D';border='#86EFAC';lbl='Working';}
+        else if(status==='WFH') {bg='#DBEAFE';fg='#1D4ED8';border='#93C5FD';lbl='WFH';}
+        else if(status==='Leave') {bg='#EDE9FE';fg='#7C3AED';border='#C4B5FD';lbl='Leave';}
+        else if(status==='Late')  {bg='#FEF3C7';fg='#B45309';border='#FCD34D';lbl='Late';}
+        else if(status==='Absent'){bg='#FEE2E2';fg='#B91C1C';border='#FCA5A5';lbl='Absent';}
+        else if(status==='Holiday'){bg='#F0FDF4';fg='#16A34A';border='#BBF7D0';lbl='Holiday';}
+        else if(status==='Weekend'){bg='#F8FAFC';fg='#CBD5E1';border='transparent';lbl='Weekend';}
+        var todayRing = isToday ? 'box-shadow:0 0 0 2px #3B82F6,0 0 0 4px rgba(59,130,246,.15);font-weight:800;' : '';
+        var tipText = dateStr + (lbl ? ' \u2014 ' + lbl : ' \u2014 No data');
+        html += '<div class="att-cal-day' + (isToday?' today':'') + '" '
+            + 'style="background:'+bg+';color:'+fg+';border-color:'+border+';'+todayRing+'" '
+            + 'onclick="attCalSelect(\''+dateStr+'\',\''+(lbl||'No data')+'\',\''+fg+'\')">'
+            + d
+            + '<div class="att-cal-tip">'+tipText+'</div>'
+            + '</div>';
+    }
+    grid.innerHTML = html;
+    var info = document.getElementById('attCalInfo');
+    if (info) info.style.display = 'none';
+}
+function attCalSelect(dateStr, label, color) {
+    var info = document.getElementById('attCalInfo');
+    var dot  = document.getElementById('attCalInfoDot');
+    var text = document.getElementById('attCalInfoText');
+    if (!info) return;
+    dot.style.background = color;
+    text.textContent = dateStr + ' — ' + label;
+    info.style.display = 'flex';
+    // highlight selected
+    document.querySelectorAll('.att-cal-day').forEach(function(el){ el.style.outline=''; });
+}
+function attCalPrev() { attCalDate.setMonth(attCalDate.getMonth()-1); attCalRender(); }
+function attCalNext() { attCalDate.setMonth(attCalDate.getMonth()+1); attCalRender(); }
+</script>
+}

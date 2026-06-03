@@ -1,0 +1,198 @@
+﻿@* @model IEnumerable<HRMS2.Models.ServerAttendanceData>
+
+@{
+    ViewData["Title"] = "Attendance Report";
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="page-container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <h2>Attendance Report</h2>
+
+        <div class="header-actions">
+            <form method="get" asp-action="Index" asp-controller="AttendanceReport" class="d-flex align-items-end gap-2">
+                <div>
+                    <label>From Date</label>
+                    <input type="date" name="fromDate" value="@Context.Request.Query["fromDate"]"
+                           class="form-control" />
+                </div>
+                <div>
+                    <label>To Date</label>
+                    <input type="date" name="toDate" value="@Context.Request.Query["toDate"]"
+                           class="form-control" />
+                </div>
+                <div>
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                </div>
+                <div>
+                    <a href="@Url.Action("Index", "AttendanceReport")" class="btn btn-secondary">Clear</a>
+                </div>
+              
+            </form>
+        </div>
+    </div>
+
+      <table class="custom-table dataTableEnable">
+    <thead style="background-color:#1C75BC; color:white;">
+        <tr>
+            <th>ID</th>
+            <th>Emp Code</th>
+            <th>Emp Name</th>
+            <th>Date</th>
+            <th>In Time</th>
+            <th>Out Time</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null && Model.Any())
+        {
+            foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@item.EmpCode</td>
+                    <td>@item.EmpName</td>
+                    <td>@item.DateOffice.ToString("dd-MM-yyyy")</td>
+                    <td>@item.InTime</td>
+                    <td>@item.OutTime</td>
+                    <td>@item.Status</td>
+                </tr>
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="7" class="text-center text-muted">No records found</td>
+            </tr>
+        }
+    </tbody>
+</table>
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/feather-icons"></script>
+<script>
+    feather.replace();
+</script>
+ *@
+
+
+@model IEnumerable<HRMS2.Models.ServerAttendanceData>
+
+@{
+    ViewData["Title"] = "Processing sAttendance Report";
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="page-container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <h2>Processing Attendance Report</h2>
+
+        <div class="header-actions">
+            <form method="get" asp-action="Index" asp-controller="AttendanceReport" class="d-flex align-items-end gap-2">
+                <div>
+                    <label>From Date</label>
+                    <input type="date" name="fromDate" value="@Context.Request.Query["fromDate"]"
+                           class="form-control" />
+                </div>
+                <div>
+                    <label>To Date</label>
+                    <input type="date" name="toDate" value="@Context.Request.Query["toDate"]"
+                           class="form-control" />
+                </div>
+                <div>
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                </div>
+                <div>
+                    <a href="@Url.Action("Index", "AttendanceReport")" class="btn btn-secondary">Clear</a>
+                </div>
+                <div>
+                    <button type="submit" name="sync" value="1" class="btn btn-primary">Sync Attendance Now</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+        <table class="custom-table dataTableEnable">
+            <thead style="background-color:#1C75BC; color:white;">
+                <tr>
+                    <th>ID</th>
+                    <th>Emp Code</th>
+                    <th>Emp Name</th>
+                    <th>Date</th>
+                    <th>In Time</th>
+                    <th>Out Time</th>
+                    <th>Department</th>
+                    <th>Designation</th>
+                    <th>Shift Start</th>
+                    <th>Shift End</th>
+                    <th>Leave</th>
+                    <th>Present</th>
+                    <th>Absent</th>
+                    <th>Holiday</th>
+                    <th>Status</th>
+                    <th>Shift</th>
+                    <th>Created By</th>
+                    <th>Created Date</th>
+                    <th>Modified By</th>
+                    <th>Modified Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Id</td>
+                            <td>@item.Employee.EmployeeCode</td>
+                            <td>@item.Employee.GetFullName()</td>
+                            <td>@item.DateOffice.ToString("dd-MM-yyyy")</td>
+                            <td>@(item.InTime?.ToString(@"hh\:mm") ?? "-")</td>
+                            <td>@(item.OutTime?.ToString(@"hh\:mm") ?? "-")</td>
+                            <td>@item.DepartmentCode</td>
+                            <td>@item.Designation</td>
+                            <td>@(item.ShiftStartTime?.ToString(@"hh\:mm") ?? "-")</td>
+                            <td>@(item.ShiftEndTime?.ToString(@"hh\:mm") ?? "-")</td>
+                            <td>@item.LeaveValue</td>
+                            <td>@item.PresentValue</td>
+                            <td>@item.AbsentValue</td>
+                            <td>@item.Holiday_Value</td>
+                            <td class="@(item.Status?.ToLower() == "present" ? "status-active" : "status-inactive")">
+                                @item.Status
+                            </td>
+                            <td>@item.Shift</td>
+                            <td>@item.CreatedBy</td>
+                            <td>@(item.CreatedDate?.ToString("dd-MM-yyyy HH:mm") ?? "-")</td>
+                            <td>@item.ModifyBy</td>
+                            <td>@(item.ModifiedDate?.ToString("dd-MM-yyyy HH:mm") ?? "-")</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="20" class="text-center text-muted">No records found</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/feather-icons"></script>
+<script>
+    feather.replace();
+</script>

@@ -1,0 +1,66 @@
+﻿@model IEnumerable<IGrouping<string, HRMS2.Models.LeaveBalanceDetail>>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show"><i class="ti ti-circle-check" style="margin-right:6px;"></i>@TempData["Success"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show"><i class="ti ti-alert-circle" style="margin-right:6px;"></i>@TempData["Error"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+
+<nav class="shr-breadcrumb">
+    <a href="/Home/Index"><i class="ti ti-home" style="font-size:.8rem"></i></a>
+    <span class="sep"><i class="ti ti-chevron-right"></i></span>
+    <span class="cur">Leave Balance</span>
+</nav>
+
+<div class="page-header">
+    <div>
+        <h2>Leave Balance</h2>
+        <p style="font-size:.78rem;color:#9CA3AF;margin-top:2px;">Upload and manage employee leave balances</p>
+    </div>
+    <div style="display:flex;gap:8px;">
+        <a href="@Url.Action("DownloadTemplate", "LeaveBalance")" class="btn btn-success btn-sm"><i class="ti ti-download"></i> Download Template</a>
+    </div>
+</div>
+
+<div class="section-card" style="margin-bottom:18px;">
+    <div style="font-size:.875rem;font-weight:700;color:#111827;margin-bottom:14px;"><i class="ti ti-upload" style="color:#FF902F;margin-right:6px;"></i>Upload Excel</div>
+    <form asp-action="UploadExcel" method="post" enctype="multipart/form-data" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+        <input type="file" name="file" accept=".xlsx" class="form-control" required style="max-width:320px;" />
+        <button type="submit" class="btn-add"><i class="ti ti-upload"></i> Upload</button>
+    </form>
+</div>
+
+<div class="table-wrapper" style="overflow-x:auto;">
+    <table class="table dataTableEnable" style="width:100%">
+        <thead>
+            <tr>
+                <th>Emp Code</th>
+                <th>Employee Name</th>
+                @foreach (var leave in ViewBag.LeaveTypes)
+                {
+                    <th>@leave.DetailName</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var emp in Model)
+            {
+                <tr>
+                    <td><span style="font-weight:600;color:#111827;">@emp.Key</span></td>
+                    <td>@emp.FirstOrDefault()?.EmpName</td>
+                    @foreach (var leave in ViewBag.LeaveTypes)
+                    {
+                        var record = emp.FirstOrDefault(x => x.LeaveDetailId == leave.Id);
+                        var count = record?.LeaveCount ?? 0;
+                        <td>
+                            <span style="font-weight:@(count > 0 ? "700" : "400");color:@(count > 0 ? "#FF902F" : "#9CA3AF");">@count</span>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

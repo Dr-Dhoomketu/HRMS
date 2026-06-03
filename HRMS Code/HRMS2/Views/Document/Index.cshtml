@@ -1,0 +1,363 @@
+﻿@model HRMS2.ViewModels.DocumentViewModel
+
+
+@{
+    ViewData["Title"] = "Document Master";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lato&display=swap" rel="stylesheet">
+    
+    <style>
+        .checkbox-row {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Preview Section */
+        .preview-section {
+            margin-top: 20px;
+            border: 1px solid #ddd;
+            padding: 15px;
+            background: #fafafa;
+            border-radius: 8px;
+            max-width: 800px;
+        }
+
+            .preview-section img,
+            .preview-section iframe {
+                max-width: 100%;
+                max-height: 500px;
+                border: 1px solid #ccc;
+                border-radius: 5px;
+                padding: 5px;
+                display: block;
+                margin: auto;
+            }
+
+            .preview-section p {
+                font-size: 14px;
+                color: #555;
+                text-align: center;
+                margin-top: 10px;
+            }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Document Master</h2>
+
+        <form asp-action="Index" method="post" enctype="multipart/form-data" class="job-form">
+            <input type="hidden" asp-for="DocumentId" />
+
+            <input type="hidden" asp-for="FileName" />
+            <input type="hidden" asp-for="FilePath" />
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Company<span>*</span></label>
+                 
+                    <select asp-for="CompanyId" asp-items="Model.Companies">
+                        <option value="">-- Select Company --</option>
+                    </select>
+                    <span asp-validation-for="CompanyId" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label>Location<span>*</span></label>
+               
+
+                    <select asp-for="LocationId" asp-items="Model.Locations">
+                        <option value="">-- Select Location --</option>
+                    </select>
+
+                    <span asp-validation-for="LocationId" class="text-danger"></span>
+                </div>
+            </div>
+
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="DocumentCode">Document Code</label>
+                    <input asp-for="DocumentCode" class="form-control" readonly />
+                </div>
+                <div class="form-group">
+                    <label for="DocumentName">Document Name <span>*</span></label>
+                    <input asp-for="DocumentName" class="form-control" placeholder="Enter Document Name" required />
+                    <span asp-validation-for="DocumentName" class="text-danger"></span>
+                </div>
+               
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="DocumentType">Document Type</label>
+                    <input asp-for="DocumentType" class="form-control" placeholder="Enter Document Type" />
+
+                </div>
+              @*   <div class="form-group">
+                    <label for="file">Upload File</label>
+                    <input type="file" id="file" name="file" class="form-control" onchange="previewFile(event)">
+                </div> *@
+                <div class="form-group">
+                    <label for="file">Upload File<span>*</span></label>
+                    <input type="file"
+                           id="file"
+                           name="file"
+                           class="form-control"
+                           onchange="previewFile(event)">
+                    <span class="text-danger">@ViewBag.FileError</span>
+
+                </div>
+
+            </div>
+
+        @*     <div class="preview-section" id="filePreview">
+                <p>No file selected</p>
+            </div>
+           *@
+            <div class="preview-section" id="filePreview">
+
+                @if (!string.IsNullOrEmpty(Model.FilePath))
+                {
+                    <div id="existingPreview">
+
+                        <p style="font-weight:600;margin-bottom:6px">
+                            Current File:
+                        </p>
+
+                        @if (Model.FilePath.ToLower().EndsWith(".pdf"))
+                        {
+                            <iframe src="@Model.FilePath" height="300"></iframe>
+                        }
+                        else if (
+                        Model.FilePath.ToLower().EndsWith(".jpg") ||
+                        Model.FilePath.ToLower().EndsWith(".jpeg") ||
+                        Model.FilePath.ToLower().EndsWith(".png"))
+                        {
+                            <img src="@Model.FilePath" />
+                        }
+                        else
+                        {
+                            <p>@Model.FileName</p>
+                        }
+
+                        <p style="margin-top:8px;font-weight:600;color:#1C75BC">
+                            @Model.FileName
+                        </p>
+
+                        <small style="color:#666">
+                            Upload a new file only if you want to replace it
+                        </small>
+                    </div>
+                }
+                else
+                {
+                    <p>No file selected</p>
+                }
+
+            </div>
+
+
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="FromDate">From Date<span>*</span></label>
+                             <input asp-for="FromDate" id="FromDate" type="date" class="form-control" />
+                    <span asp-validation-for="FromDate" class="text-danger"></span>
+
+
+              </div>
+                <div class="form-group">
+                    <label for="ToDate">To Date</label>
+                  <input asp-for="ToDate" id="ToDate" type="date" class="form-control" />
+
+                </div>
+            </div>
+
+            <div class="checkbox-row">
+             @*    <div class="toggle-group">
+                    <span class="toggle-text">Is Mandatory</span>
+                    <label class="toggle-switch">
+                        <input asp-for="IsMandatory" type="checkbox" />
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div> *@
+
+                <div class="toggle-group">
+                    <span class="toggle-text">Active</span>
+                    <label class="toggle-switch">
+                        <input asp-for="IsActive" type="checkbox" id="IsActive" />
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="save-btn">
+                @(Model.DocumentId == 0 ? "Submit" : "Update")
+            </button>
+
+            @if (Model.DocumentId == 0)
+            {
+                <button type="submit"
+                        name="actionType"
+                        value="save_more"
+                        class="save-btn"
+                        style="margin-left:10px;background:#EC4899;">
+                    Save & More
+                </button>
+            }
+
+
+            <a asp-action="List" class="save-btn" style="margin-left:10px;">
+                Back
+            </a>
+
+       
+        </form>
+    </div>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+           <script>
+            function syncActiveToggle() {
+
+            const toDateVal = $("#ToDate").val();
+
+            if (!toDateVal) {
+                $("#IsActive").prop("checked", true);
+                return;
+            }
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const toDate = new Date(toDateVal + "T00:00:00");
+
+            $("#IsActive").prop("checked", toDate >= today);
+        }
+        function validateDateRange() {
+
+            const fromVal = $("#FromDate").val();
+            const toVal = $("#ToDate").val();
+
+            if (!fromVal || !toVal) return true;
+
+            const fromDate = new Date(fromVal + "T00:00:00");
+            const toDate = new Date(toVal + "T00:00:00");
+
+            if (toDate < fromDate) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Invalid Date",
+                    text: "To Date must be greater than or equal to From Date.",
+                    confirmButtonColor: "#6366f1"
+                });
+
+                $("#ToDate").val("").focus();
+                return false;
+            }
+
+            return true;
+        }
+        $(document).ready(function () {
+            syncActiveToggle();
+        });
+        $(document).on("change", "#ToDate", function () {
+            syncActiveToggle();
+            validateDateRange();
+        });
+        $(document).on("change", "#FromDate", function () {
+            validateDateRange();
+        });
+        $("form").on("submit", function (e) {
+
+            if (!validateDateRange()) {
+                e.preventDefault();
+                return false;
+            }
+
+            syncActiveToggle();
+        });
+   
+
+              $(document).on("change", "#CompanyId", function () {
+            var companyId = $(this).val();
+
+            if (!companyId) {
+                $("#LocationId").html('<option value="">-- Select Location --</option>');
+                return;
+            }
+
+            $.get("/Document/GetLocations", { companyId: companyId }, function (data) {
+                var ddl = $("#LocationId");
+                ddl.empty();
+                ddl.append('<option value="">-- Select Location --</option>');
+
+                $.each(data, function (i, loc) {
+                    ddl.append('<option value="' + loc.value + '">' + loc.text + '</option>');
+                });
+            });
+        });
+                    function previewDocument(documentId) {
+            $.ajax({
+                url: '/Document/PreviewDocument',
+                type: 'GET',
+                data: { id: documentId },
+                success: function (response) {
+                    if (response.success) {
+                        $('#documentFrame').attr('src', response.fileUrl);
+                        $('#previewFileName').text(response.fileName);
+                        $('#previewModal').fadeIn().css('display', 'flex');
+                    } else {
+                        alert(response.message);
+                    }
+                }
+            });
+        }
+                function previewFile(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById("filePreview");
+
+            if (!file) return;
+
+            const fileURL = URL.createObjectURL(file);
+            let html = "";
+
+            if (file.type.startsWith("image/")) {
+                html = `<img src="${fileURL}" />`;
+            }
+            else if (file.type === "application/pdf") {
+                html = `<iframe src="${fileURL}" height="300"></iframe>`;
+            }
+            else {
+                html = `<p>${file.name}</p>`;
+            }
+
+            html += `<p style="margin-top:8px;font-weight:600">${file.name}</p>`;
+            html += `<small style="color:#666">New file selected</small>`;
+
+            preview.innerHTML = html;
+        }
+
+
+    </script>
+
+ 
+
+
+
+</body>
+</html>

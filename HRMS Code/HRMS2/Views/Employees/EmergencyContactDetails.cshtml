@@ -1,0 +1,77 @@
+﻿@model HRMS2.Models.EmployeeEmergencyContactDetails
+<partial name="_EmployeeStepper"
+		 model="new EmployeeStepperViewModel
+   {
+	   Step = 3,
+	   EmployeeId = Model.EmployeeId
+   }" />
+<div class="container">
+	<form asp-action="SaveEmergencyContactDetails" method="post">
+		<div class="row row-cols-md-2 row-cols-1">
+			<h4 class="col-md-12">Emergency Contact Details</h4>
+			<hr class="col-md-12" />
+			<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+			<input asp-for="EmployeeId" hidden readonly />
+			<input asp-for="Id" hidden readonly />
+			<div class="col mb-3">
+				<label asp-for="ContactName" class="form-label"></label>
+				<input asp-for="ContactName" class="form-control" placeholder="Enter Contact Person's Name" />
+				<span asp-validation-for="ContactName" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="Relationship" class="form-label"></label>
+				<select asp-for="Relationship" class="form-select" asp-items="ViewBag.Relation">
+					<option selected value="">Select Relation</option>
+				</select>
+				<span asp-validation-for="Relationship" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="ContactNumber" class="form-label">Contact Number</label>
+
+				<div class="input-group">
+					<select asp-for="CountryCode"
+							asp-items="ViewBag.CountryCode"
+							class="form-select"
+							id="countryCodeSelect"
+							style="max-width:100px; background-color: #f8f9fa;">
+						<option selected disabled value="">Code</option>
+					</select>
+
+					<input asp-for="ContactNumber" class="form-control only-numbers" placeholder="Enter Contact Number" />
+				</div>
+				<span asp-validation-for="ContactNumber" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="AlternateContactNumber" class="form-label"></label>
+				<input asp-for="AlternateContactNumber" class="form-control only-numbers" placeholder="Enter Alternate Contact Number" />
+				<span asp-validation-for="AlternateContactNumber" class="text-danger"></span>
+			</div>
+			<div class="col mb-3">
+				<label asp-for="EmailAddress" class="form-label"></label>
+				<input asp-for="EmailAddress" class="form-control" placeholder="Enter Emial Address" />
+				<span asp-validation-for="EmailAddress" class="text-danger"></span>
+			</div>
+			<div class="col-md-12 d-flex justify-content-between mb-3">
+				<div>
+					<a asp-action="EmploymentDetails" asp-route-employeeId="@Model.EmployeeId" class="btn btn-secondary">Back</a>
+					<a asp-action="Index" class="btn btn-secondary">Back to List</a>
+				</div>
+				<input type="submit" value="Save & Next" class="btn btn-primary" />
+			</div>
+		</div>
+	</form>
+</div>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+	<script>
+		document.getElementById('countryCodeSelect')
+			.addEventListener('change', function () {
+
+				const selectedOption = this.options[this.selectedIndex];
+
+				// Replace visible text with value (e.g. +91)
+				selectedOption.text = selectedOption.value;
+			});
+	</script>
+}

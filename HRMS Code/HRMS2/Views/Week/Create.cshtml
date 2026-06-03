@@ -1,0 +1,238 @@
+﻿@model HRMS2.Models.WeekOff
+
+
+<div class="container">
+    <h2>Create Week Off</h2>
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+
+        @{
+            var companies = (IEnumerable<SelectListItem>)ViewBag.Companies;
+            var locations = (IEnumerable<SelectListItem>)ViewBag.Locations;
+
+            bool singleCompany = companies.Count() == 1;
+            bool singleLocation = locations.Count() == 1;
+        }
+
+        <!-- Company -->
+        <div class="form-row">
+            <div class="form-group col-md-12">
+                <label>Company<span>*</span></label>
+
+                @if (singleCompany)
+                {
+                    @Html.DropDownListFor(m => m.CompanyId, companies,
+                    new { @class = "form-control", id = "companyDropdown", @disabled = "disabled" })
+
+                @Html.Hidden("CompanyId", companies.First().Value)
+                                }
+                else
+                {
+                    @Html.DropDownListFor(m => m.CompanyId, companies,
+                    "-- Select Company --",
+                                new { @class = "form-control", id = "companyDropdown" })
+                                }
+
+                <span asp-validation-for="CompanyId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <!-- Location -->
+        <div class="form-row">
+            <div class="form-group col-md-6">
+
+                <label>Location<span>*</span></label>
+
+                @if (singleLocation)
+                {
+                    @Html.DropDownListFor(m => m.LocationId, locations,
+                    new { @class = "form-control", id = "locationDropdown", @disabled = "disabled" })
+
+                @Html.Hidden("LocationId", locations.First().Value)
+                                }
+                else
+                {
+                    @Html.DropDownListFor(m => m.LocationId, locations,
+                    "-- Select Location --",
+                                new { @class = "form-control", id = "locationDropdown" })
+                                }
+
+                <span asp-validation-for="LocationId" class="text-danger"></span>
+            </div>
+
+            <!-- Category -->
+            <div class="form-group col-md-6">
+                <label>Category<span>*</span></label>
+                <select asp-for="CategoryId" id="categoryDropdown" class="form-control">
+                    <option value="">-- Select Category --</option>
+                    @foreach (var c in (List<SelectListItem>)ViewBag.Categories)
+                    {
+                        <option value="@c.Value" selected="@c.Selected">@c.Text</option>
+                    }
+                </select>
+                <span asp-validation-for="CategoryId" class="text-danger"></span>
+
+            </div>
+        </div>
+
+        <!-- Grade -->
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>Grade</label>
+
+                <select asp-for="GradeId" id="gradeDropdown" class="form-control">
+                    <option value="">-- Select Grade --</option>
+                    @foreach (var g in (List<SelectListItem>)ViewBag.Grades)
+                    {
+                        <option value="@g.Value" selected="@g.Selected">@g.Text</option>
+                    }
+                </select>
+                <span asp-validation-for="GradeId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label>No. of Week Offs</label>
+                <input asp-for="WeeklyOffNumber" type="number" class="form-control" min="1" max="2" id="weekOffCount" />
+            </div>
+        </div>
+
+        <!-- Dates -->
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>From Date</label>
+                <input asp-for="Fromdate" type="date" class="form-control" />
+                <span asp-validation-for="Fromdate" class="text-danger"></span>
+
+
+            </div>
+
+            <div class="form-group col-md-6">
+                <label>To Date</label>
+
+                <input asp-for="Todate" type="date" class="form-control" />
+                <span asp-validation-for="Todate" class="text-danger"></span>
+            </div>
+        </div>
+
+        <!-- Week Off Days -->
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>Week Off Day 1</label>
+                <select asp-for="WeekOffDay1" class="form-control">
+                    <option value="">-- Select Day --</option>
+                    <option>Sunday</option>
+                    <option>Monday</option>
+                    <option>Tuesday</option>
+                    <option>Wednesday</option>
+                    <option>Thursday</option>
+                    <option>Friday</option>
+                    <option>Saturday</option>
+                </select>
+            </div>
+
+            <div class="form-group col-md-6" id="weekOffDay2" style="display:none">
+                <label>Week Off Day 2</label>
+                <select asp-for="WeekOffDay2" class="form-control">
+                    <option value="">-- Select Day --</option>
+                    <option>Sunday</option>
+                    <option>Monday</option>
+                    <option>Tuesday</option>
+                    <option>Wednesday</option>
+                    <option>Thursday</option>
+                    <option>Friday</option>
+                    <option>Saturday</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" class="save-btn">Submit</button>
+        <a asp-action="List" class="save-btn" style="background-color:#CC66CC">Back</a>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        function loadCategoriesAndGrades() {
+            let companyId = $("#companyDropdown").val();
+            let locationId = $("#locationDropdown").val();
+
+            if (!companyId || !locationId) return;
+
+            $("#categoryDropdown")
+                .empty()
+                .append('<option value="">-- Select Category --</option>');
+
+            $("#gradeDropdown")
+                .empty()
+                .append('<option value="">-- Select Grade --</option>');
+
+            $.getJSON('/Week/GetCategoriesByCompanyAndLocation',
+                { companyId: companyId, locationId: locationId },
+                function (data) {
+                    $.each(data, function (i, item) {
+                        $("#categoryDropdown").append(
+                            $('<option>', {
+                                value: item.categoryId,
+                                text: item.categoryName
+                            })
+                        );
+                    });
+                });
+
+            $.getJSON('/Week/GetGradesByCompanyAndLocation',
+                { companyId: companyId, locationId: locationId },
+                function (data) {
+                    $.each(data, function (i, grade) {
+                        $("#gradeDropdown").append(
+                            $('<option>', {
+                                value: grade.gradeId,
+                                text: grade.gradeName
+                            })
+                        );
+                    });
+                });
+        }
+
+        $("#companyDropdown").on("change", function () {
+            let companyId = $(this).val();
+
+            $("#locationDropdown")
+                .empty()
+                .append('<option value="">-- Select Location --</option>');
+
+            $("#categoryDropdown").empty().append('<option value="">-- Select Category --</option>');
+            $("#gradeDropdown").empty().append('<option value="">-- Select Grade --</option>');
+
+            if (companyId) {
+                $.getJSON('/Week/GetLocationsByCompany', { companyId: companyId }, function (data) {
+                    $.each(data, function (i, loc) {
+                        $("#locationDropdown").append(
+                            $('<option>', {
+                                value: loc.locationId,
+                                text: loc.locationName
+                            })
+                        );
+                    });
+                });
+            }
+        });
+
+        $("#locationDropdown").on("change", function () {
+            loadCategoriesAndGrades();
+        });
+
+        $(document).ready(function () {
+            if ($("#companyDropdown").val() && $("#locationDropdown").val()) {
+                loadCategoriesAndGrades();
+            }
+        });
+
+        $("#weekOffCount").on("input", function () {
+            let count = $(this).val();
+            if (count == 2) $("#weekOffDay2").show();
+            else $("#weekOffDay2").hide();
+        });
+    </script>
+}
+

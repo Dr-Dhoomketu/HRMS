@@ -1,0 +1,291 @@
+﻿@model IEnumerable<dynamic>
+
+@{
+    ViewData["Title"] = "Salary Disbursement Report";
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="container mt-4">
+
+    <h2 class="mb-3">Salary Disbursement Report</h2>
+
+    <!-- ================= FILTER ================= -->
+    <form method="get" class="row g-3 mb-4">
+
+        <!-- MONTH -->
+        <div class="col-md-2">
+            <label class="form-label">Month</label>
+            <select name="month" class="form-control">
+                <option value="">-- All Months --</option>
+                @for (int m = 1; m <= 12; m++)
+                {
+                    <option value="@m" selected="@(ViewBag.Month == m)">
+                        @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)
+                    </option>
+                }
+            </select>
+
+        </div>
+
+        <!-- YEAR -->
+        <div class="col-md-2">
+            <label class="form-label">Year</label>
+            <select name="year" class="form-control">
+                <option value="">-- All Years --</option>
+                @for (int y = DateTime.Now.Year - 5; y <= DateTime.Now.Year + 1; y++)
+                {
+                    <option value="@y"
+                            selected="@(ViewBag.Year == y)">
+                        @y
+                    </option>
+                }
+            </select>
+        </div>
+
+        <!-- COMPANY -->
+        <div class="col-md-3">
+            <label class="form-label">Company</label>
+            <select name="companyId" class="form-control">
+                <option value="">-- All Companies --</option>
+                @foreach (var c in ViewBag.Companies)
+                {
+                    <option value="@c.CompanyId"
+                            selected="@(Context.Request.Query["companyId"] == c.CompanyId.ToString())">
+                        @c.CompanyName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <!-- LOCATION -->
+        <div class="col-md-3">
+            <label class="form-label">Location</label>
+            <select name="locationId" class="form-control">
+                <option value="">-- All Locations --</option>
+                @foreach (var l in ViewBag.Locations)
+                {
+                    <option value="@l.LocationId"
+                            selected="@(Context.Request.Query["locationId"] == l.LocationId.ToString())">
+                        @l.LocationName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <!-- BUTTONS -->
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary me-2">
+                Filter
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Reset
+            </a>
+        </div>
+    </form>
+
+    <!-- ================= GRID ================= -->
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead class="table-light">
+                <tr>
+                    <th>Employee ID</th>
+                    <th>Employee Name</th>
+                    <th>Bank Name</th>
+                    <th class="text-end">Salary Amount</th>
+                    <th>Payment Date</th>
+                    <th class="text-center">Payment Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var row in Model)
+                    {
+                        <tr>
+                            <td>@row.EmployeeID</td>
+
+                            <td>@row.EmployeeName</td>
+
+                            <td>@row.BankName</td>
+
+                            <td class="text-end">
+                                @(row.SalaryAmount != null
+                                                        ? ((decimal)row.SalaryAmount).ToString("N2")
+                                                        : "0.00")
+                                                             </td>
+
+                            <td>
+                                @(row.PaymentDate != null
+                                                        ? ((DateTime)row.PaymentDate).ToString("dd-MMM-yyyy")
+                                                        : "-")
+                    </td>
+
+                            <td class="text-center">
+                        @if (row.PaymentStatus == "Paid")
+                                {
+                                    <span class="badge bg-success px-3">
+                                        Paid
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark px-3">
+                                        Unpaid
+                                    </span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">
+                            No records found
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+
+
+@* @model System.Data.DataTable
+
+@{
+    ViewData["Title"] = "Salary Disbursement Report";
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="container mt-4">
+
+    <h2 class="mb-3">Salary Disbursement Report</h2>
+
+    <!-- ================= FILTER ================= -->
+    <form method="get" class="row g-3 mb-3">
+
+        <div class="col-md-2">
+            <label>Month</label>
+            <select name="month" class="form-control" required>
+                <option value="">--Select--</option>
+                @for (int m = 1; m <= 12; m++)
+                {
+                    <option value="@m" selected="@(ViewBag.Month == m)">
+                        @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label>Year</label>
+            <select name="year" class="form-control">
+                <option value="">-- All Years --</option>
+                @for (int y = DateTime.Now.Year - 5; y <= DateTime.Now.Year + 1; y++)
+                {
+                    <option value="@y"
+                            selected="@(Context.Request.Query["year"] == y.ToString())">
+                        @y
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label>Company</label>
+            <select name="companyId" class="form-control">
+                <option value="">-- All Companies --</option>
+                @foreach (System.Data.DataRow r in ViewBag.Companies.Rows)
+                {
+                    <option value="@r["CompanyID"]"
+                            selected="@(Context.Request.Query["companyId"] == r["CompanyID"].ToString())">
+                        @r["CompanyName"]
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label>Location</label>
+            <select name="locationId" class="form-control">
+                <option value="">-- All Locations --</option>
+                @foreach (System.Data.DataRow r in ViewBag.Locations.Rows)
+                {
+                    <option value="@r["LocationID"]"
+                            selected="@(Context.Request.Query["locationId"] == r["LocationID"].ToString())">
+                        @r["LocationName"]
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary me-2">Filter</button>
+            <a asp-action="Index" class="btn btn-secondary">Reset</a>
+        </div>
+
+    </form>
+
+    <!-- ================= GRID ================= -->
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Employee ID</th>
+                <th>Employee Name</th>
+                <th>Bank Name</th>
+                <th class="text-end">Salary Amount</th>
+                <th>Payment Date</th>
+                <th>Payment Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Rows.Count > 0)
+            {
+                foreach (System.Data.DataRow row in Model.Rows)
+                {
+                    <tr>
+                        <td>@row["Employee ID"]</td>
+                        <td>@row["Employee Name"]</td>
+                        <td>@row["Bank Name"]</td>
+                        <td class="text-end">
+                            @Convert.ToDecimal(row["Salary Amount"]).ToString("N2")
+                        </td>
+                        <td>
+                            @Convert.ToDateTime(row["Payment Date"]).ToString("dd-MMM-yyyy")
+                        </td>
+
+                        <td>
+                            @if (row["Payment Status"].ToString() == "Paid")
+                            {
+                                <span class="badge bg-success">Paid</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    @row["Payment Status"]
+                                </span>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="6" class="text-center text-muted">
+                        No records found
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>
+ *@

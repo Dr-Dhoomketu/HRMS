@@ -1,0 +1,430 @@
+﻿
+@model ShiftPlannerVM
+<style>
+
+    .shift-table {
+        width: 100%;
+        table-layout: auto;
+        border-collapse: collapse;
+    }
+
+        .shift-table thead th {
+            background: #8b5cf6;
+            color: #fff;
+            font-weight: 600;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .shift-table th:nth-child(1),
+        .shift-table td:nth-child(1) {
+            min-width: 110px;
+        }
+
+        .shift-table th:nth-child(2),
+        .shift-table td:nth-child(2) {
+            min-width: 180px;
+        }
+
+        .shift-table th:nth-child(3),
+        .shift-table td:nth-child(3) {
+            min-width: 220px;
+        }
+
+        .shift-table th:nth-child(n+4),
+        .shift-table td:nth-child(n+4) {
+            min-width: 70px;
+            text-align: center;
+        }
+
+        .shift-table td {
+            vertical-align: middle;
+            padding: 4px;
+        }
+
+        .shift-table select,
+        .shift-table input {
+            width: 100%;
+            min-width: 60px;
+            height: 32px;
+            font-size: 13px;
+        }
+
+    .dataTables_wrapper {
+        width: 100%;
+        overflow-x: auto; 
+    }
+
+    .dataTables_scrollBody {
+        overflow-x: auto !important;
+    }
+
+</style>
+<div class="container-fluid">
+
+    @if (ViewContext.HttpContext.Request.Method == "POST" && !ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            @foreach (var err in ViewData.ModelState.Values
+                    .SelectMany(v => v.Errors)
+                    .Where(e => !e.ErrorMessage.Contains("The value")))
+            {
+                <div>@err.ErrorMessage</div>
+            }
+        </div>
+    }
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    <h3 class="mb-3">Shift Planner</h3>
+
+    <form asp-action="Index" method="post" enctype="multipart/form-data">
+
+        <div class="card mb-4">
+            <div class="card-header fw-bold">Filters & Actions</div>
+            <div class="card-body">
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label>Company</label>
+                        <select asp-for="CompanyId" asp-items="Model.Companies"
+                                id="CompanyId" class="form-control">
+                            <option value="">-- Select Company --</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Location</label>
+                        <select asp-for="LocationId" asp-items="Model.Locations"
+                                id="LocationId" class="form-control">
+                            <option value="">-- Select Location --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label>Plan Type</label>
+                        <select asp-for="PlanType" id="PlanType" class="form-control">
+                            <option value="">-- Select --</option>
+                            <option value="Monthly">Monthly</option>
+                            <option value="Weekly">Weekly</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label>Department</label>
+                        <select asp-for="Department"
+                                asp-items="Model.Departments"
+                                class="form-control">
+                            <option value="">All Departments</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <label>Month</label>
+                        <select asp-for="Month" asp-items="Model.Months"
+                                id="Month" class="form-control">
+                            <option value="">-- Month --</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label>Year</label>
+                        <select asp-for="Year" asp-items="Model.Years"
+                                id="Year" class="form-control">
+                            <option value="">-- Year --</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label>Week From</label>
+                        <input asp-for="WeekFromDate"
+                               type="date"
+                               id="WeekFromDate"
+                               class="form-control" />
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary">Generate</button>
+
+                    <button formaction="/ShiftPlanner/SaveShifts"
+                            formmethod="post"
+                            class="btn btn-success">
+                        Save
+                    </button>
+
+                    <button formaction="/ShiftPlanner/ExportExcel"
+                            formmethod="post"
+                            class="btn btn-secondary">
+                        Excel
+                    </button>
+
+                    <input type="file"
+                           name="excelFile"
+                           class="form-control w-auto"
+                           accept=".xlsx" />
+
+                    <button formaction="/ShiftPlanner/UploadExcel"
+                            formmethod="post"
+                            enctype="multipart/form-data"
+                            class="btn btn-warning">
+                        Upload Excel
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        @if (Model.Rows.Any())
+        {
+            for (int d = 0; d < Model.Dates.Count; d++)
+            {
+                <input type="hidden"
+                       name="Dates[@d]"
+                       value="@Model.Dates[d].ToString("yyyy-MM-dd")" />
+            }
+        }
+
+        @if (Model.Rows.Any())
+        {
+            <div class="card">
+                <div class="card-header fw-bold">Shift Planner Grid</div>
+
+                <div class="card-body p-0">
+                    <table id="shiftTable"
+                           class="table table-bordered table-sm shift-table w-100">
+                        <thead>
+                            <tr>
+                                <th>Emp Code</th>
+                                <th>Name</th>
+                                <th>Designation</th>
+                                @for (int d = 0; d < Model.Dates.Count; d++)
+                                {
+                                    <th>@Model.Dates[d].ToString("dd")</th>
+                                }
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @for (int i = 0; i < Model.Rows.Count; i++)
+                            {
+                                <tr>
+                                    <td>
+                                        @Model.Rows[i].EmployeeCode
+                                        <input type="hidden"
+                                               name="Rows[@i].EmployeeId"
+                                               value="@Model.Rows[i].EmployeeId" />
+                                        <input type="hidden"
+                                               name="Rows[@i].EmployeeCode"
+                                               value="@Model.Rows[i].EmployeeCode" />
+                                    </td>
+
+                                    <td>
+                                        @Model.Rows[i].EmployeeName
+                                        <input type="hidden"
+                                               name="Rows[@i].EmployeeName"
+                                               value="@Model.Rows[i].EmployeeName" />
+                                    </td>
+
+                                    <td>
+                                        @Model.Rows[i].Designation
+                                        <input type="hidden"
+                                               name="Rows[@i].Designation"
+                                               value="@Model.Rows[i].Designation" />
+                                    </td>
+
+
+                                    @for (int j = 0; j < Model.Rows[i].Shifts.Count; j++)
+                                    {
+                                        var cell = Model.Rows[i].Shifts[j];
+                                        <td>
+                                       
+                                            @if (cell.IsHoliday)
+                                            {
+                                                <input class="form-control text-center bg-warning fw-bold" value="HLD" readonly />
+                                            }
+                                            else if (cell.IsOff)
+                                            {
+                                                <input class="form-control text-center bg-light fw-bold" value="WO" readonly />
+                                            }
+                                            else
+                                            {
+                                                <select class="form-control"
+                                                        name="Rows[@i].Shifts[@j].ShiftId">
+                                                    <option value="">--</option>
+                                                    <option value="0" selected="@(cell.ShiftId == 0)">OFF</option>
+                                                    @foreach (var s in Model.ActiveShifts)
+                                                    {
+                                                        <option value="@s.Value"
+                                                                selected="@(cell.ShiftId?.ToString() == s.Value)">
+                                                            @s.Text
+                                                        </option>
+                                                    }
+                                                </select>
+                                            }
+
+                                            <input type="hidden"
+                                                   name="Rows[@i].Shifts[@j].Date"
+                                                   value="@cell.Date.ToString("yyyy-MM-dd")" />
+                                        
+
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+    </form>
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<link rel="stylesheet"
+      href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" />
+<link rel="stylesheet"
+      href="https://cdn.datatables.net/fixedcolumns/4.3.0/css/fixedColumns.dataTables.min.css" />
+
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/fixedcolumns/4.3.0/js/dataTables.fixedColumns.min.js"></script>
+
+<script>
+     
+    $(document).ready(function () {
+
+    if ($.fn.DataTable.isDataTable("#shiftTable")) {
+    $("#shiftTable").DataTable().destroy();
+    }
+
+    var table = $("#shiftTable").DataTable({
+    paging: true,
+    pageLength: 10,
+    lengthMenu: [10, 25, 50, 100],
+
+    searching: false,
+    ordering: false,
+    info: true,
+
+    scrollX: true,
+    autoWidth: false
+    });
+
+    // IMPORTANT FIX
+    $("form").on("submit", function () {
+
+    // append all hidden rows before submit
+    table.rows().every(function () {
+    var rowNode = this.node();
+
+    if (!$.contains(document, rowNode)) {
+    $(this.node()).appendTo("#shiftTable tbody");
+    }
+    });
+    });
+
+    });
+
+
+
+ 
+    $("#CompanyId").on("change", function () {
+
+        var companyId = $(this).val();
+
+        // Reset Location
+        $("#LocationId")
+            .empty()
+            .append('<option value="">-- Select Location --</option>');
+
+        // Reset Department
+        $("select[name='Department']")
+            .empty()
+            .append('<option value="">All Departments</option>');
+
+        if (!companyId) return;
+
+        $.get('/ShiftPlanner/GetLocations',
+            { companyId: companyId },
+            function (data) {
+                $.each(data, function (i, item) {
+                    $("#LocationId").append(
+                        $('<option/>').val(item.value).text(item.text)
+                    );
+                });
+            });
+    });
+
+    // ================= LOCATION → DEPARTMENT =================
+    $("#LocationId").on("change", function () {
+
+        var companyId = $("#CompanyId").val();
+        var locationId = $(this).val();
+
+        // Reset Department
+        var dept = $("select[name='Department']");
+        dept.empty().append('<option value="">All Departments</option>');
+
+        if (!companyId || !locationId) return;
+
+        $.get('/ShiftPlanner/GetDepartments',
+            { companyId: companyId, locationId: locationId },
+            function (data) {
+                $.each(data, function (i, item) {
+                    dept.append(
+                        $('<option/>').val(item.value).text(item.text)
+                    );
+                });
+            });
+    });
+    function togglePlanFields() {
+        var planType = $("#PlanType").val();
+
+        if (planType === "Monthly") {
+            // Monthly → disable Week From
+            $("#WeekFromDate").val("").prop("disabled", true);
+
+            // enable Month & Year
+            $("#Month").prop("disabled", false);
+            $("#Year").prop("disabled", false);
+        }
+        else if (planType === "Weekly") {
+            // Weekly → disable Month & Year
+
+            // enable Week From
+            $("#WeekFromDate").prop("disabled", false);
+        }
+        else {
+            // No selection → enable all
+            $("#Month").prop("disabled", false);
+            $("#Year").prop("disabled", false);
+            $("#WeekFromDate").prop("disabled", false);
+        }
+    }
+
+    // 🔁 On change
+    $("#PlanType").on("change", function () {
+        togglePlanFields();
+    });
+
+    // 🔁 On page load (important for postback)
+    $(document).ready(function () {
+        togglePlanFields();
+    });
+
+</script>

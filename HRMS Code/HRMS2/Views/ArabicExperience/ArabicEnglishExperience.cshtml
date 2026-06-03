@@ -1,0 +1,149 @@
+﻿@model ArabicExperienceCertificateVM
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+
+    <style>
+        body {
+            font-family: 'Amiri', serif;
+            background: #fff;
+        }
+
+        .page {
+            width: 210mm;
+            height: 297mm;
+            padding: 40px;
+            box-sizing: border-box;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .heading td {
+            font-size: 22px;
+            font-weight: bold;
+            padding: 30px 0;
+        }
+
+        .content td {
+            vertical-align: top;
+            font-size: 15px;
+            line-height: 1.9;
+            padding: 10px;
+        }
+
+        .ar {
+            direction: rtl;
+            text-align: right;
+            unicode-bidi: embed;
+        }
+
+        .line {
+            display: inline-block;
+            border-bottom: 1px solid #000;
+            min-width: 140px;
+        }
+
+            .line.long {
+                min-width: 220px;
+            }
+
+        .signature {
+            margin-top: 70px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page">
+
+        <table>
+            <tr>
+                <td>Date: <span class="line">@Model.CertificateDate</span></td>
+                <td class="ar">التاريخ: <span class="line">@Model.CertificateDate</span></td>
+            </tr>
+
+            <tr class="heading">
+                <td>Experience Certificate</td>
+                <td class="ar">شهادة خبرة</td>
+            </tr>
+
+            <tr class="content">
+                <td>
+                    <p>
+                        This is to certify that Mr.
+                        <span class="line long">@Model.EmployeeNameEn</span>
+                        has been working with us since
+                        <span class="line">@Model.FromDate?.ToString("dd-MM-yyyy")</span>
+                        till
+                        <span class="line">@Model.ToDate?.ToString("dd-MM-yyyy")</span>.
+                    </p>
+
+                    <p>
+                        During this period he worked as
+                        <span class="line">@Model.DesignationEn</span>.
+                    </p>
+
+                    <p>
+                        During his working period we assure that he was an excellent employee with good conduct and behavior.
+                    </p>
+
+                    <p>We wish him best in career ahead.</p>
+
+                    <p>
+                        This certificate is being issued upon his request with no responsibility on the company.
+                    </p>
+
+                    <div class="signature">
+                        <span class="line long">@Model.GeneralManagerEn</span><br />
+                        General Manager
+                    </div>
+                </td>
+
+                <td class="ar">
+                    <p>
+                        هذا لتأكيد أن السيد
+                        <span class="line long">@Model.EmployeeNameAr</span>
+                        يعمل لدينا منذ
+                        <span class="line">@Model.FromDateAr?.ToString("dd-MM-yyyy")</span>
+                        حتى
+                        <span class="line">@Model.ToDateAr?.ToString("dd-MM-yyyy")</span>.
+                    </p>
+
+                    <p>
+                        خلال هذه الفترة عمل بوظيفة
+                        <span class="line">@Model.DesignationAr</span>.
+                    </p>
+
+                    <p>
+                        وخلال فترة عمله كان موظفًا متميزًا حسن السيرة والسلوك.
+                    </p>
+
+                    <p>
+                        نتمنى له التوفيق في مسيرته المهنية.
+                    </p>
+
+                    <p>
+                        تم إصدار هذه الشهادة بناءً على طلبه دون أي مسؤولية على الشركة.
+                    </p>
+
+                    <div class="signature">
+                        <span class="line long">@Model.GeneralManagerAr</span><br />
+                        المدير العام
+                    </div>
+                </td>
+            </tr>
+
+        </table>
+
+    </div>
+</body>
+</html>

@@ -1,0 +1,94 @@
+﻿
+@model HRMS2.Models.Lookup
+
+<link href="https://fonts.googleapis.com/css2?family=Lato&display=swap" rel="stylesheet">
+
+
+<div class="container">
+    <h2>Create Lookup</h2>
+
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>Country</label>
+                <select asp-for="CountryId" asp-items="ViewBag.Countries" class="form-control">
+                    <option value="">-- Select Country --</option>
+                </select>
+                <span asp-validation-for="CountryId" class="text-danger"></span>
+            </div>
+            <div class="form-group col-md-6">
+                <label asp-for="LookupCode">Lookup Code <span>*</span></label>
+                <input asp-for="LookupCode" class="form-control" readonly />
+                <span asp-validation-for="LookupCode" class="text-danger"></span>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label asp-for="LookupName">Lookup Name <span>*</span></label>
+                <input asp-for="LookupName" class="form-control" placeholder="Enter Lookup Name" />
+                <span asp-validation-for="LookupName" class="text-danger"></span>
+            </div>
+        </div>
+
+        <!-- Company Dropdown -->
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label asp-for="RefCmp">Company</label>
+                <select asp-for="RefCmp" class="form-control" id="companyDropdown"
+                        asp-items="@(new SelectList(ViewBag.Companies, "Value", "Text"))">
+                    <option value="">-- Select Company --</option>
+                </select>
+            </div>
+
+            
+            <!-- Location Dropdown -->
+            <div class="form-group col-md-6">
+                <label for="RefLocation">Location</label>
+                <select asp-for="RefLocation" class="form-control" id="locationDropdown"
+                        asp-items="@(new SelectList(ViewBag.Locations, "Value", "Text"))">
+                    <option value="">-- Select Location --</option>
+                </select>
+            </div>
+            <div class="form-group col-md-6">
+                <label asp-for="SortOrder" class="control-label">Sort Order</label>
+                <input asp-for="SortOrder" class="form-control" placeholder="ASC" />
+                <span asp-validation-for="SortOrder" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+
+
+            <div class="form-group col-md-6 checkbox-row">
+                <label class="checkbox-group">
+                    <input asp-for="Status" type="checkbox" /> Active
+                </label>
+            </div>
+        </div>
+
+        <button type="submit" class="save-btn">Save</button>
+        <a asp-action="List" class="save-btn" style="margin-left:10px; background-color:#EC4899;">Back</a>
+
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        // Dynamically bind locations based on company selection
+        $("#companyDropdown").change(function () {
+            var companyId = $(this).val();
+            var locationDropdown = $("#locationDropdown");
+
+            locationDropdown.empty().append('<option value="">-- Select Location --</option>');
+
+            if (companyId) {
+                $.getJSON('/Lookup/GetLocationsByCompany', { companyId: companyId }, function (data) {
+                    $.each(data, function (i, location) {
+                        locationDropdown.append('<option value="' + location.locationId + '">' + location.locationName + '</option>');
+                    });
+                });
+            }
+        });
+    </script>
+}

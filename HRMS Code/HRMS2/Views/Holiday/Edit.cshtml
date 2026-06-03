@@ -1,0 +1,195 @@
+﻿@model HRMS2.Models.HolidayMaster
+
+
+
+<div class="container">
+    <h2>Edit Holiday</h2>
+
+    <form asp-action="Edit" method="post" class="job-form">
+        <input type="hidden" asp-for="HolidayId" />
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="Ref_CompanyId">Company<span>*</span></label>
+                <select id="CompanyDropdown" asp-for="Ref_CompanyId" class="form-control" asp-items="ViewBag.Companies" required>
+                    <option value="">-- Select Company --</option>
+                </select>
+                <span asp-validation-for="Ref_CompanyId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Ref_LocationId">Location<span>*</span></label>
+                <select id="LocationDropdown" asp-for="Ref_LocationId" class="form-control" asp-items="ViewBag.Locations" required>
+                    <option value="">-- Select Location --</option>
+                </select>
+                <span asp-validation-for="Ref_LocationId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="HolidayTitle">Holiday Title<span>*</span></label>
+                <input asp-for="HolidayTitle" class="form-control" required />
+                <span asp-validation-for="HolidayTitle" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="CalenderYear">Calender Year<span>*</span></label>
+                <input asp-for="CalenderYear" class="form-control" required />
+                <span asp-validation-for="CalenderYear" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label asp-for="HolidayFromDate">Holiday FromDate<span>*</span></label>
+                <input asp-for="HolidayFromDate" type="date" class="form-control" required/>
+            </div>
+            <div class="form-group">
+                <label asp-for="HolidayToDate">Holiday ToDate</label>
+                <input asp-for="HolidayToDate" type="date" class="form-control" />
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Description"></label>
+            <input asp-for="Description" class="form-control" />
+        </div>
+
+        <div class="checkbox-row">
+            <label>
+                <input asp-for="IsOptional" /> @Html.DisplayNameFor(m => m.IsOptional)
+            </label>
+            @* <label>
+                <input asp-for="IsActive" /> @Html.DisplayNameFor(m => m.IsActive)
+            </label> *@
+        </div>
+        <div class="form-group">
+            <label>Active</label>
+
+            <label class="toggle-switch">
+                <input asp-for="IsActive" type="checkbox" />
+                <span class="toggle-slider"></span>
+            </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Update</button>
+        <a asp-action="Index" class="btn btn-secondary">Back</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        $(document).ready(function () {
+
+            // ⛔ Completely block enter-key submit
+        $(document).on("keydown", "input", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+            }
+        });
+
+        // LIVE VALIDATION
+        $("input, select").on("keyup change", function () {
+            validateField($(this));
+        });
+
+        // MAIN SUBMIT BLOCKER
+        $("form").on("submit", function (e) {
+
+            e.preventDefault(); // ⛔ STOP browser refresh ALWAYS
+
+            let formValid = true;
+            $(".text-danger").remove();
+
+            $("input, select").each(function () {
+                let msg = validateField($(this), true);
+                if (msg !== "") formValid = false;
+            });
+
+            if (!formValid) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Please fix errors before saving!",
+                    confirmButtonColor: "#d33"
+                });
+                return; // KEEP FORM OPEN
+            }
+
+            // ✔ If everything is valid, NOW submit form manually
+            this.submit();
+        });
+
+            $("#CompanyDropdown").change(function () {
+                var companyId = $(this).val();
+                var locationDropdown = $("#LocationDropdown");
+
+                locationDropdown.empty(); // Clear old options
+                locationDropdown.append('<option value="">-- Select Location --</option>');
+
+                if (companyId) {
+                    $.getJSON('@Url.Action("GetLocationsByCompany", "Holiday")', { companyId: companyId }, function (data) {
+                        $.each(data, function (i, location) {
+                            locationDropdown.append($('<option/>', {
+                                value: location.locationId,
+                                text: location.locationName
+                            }));
+                        });
+                    });
+                }
+            });
+
+                            function validateField(field) {
+
+            let value = field.val();
+            let id = field.attr("id");
+            let errorMsg = "";
+
+            field.next(".text-danger").remove();
+
+            // REQUIRED
+            if (field.prop("required") && (!value || value.trim() === "")) {
+                errorMsg = field.prev("label").text().replace("*", "").trim() + " is required";
+            }
+
+            // DATE YEAR CHECK
+            if (value && field.attr("type") === "date") {
+                let year = new Date(value).getFullYear();
+                if (year < 1900 || year > 2100) {
+                    errorMsg = field.prev("label").text().replace("*", "").trim() + " has an invalid year";
+                }
+            }
+
+            let fromDate = $("#HolidayFromDate").val();
+            let toDate = $("#HolidayToDate").val();
+
+            //// FROM DATE cannot be future
+            // if (id === "HolidayFromDate" && value) {
+            //     let selected = new Date(value);
+            //     let today = new Date();
+            //     today.setHours(0, 0, 0, 0);
+
+            //     if (selected > today) {
+            //         errorMsg = "Holiday From Date cannot be a future date";
+            //     }
+            // }
+
+            // TO DATE >= FROM DATE
+            if (id === "HolidayToDate" && fromDate && toDate) {
+                if (new Date(toDate) < new Date(fromDate)) {
+                    errorMsg = "Holiday To Date must be greater than or equal to From Date";
+                }
+            }
+
+            if (errorMsg !== "") {
+                field.after('<span class="text-danger">' + errorMsg + '</span>');
+            }
+
+            return errorMsg;
+        }
+
+        });
+    </script>
+}

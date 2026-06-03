@@ -1,0 +1,89 @@
+﻿@model IEnumerable<HRMS2.Models.LeaveMaster>
+@{ ViewData["Title"] = "Leave Master"; }
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show"><i class="ti ti-circle-check" style="margin-right:6px;"></i>@TempData["SuccessMessage"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+
+<nav class="shr-breadcrumb">
+    <a href="/Home/Index"><i class="ti ti-home" style="font-size:.8rem"></i></a>
+    <span class="sep"><i class="ti ti-chevron-right"></i></span>
+    <span class="cur">Leave Master</span>
+</nav>
+
+<div class="page-header">
+    <div>
+        <h2>Leave Master</h2>
+        <p style="font-size:.78rem;color:#9CA3AF;margin-top:2px;">Configure leave types and policies</p>
+    </div>
+    <div style="display:flex;gap:8px;">
+        @if (ViewBag.CanAdd) { <a asp-action="Create" class="btn-add"><i class="ti ti-plus"></i> Add Leave</a> }
+        <button id="exportBtn" class="btn btn-success btn-sm"><i class="ti ti-download"></i> Export</button>
+    </div>
+</div>
+
+<div class="table-wrapper">
+    <table class="table dataTableEnable" style="width:100%">
+        <thead>
+            <tr>
+                <th>Leave Name</th>
+                <th>Cycle</th>
+                <th>Count</th>
+                <th>Max/App</th>
+                <th>Half Day</th>
+                <th>Clubbing</th>
+                <th>Type</th>
+                <th>Carry Fwd</th>
+                <th>Encashment</th>
+                <th>Neg. Balance</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td style="font-weight:600;color:#111827;">@item.LeaveNameText</td>
+                    <td><span style="background:#EFF6FF;color:#1B2850;padding:2px 8px;border-radius:6px;font-size:.72rem;font-weight:600;">@item.LeaveCycle</span></td>
+                    <td style="font-weight:700;color:#FF902F;">@item.LeaveCount</td>
+                    <td>@item.MaxLeavesOneTime</td>
+                    <td><span style="color:@(item.HalfDayApplicable?"#22C55E":"#9CA3AF");font-weight:600;">@(item.HalfDayApplicable?"Yes":"No")</span></td>
+                    <td><span style="color:@(item.ClubbingOfLeaves?"#22C55E":"#9CA3AF");font-weight:600;">@(item.ClubbingOfLeaves?"Yes":"No")</span></td>
+                    <td>@item.LeaveTypeText</td>
+                    <td><span style="color:@(item.CarryForward?"#22C55E":"#9CA3AF");font-weight:600;">@(item.CarryForward?"Yes":"No")</span></td>
+                    <td><span style="color:@(item.EncashmentAllowed?"#22C55E":"#9CA3AF");font-weight:600;">@(item.EncashmentAllowed?"Allowed":"Not Allowed")</span></td>
+                    <td><span style="color:@(item.NegativeBalanceAllow?"#22C55E":"#9CA3AF");font-weight:600;">@(item.NegativeBalanceAllow?"Allowed":"Not Allowed")</span></td>
+                    <td><span class="@(item.IsActive?"status-active":"status-inactive")">@(item.IsActive?"Active":"Inactive")</span></td>
+                    <td>
+                        <div class="table-actions">
+                            @if ((bool)ViewBag.CanEdit) { <a asp-action="Edit" asp-route-id="@item.LeaveId" title="Edit"><i class="ti ti-edit"></i></a> }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+<script>
+document.getElementById("exportBtn").addEventListener("click", function() {
+    var table = document.querySelector("table");
+    var rows = Array.from(table.querySelectorAll("tbody tr")).filter(r => r.style.display !== "none");
+    if (!rows.length) { alert("No records to export!"); return; }
+    var csv = "data:text/csv;charset=utf-8,";
+    var headers = Array.from(table.querySelectorAll("thead th")).map(th => th.textContent.trim()).filter(h => h !== "Action");
+    csv += headers.join(",") + "\n";
+    rows.forEach(row => {
+        var cells = Array.from(row.querySelectorAll("td")).slice(0,-1).map(td => '"' + td.innerText.trim().replace(/"/g,'""') + '"');
+        csv += cells.join(",") + "\n";
+    });
+    var link = document.createElement("a");
+    link.setAttribute("href", encodeURI(csv));
+    link.setAttribute("download", "LeaveMaster_" + new Date().toISOString().slice(0,10) + ".csv");
+    document.body.appendChild(link); link.click(); document.body.removeChild(link);
+});
+</script>
+}

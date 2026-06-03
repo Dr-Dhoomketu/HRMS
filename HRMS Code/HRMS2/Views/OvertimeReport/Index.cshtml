@@ -1,0 +1,162 @@
+﻿@model System.Data.DataTable
+
+@{
+    ViewData["Title"] = "Overtime Report";
+}
+<style>
+    .ot-table-wrapper {
+        width: 100%;
+        overflow-x: auto;    
+        overflow-y: auto;
+        max-height: 70vh;     
+        border: 1px solid #dee2e6;
+    }
+
+    .ot-table {
+        min-width: 1200px;    
+        white-space: nowrap;  
+    }
+
+    .ot-table th {
+        position: sticky;
+        top: 0;
+        background: #f8f9fa;
+        z-index: 2;
+    }
+
+    .ot-table td,
+    .ot-table th {
+        padding: 6px 10px;
+        font-size: 13px;
+    }</style>
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+<link href="~/css/otreport.css" rel="stylesheet" />
+<div class="container mt-4">
+
+    <h2 class="mb-3">Overtime Report</h2>
+
+    <!-- ================= FILTER ================= -->
+    <form method="get" class="row g-3 mb-3">
+
+        <!-- Month -->
+        <div class="col-md-4">
+            <label>Month</label>
+            <select name="month" class="form-control">
+                <option value="">-- Select Month --</option>
+                @for (int i = 1; i <= 12; i++)
+                {
+                    <option value="@i"
+                            selected="@(Context.Request.Query["month"] == i.ToString())">
+                        @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(i)
+                    </option>
+                }
+            </select>
+        </div>
+
+        <!-- Year -->
+        <div class="col-md-4">
+            <label>Year</label>
+            <select name="year" class="form-control">
+                <option value="">-- Select Year --</option>
+                @foreach (int y in (int[])ViewBag.Years)
+                {
+                    <option value="@y"
+                            selected="@(Context.Request.Query["year"] == y.ToString())">
+                        @y
+                    </option>
+                }
+            </select>
+        </div>
+
+        <!-- Buttons -->
+        <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary me-2">
+                Filter
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary me-2">
+                Reset
+            </a>
+
+            <a asp-action="Export"
+               asp-route-month="@Context.Request.Query["month"]"
+               asp-route-year="@Context.Request.Query["year"]"
+               class="btn btn-success">
+                Export to Excel
+            </a>
+        </div>
+
+    </form>
+
+    <!-- ================= GRID ================= -->
+    <div class="table-responsive ot-table-wrapper">
+        <table class="table table-bordered table-sm ot-table">
+            <thead class="table-light">
+                <tr>
+                    @foreach (System.Data.DataColumn col in Model.Columns)
+                    {
+                        <th>@col.ColumnName</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Rows.Count > 0)
+                {
+                    foreach (System.Data.DataRow row in Model.Rows)
+                    {
+                        <tr>
+                            @foreach (var item in row.ItemArray)
+                            {
+                                <td>@item</td>
+                            }
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="@Model.Columns.Count" class="text-center text-danger">
+                            No records found
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+   @*  <div class="ot-table-wrapper">
+        <table class="table table-bordered ot-table">
+            <thead>
+                <tr>
+                    @foreach (System.Data.DataColumn col in Model.Columns)
+                    {
+                        <th>@col.ColumnName</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Rows.Count > 0)
+                {
+                    foreach (System.Data.DataRow row in Model.Rows)
+                    {
+                        <tr>
+                            @foreach (var item in row.ItemArray)
+                            {
+                                <td>@item</td>
+                            }
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="@Model.Columns.Count" class="text-center text-danger">
+                            No records found
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div> *@
+
+</div>

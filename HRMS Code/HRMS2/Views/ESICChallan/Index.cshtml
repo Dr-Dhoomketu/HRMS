@@ -1,0 +1,396 @@
+﻿@* @model IEnumerable<dynamic>
+
+@{
+    ViewData["Title"] = "ESIC Challan";
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<!-- Select2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<!-- DataTables CSS -->
+<link rel="stylesheet"
+      href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+
+<div class="container mt-4">
+
+    <h3 class="mb-3">ESIC Challan</h3>
+
+    <!-- ================= FILTER ================= -->
+    <form method="get" class="row g-3 mb-4">
+
+        <div class="col-md-2">
+            <label>Year</label>
+            <select name="year" class="form-control">
+                <option value="">All</option>
+                @foreach (var r in ViewBag.Years)
+                {
+                    <option value="@r.Year"
+                            selected="@(Context.Request.Query["year"] == r.Year.ToString())">
+                        @r.Year
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label>Month</label>
+            <select name="month" class="form-control">
+                <option value="">All</option>
+                @foreach (var r in ViewBag.Months)
+                {
+                    <option value="@r.MonthNo"
+                            selected="@(Context.Request.Query["month"] == r.MonthNo.ToString())">
+                        @r.MonthName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label>Employee</label>
+            <select name="empCode" class="form-control select2">
+                <option value="">--- Select ---</option>
+                @foreach (var r in ViewBag.Employees)
+                {
+                    <option value="@r.EmployeeCode"
+                            selected="@(Context.Request.Query["empCode"] == r.EmployeeCode)">
+                        @r.Name
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary me-2">
+                Search
+            </button>
+
+            <a asp-action="ExportExcel"
+               asp-route-year="@Context.Request.Query["year"]"
+               asp-route-month="@Context.Request.Query["month"]"
+               asp-route-empCode="@Context.Request.Query["empCode"]"
+               class="btn btn-success">
+                Export Excel
+            </a>
+        </div>
+
+    </form>
+
+    <!-- ================= GRID ================= -->
+    <div class="table-responsive">
+        <table id="esiTable" class="table table-bordered table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>Sr No</th>
+                    <th>ESI No</th>
+                    <th>Emp Code</th>
+                    <th>Employee Name</th>
+                    <th>Wages</th>
+                    <th>ESI Employee</th>
+                    <th>ESI Employer</th>
+                    <th>Gross</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var row in Model)
+                    {
+                        <tr>
+                            <td>@row.SrNo</td>
+                            <td></td> <!-- Make sure property exists -->
+                            <td>@row.EmpCode</td>
+                            <td>@row.EmployeeName</td>
+                            <td>@row.Wages</td>
+                            <td>@row.ESIEmployee</td>
+                            <td>@row.ESIEmployer</td>
+                            <td>@row.BreakupGross </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" class="text-center text-danger">
+                            No records found
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- ================= SCRIPTS ================= -->
+<!-- jQuery (ONLY ONCE) -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<!-- Select2 -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<!-- DataTables -->
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+
+        // Select2 initialization
+        $('.select2').select2({
+            placeholder: "--- Select ---",
+            allowClear: true,
+            width: '100%'
+        });
+
+        // DataTable initialization
+        $('#esiTable').DataTable({
+            pageLength: 10,
+            lengthMenu: [5, 10, 25, 50, 100],
+            ordering: true,
+            searching: true,
+            paging: true,
+            info: true,
+            language: {
+                search: "Search:",
+                lengthMenu: "Show _MENU_ entries",
+                info: "Showing _START_ to _END_ of _TOTAL_ entries",
+                paginate: {
+                    previous: "Prev",
+                    next: "Next"
+                }
+            }
+        });
+
+    });
+</script>
+
+ *@
+@model IEnumerable<dynamic>
+
+@{
+    ViewData["Title"] = "ESIC Challan Report";
+    
+    // Pre-calculating totals for the summary cards
+    var totalWages = Model?.Sum(x => (decimal)x.Wages) ?? 0;
+    var totalESI_Emp = Model?.Sum(x => (decimal)x.ESIEmployee) ?? 0;
+    var totalESI_Comp = Model?.Sum(x => (decimal)x.ESIEmployer) ?? 0;
+}
+
+<style>
+    :root {
+        --esic-primary: #198754; /* ESIC Green */
+        --card-border-radius: 12px;
+    }
+
+    .page-header {
+        border-left: 5px solid var(--esic-primary);
+        padding-left: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .filter-card {
+        border: none;
+        border-radius: var(--card-border-radius);
+        background-color: #f8f9fa;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.05);
+    }
+
+    .stats-card {
+        border: none;
+        border-radius: var(--card-border-radius);
+        transition: all 0.3s ease;
+    }
+
+        .stats-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+    .table-card {
+        border-radius: var(--card-border-radius);
+        overflow: hidden;
+        border: 1px solid #eef0f3;
+    }
+
+    .table thead {
+        background-color: #f1f4f9;
+        color: #495057;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+
+    /* Customizing DataTables search box to match ECR sheet */
+    .dataTables_filter input {
+        border-radius: 20px;
+        padding: 5px 15px;
+        border: 1px solid #dee2e6;
+    }
+</style>
+
+<!-- Select2 & DataTables Bootstrap 5 CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" />
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+
+<div class="container-fluid py-4">
+    
+    <!-- Title Section -->
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="fw-bold mb-0">ESIC Challan Report</h2>
+            <small class="text-muted">Statutory compliance and contribution summary</small>
+        </div>
+        <div class="action-buttons">
+            <button class="btn btn-outline-secondary btn-sm me-2"><i class="bi bi-printer"></i> Print</button>
+        </div>
+    </div>
+
+    <!-- Summary Stats Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card stats-card shadow-sm border-start border-primary border-4">
+                <div class="card-body">
+                    <div class="text-muted small fw-bold mb-1">TOTAL ELIGIBLE WAGES</div>
+                    <h3 class="fw-bold mb-0 text-dark">₹ @totalWages.ToString("N2")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stats-card shadow-sm border-start border-danger border-4">
+                <div class="card-body">
+                    <div class="text-muted small fw-bold mb-1">EMPLOYEE CONTRIBUTION (0.75%)</div>
+                    <h3 class="fw-bold mb-0 text-danger">₹ @totalESI_Emp.ToString("N2")</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card stats-card shadow-sm border-start border-success border-4">
+                <div class="card-body">
+                    <div class="text-muted small fw-bold mb-1">EMPLOYER CONTRIBUTION (3.25%)</div>
+                    <h3 class="fw-bold mb-0 text-success">₹ @totalESI_Comp.ToString("N2")</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="card filter-card mb-4 shadow-sm">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold">Select Year</label>
+                    <select name="year" class="form-select border-0 shadow-sm">
+                        @foreach (var r in ViewBag.Years)
+                        {
+                            <option value="@r.Year" selected="@(Context.Request.Query["year"] == r.Year.ToString())">@r.Year</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold">Select Month</label>
+                    <select name="month" class="form-select border-0 shadow-sm">
+                        @foreach (var r in ViewBag.Months)
+                        {
+                            <option value="@r.MonthNo" selected="@(Context.Request.Query["month"] == r.MonthNo.ToString())">@r.MonthName</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-bold">Search Employee</label>
+                    <select name="empCode" class="form-select select2">
+                        <option value="">-- All Employees --</option>
+                        @foreach (var r in ViewBag.Employees)
+                        {
+                            <option value="@r.EmployeeCode" selected="@(Context.Request.Query["empCode"] == r.EmployeeCode)">@r.Name (@r.EmployeeCode)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4 shadow-sm w-100">
+                            Generate
+                        </button>
+                        <a asp-action="ExportExcel"
+                               asp-route-year="@Context.Request.Query["year"]"
+                               asp-route-month="@Context.Request.Query["month"]"
+                               class="btn btn-success shadow-sm w-100">
+                            Excel
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="card table-card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table id="esicTable" class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Sr.</th>
+                            <th>ESI Number</th>
+                            <th>Emp Code</th>
+                            <th>Employee Name</th>
+                           @*  <th class="text-end">Paid Days</th> *@
+                            <th class="text-end">Wages</th>
+                            <th class="text-end">ESI (Emp)</th>
+                            <th class="text-end">ESI (Comp)</th>
+                            <th class="text-end pe-4">Gross</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null)
+                        {
+                            int i = 1;
+                            foreach (var row in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4 text-muted">@(i++)</td>
+                                    <td class="fw-bold">@row.ESINo</td>
+                                    <td><span class="badge bg-light text-secondary">@row.EmpCode</span></td>
+                                    <td class="fw-semibold">@row.EmployeeName</td>
+                                    @* <td class="text-end">@row.PaidDays</td> *@
+                                    <td class="text-end fw-bold">@row.Wages.ToString("N2")</td>
+                                    <td class="text-end text-danger">-@row.ESIEmployee.ToString("N2")</td>
+                                    <td class="text-end text-success">+@row.ESIEmployer.ToString("N2")</td>
+                                    <td class="text-end fw-bold pe-4 text-primary">@row.BreakupGross.ToString("N2")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SCRIPTS -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+    // Initialize Select2 for employee search
+    $('.select2').select2({
+    theme: 'bootstrap-5',
+    width: '100%'
+    });
+
+    // Initialize DataTable
+    $('#esicTable').DataTable({
+    "pageLength": 25,
+    "order": [[0, "asc"]],
+    "language": {
+    "search": "Quick Filter:"
+    },
+    "dom": '<"d-flex justify-content-between align-items-center p-3"lf>rt<"d-flex justify-content-between align-items-center p-3"ip>'
+    });
+    });
+</script>

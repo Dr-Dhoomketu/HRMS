@@ -1,0 +1,227 @@
+﻿@model IEnumerable<dynamic>
+
+@{
+    ViewData["Title"] = "Employee Employment Report";
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="container mt-4">
+
+    <h2 class="mb-3">Employee Employment Report</h2>
+
+    <!-- ================= FILTER ================= -->
+    <form method="get" class="row g-3 mb-3">
+
+        <div class="col-md-2">
+            <label>Company</label>
+            <select name="company" class="form-control">
+                <option value="">-- All Companies --</option>
+                @foreach (var c in ViewBag.Companies)
+                {
+                    <option value="@c.CompanyId"
+                            selected="@(Context.Request.Query["company"] == c.CompanyId.ToString())">
+                        @c.CompanyName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label>Department</label>
+            <select name="department" class="form-control">
+                <option value="">-- All Departments --</option>
+                @foreach (var d in ViewBag.Departments)
+                {
+                    <option value="@d.DepartmentId"
+                            selected="@(Context.Request.Query["department"] == d.DepartmentId.ToString())">
+                        @d.DepartmentName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label>Location</label>
+            <select name="location" class="form-control">
+                <option value="">-- All Locations --</option>
+                @foreach (var l in ViewBag.Locations)
+                {
+                    <option value="@l.LocationId"
+                            selected="@(Context.Request.Query["location"] == l.LocationId.ToString())">
+                        @l.LocationName
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary me-2">Filter</button>
+
+            <a asp-action="Index" class="btn btn-secondary me-2">Reset</a>
+
+            <a asp-action="ExportSaudiEmployeeRecruitmentReport"
+               asp-route-company="@Context.Request.Query["company"]"
+               asp-route-location="@Context.Request.Query["location"]"
+               class="btn btn-success">
+                Export to Excel
+            </a>
+        </div>
+    </form>
+
+    <!-- ================= GRID ================= -->
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Employee ID</th>
+                <th>Employee Name</th>
+                <th>Nationality</th>
+                <th>Designation</th>
+                <th>Department</th>
+                <th>Joining Date</th>
+                <th>Employment Type</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Model)
+            {
+                <tr>
+                    <td>@row.EmployeeID</td>
+                    <td>@row.EmployeeName</td>
+                    <td>@row.Nationality</td>
+                    <td>@row.Designation</td>
+                    <td>@row.Department</td>
+                    <td>@(row.DOJ != null ? row.DOJ.ToString("dd-MMM-yyyy") : "")</td>
+                    <td>@row.EmploymentType</td>
+                    <td>
+                        <span class="@(row.Status == "Active" ? "text-success" : "text-danger")">
+                            @row.Status
+                        </span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>
+
+
+
+@* @model System.Data.DataTable
+
+@{
+    ViewData["Title"] = "Employee Employment Report";
+}
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="container mt-4">
+
+    <h2 class="mb-3">Employee Employment Report</h2>
+
+    <!-- ================= FILTER ================= -->
+    <form method="get" class="row g-3 mb-3">
+
+        <div class="col-md-2">
+            <label>Company</label>
+            <select name="company" class="form-control">
+                <option value="">-- All Companies --</option>
+                @foreach (System.Data.DataRow r in ViewBag.Companies.Rows)
+                {
+                    <option value="@r["CompanyID"]"
+                            selected="@(Context.Request.Query["company"] == r["CompanyID"].ToString())">
+                        @r["CompanyName"]
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label>Department</label>
+            <select name="department" class="form-control">
+                <option value="">-- All Departments --</option>
+                @foreach (System.Data.DataRow r in ViewBag.Departments.Rows)
+                {
+                    <option value="@r["DepartmentID"]"
+                            selected="@(Context.Request.Query["department"] == r["DepartmentID"].ToString())">
+                        @r["DepartmentName"]
+                    </option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label>Location</label>
+            <select name="location" class="form-control">
+                <option value="">-- All Locations --</option>
+                @foreach (System.Data.DataRow r in ViewBag.Locations.Rows)
+                {
+                    <option value="@r["LocationID"]"
+                            selected="@(Context.Request.Query["location"] == r["LocationID"].ToString())">
+                        @r["LocationName"]
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-4 d-flex align-items-end">
+            <button type="submit" class="btn btn-primary me-2">Filter</button>
+            <a asp-action="Index" class="btn btn-secondary me-2">Reset</a>
+           
+            <a asp-action="ExportSaudiEmployeeRecruitmentReport"
+               asp-route-company="@Context.Request.Query["company"]"
+               asp-route-location="@Context.Request.Query["location"]"
+               class="btn btn-success">
+                Export to Excel
+            </a>
+
+        </div>
+
+    </form>
+
+    <!-- ================= GRID ================= -->
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Employee ID</th>
+                <th>Employee Name</th>
+                <th>Nationality</th>
+                <th>Designation</th>
+                <th>Department</th>
+                <th>Joining Date</th>
+                <th>Employment Type</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (System.Data.DataRow row in Model.Rows)
+            {
+                <tr>
+                    <td>@row["EmployeeID"]</td>
+                    <td>@row["EmployeeName"]</td>
+                    <td>@row["Nationality"]</td>
+                    <td>@row["Designation"]</td>
+                    <td>@row["Department"]</td>
+                    <td>
+                        @{
+                            if (row["DateOfJoining"] != DBNull.Value)
+                            {
+                                @Convert.ToDateTime(row["DateOfJoining"]).ToString("dd-MMM-yyyy")
+                            }
+                            else
+                            {
+                                @("-")
+                            }
+                        }
+                    </td>
+
+                    <td>@row["EmploymentType"]</td>
+                    <td>@row["Status"]</td>
+                </tr>
+            }
+        </tbody>
+
+    </table>
+
+</div>
+ *@

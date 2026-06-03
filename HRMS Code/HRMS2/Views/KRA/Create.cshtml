@@ -1,0 +1,642 @@
+﻿@{
+    ViewData["Title"] = "KRA Form";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+    body {
+    background-color: #f8f9fa;
+    font-family: 'Inter', sans-serif;
+    color: #334155;
+    }
+
+    .form-container {
+    max-width: 1100px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+    }
+
+    .page-header {
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    }
+
+    .page-header h3 {
+    font-weight: 600;
+    margin: 0;
+    color: #1e293b;
+    }
+
+    .card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    margin-bottom: 1.5rem;
+    }
+
+    .card-header {
+    background-color: #fff;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 1rem 1.5rem;
+    font-weight: 600;
+    border-radius: 12px 12px 0 0 !important;
+    }
+
+    .card-header.bg-primary {
+    background-color: #4f46e5 !important;
+    }
+
+    .form-label {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #64748b;
+    margin-bottom: 0.5rem;
+    }
+
+    .form-control, .form-select {
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    padding: 0.6rem 0.8rem;
+    transition: all 0.2s;
+    }
+
+    .form-control:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    }
+
+    .form-control[readonly] {
+    background-color: #f1f5f9;
+    color: #475569;
+    }
+
+    .table {
+    margin-bottom: 0;
+    }
+
+    .table thead th {
+    background-color: #f8f9fa;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    color: #64748b;
+    border-top: none;
+    padding: 1rem;
+    }
+
+    .table tbody td {
+    vertical-align: middle;
+    padding: 0.75rem;
+    }
+
+    .btn {
+    border-radius: 8px;
+    padding: 0.6rem 1.2rem;
+    font-weight: 500;
+    transition: all 0.2s;
+    }
+
+    .btn-sm {
+    padding: 0.4rem 0.8rem;
+    }
+
+    .validation-callout {
+    background-color: #fef2f2;
+    border-left: 4px solid green;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.5rem;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    color: darkgreen;
+    }
+
+    .row-check {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    }
+
+    .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    }
+    /* Match Bootstrap form-control exactly */
+    .select2-container--default .select2-selection--single {
+    height: 42px !important;
+    padding: 0.6rem 0.8rem !important;
+    border-radius: 8px !important;
+    border: 1px solid #d1d5db !important;
+    background-color: #fff !important;
+    display: flex !important;
+    align-items: center !important;
+    }
+
+    /* Text alignment */
+    .select2-selection__rendered {
+    line-height: normal !important;
+    padding-left: 0 !important;
+    color: #334155 !important;
+    font-size: 14px;
+    }
+
+    /* Dropdown arrow alignment */
+    .select2-selection__arrow {
+    height: 100% !important;
+    right: 10px !important;
+    }
+
+    /* Focus effect (same as your input fields) */
+    .select2-container--default.select2-container--focus .select2-selection--single {
+    border-color: #6366f1 !important;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1) !important;
+    }
+
+    /* Dropdown panel */
+    .select2-dropdown {
+    border-radius: 8px !important;
+    border: 1px solid #d1d5db !important;
+    }
+
+    /* Search box inside dropdown */
+    .select2-search__field {
+    border-radius: 6px !important;
+    border: 1px solid #d1d5db !important;
+    padding: 6px !important;
+    }
+
+</style>
+
+<div class="form-container">
+    <div class="page-header">
+        <div class="p-2 rounded-3 d-flex align-items-center gap-2">
+            <h3 class="m-0 text-dark" style="color:#000;">Add/Edit KRA Details</h3>
+
+        </div>
+
+    </div>
+
+    <form asp-action="Create" method="post" id="kraForm">
+        <input type="hidden" id="hiddenEmpId" value="@Model?.EmployeeId" />
+        <input type="hidden" id="hiddenPeriodId" value="@Model?.SelectedPeriodId" />
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-user-circle me-2 text-primary"></i>  <span style="color:#000;">Employee Information</span>
+            </div>
+            <div class="card-body">
+
+                <div class="row">
+
+                    <div class="col-md-3">
+                        <label>Employee</label>
+
+                        @if (ViewBag.IsAdmin == true)
+                        {
+                            <select id="employeeDropdown" name="EmployeeId" class="form-select">
+                                <option value="">Select Employee</option>
+                                @foreach (var emp in ViewBag.Employees)
+                                {
+                                    <option value="@emp.Value">@emp.Text</option>
+                                }
+                            </select>
+                        }
+                        else
+                        {
+                            
+                            <input type="text" class="form-control" value="@User.Identity.Name" readonly />
+
+                            <input type="hidden" id="employeeHidden" name="EmployeeId" value="@Model.EmployeeId" />
+                        }
+                    </div>
+
+                    <div class="col-md-3">
+                        <label>Department</label>
+                        <input id="department" value="@Model?.Department" class="form-control" readonly />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label>Designation</label>
+                        <input id="designation" value="@Model?.Designation" class="form-control" readonly />
+
+                    </div>
+
+                    <div class="col-md-3">
+                        <label>Reporting</label>
+                        <input id="reporting" value="@Model?.ReportingManager" class="form-control" readonly />
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <i class="fa fa-calendar-alt me-2 text-primary"></i><span style="color:#000;">Review Period</span>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Period</label>
+                        <select id="periodDropdown" name="SelectedPeriodId" class="form-select">
+                            <option value="">Select Period</option>
+
+                            @if (ViewBag.Periods != null)
+                            {
+                                foreach (var p in ViewBag.Periods)
+                                {
+                                    if (Model != null && Model.SelectedPeriodId.ToString() == p.Value)
+                                    {
+                                        <option value="@p.Value" selected>@p.Text</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@p.Value">@p.Text</option>
+                                    }
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Quarter</label>
+                        <input id="quarter" name="Quarter"
+                               value="@Model?.Quarter"
+                               class="form-control" readonly />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="validation-callout">
+            <i class="fa fa-circle-info me-2"></i>
+            Please add <strong>minimum of 2</strong> and <strong>maximum of defined</strong> KRA entries for this period.
+        </div>
+
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="fa fa-list-check me-2 text-primary"></i><span style="color:#000;"> Key Result Areas</span>
+                </span>
+                <div class="btn-group">
+                    <button type="button" id="btnAdd" class="btn btn-outline-success btn-sm">
+                        <i class="fa fa-plus me-1"></i> Add Row
+                    </button>
+                    @*    <button type="button" id="btnEdit" class="btn btn-outline-primary btn-sm">
+                        <i class="fa fa-edit me-1"></i> Edit
+                    </button> *@
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover" id="kraTable">
+                    <thead>
+                        <tr>
+                            <th style="width:50px;" class="text-center">Select</th>
+                            <th>KRA Title</th>
+                            <th>Description</th>
+                            <th>Measurement</th>
+                            <th>Timeline</th>
+                            <th style="width:120px;">Weightage (%)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card border-primary">
+            <div class="card-header bg-primary text-white">
+                <i class="fa fa-seedling me-2"></i>KRA for Self Development
+            </div>
+            <div class="card-body shadow-sm">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label text-dark">* What (Task)</label>
+                        <textarea name="SelfDevelopment.KRATitle" rows="2" class="form-control" placeholder="e.g. Learn React.js"></textarea>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-dark">* Measurement</label>
+                        <textarea name="SelfDevelopment.Measurement" rows="2" class="form-control" placeholder="Certification or Project"></textarea>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-dark">* Timeline</label>
+                        <textarea name="SelfDevelopment.Timeline" rows="2" class="form-control" placeholder="By End of Q3"></textarea>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label text-dark">* Weightage (%)</label>
+                        <input name="SelfDevelopment.Weightage" value="10" class="form-control" readonly />
+                        <small class="text-muted">Fixed development weightage</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end mb-5">
+            <button type="submit" class="btn btn-success btn-lg px-5 shadow-sm">
+                <i class="fa fa-save me-2"></i> Submit
+            </button>
+        </div>
+
+    </form>
+</div>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+
+    let MAX_KRA = 0;
+
+    $(document).ready(function () {
+    $("#employeeDropdown").select2({
+    placeholder: "Select Employee",
+    allowClear: true,
+    width: '100%',
+    dropdownAutoWidth: true
+    });
+    let empId =
+    $("#employeeDropdown").val() ||
+    $("#employeeHidden").val() ||
+    $("#hiddenEmpId").val();
+    let periodId = $("#hiddenPeriodId").val();
+
+    // ✅ LOAD EMPLOYEE DETAILS (IMPORTANT)
+    if (empId) {
+    loadEmployeeDetails(empId);
+    }
+
+    if (periodId) {
+
+    $("#periodDropdown").val(periodId);
+
+    $.get('/KRA/GetPeriodDetails', { id: periodId }, function (res) {
+
+    $("#quarter").val(res.quarter);
+    MAX_KRA = res.maxKRA;
+
+    if (empId) {
+    loadExistingKRA(empId, periodId);
+    }
+    });
+    }
+    });
+    $("#employeeDropdown").change(function () {
+
+    var empId = $(this).val();
+
+    if (!empId) {
+    $("#department").val("");
+    $("#designation").val("");
+    $("#reporting").val("");
+    return;
+    }
+    // $("#employeeDropdown").change(function () {
+
+    // let empId = $(this).val();
+
+    // if (!empId) {
+    // $("#department").val("");
+    // $("#designation").val("");
+    // $("#reporting").val("");
+    // return;
+    // }
+
+    // loadEmployeeDetails(empId); // 👈 USE COMMON FUNCTION
+    // });
+
+    $.get('/KRA/GetEmployeeDetails', { id: empId }, function (res) {
+
+    if (!res) return;
+
+    $("#department").val(res.department);
+    $("#designation").val(res.designation);
+    $("#reporting").val(res.reporting);
+    });
+    });
+    $("#periodDropdown").change(function () {
+
+    var periodId = $(this).val();
+    var empId =
+    $("#employeeDropdown").val() ||
+    $("#employeeHidden").val() ||
+    $("#hiddenEmpId").val();
+
+    if (!periodId) return;
+
+    $.get('/KRA/GetPeriodDetails', { id: periodId }, function (res) {
+
+    $("#quarter").val(res.quarter);
+    MAX_KRA = res.maxKRA;
+
+    $("#kraTable tbody").empty();
+
+    if (empId) {
+    loadExistingKRA(empId, periodId);
+    }
+    });
+    });
+    function createRow(index) {
+
+    return `<tr>
+    <td class="text-center">
+    <input type="checkbox" class="row-check form-check-input"/>
+    </td>
+
+    <td>
+    <input name="KRAList[${index}].KRATitle"
+    class="form-control form-control-sm"
+    placeholder="KRA Title"/>
+    </td>
+
+    <td>
+    <input name="KRAList[${index}].KRADescription"
+    class="form-control form-control-sm"
+    placeholder="Description"/>
+    </td>
+
+    <td>
+    <input name="KRAList[${index}].Measurement"
+    class="form-control form-control-sm"
+    placeholder="Measurement"/>
+    </td>
+
+    <td>
+    <input name="KRAList[${index}].Timeline"
+    class="form-control form-control-sm"
+    placeholder="Timeline"/>
+    </td>
+
+    <td>
+    <input name="KRAList[${index}].Weightage"
+    type="number"
+    class="form-control form-control-sm"
+    placeholder="Weightage"/>
+    </td>
+    </tr>`;
+    }
+
+
+
+    $("#btnAdd").click(function () {
+
+    let count = $("#kraTable tbody tr").length;
+
+    // Apply limit ONLY if period selected
+    if (MAX_KRA > 0 && count >= MAX_KRA) {
+    alert("Maximum " + MAX_KRA + " KRA allowed");
+    return;
+    }
+
+    $("#kraTable tbody").append(createRow(count));
+    });
+
+    // ================= DISABLE FORM =================
+    function disableForm() {
+
+    $("#kraTable input").prop("disabled", true);
+    $("#btnAdd").prop("disabled", true);
+    $("#btnEdit").prop("disabled", true);
+
+    $("textarea").prop("disabled", true);
+
+    $("button[type='submit']").prop("disabled", true);
+    }
+
+    // ================= VALIDATION =================
+    // ================= VALIDATION =================
+    $("#kraForm").submit(function () {
+
+    let filledCount = 0;
+    let totalWeight = 0;
+
+    // 🔹 KRA rows
+    $("#kraTable tbody tr").each(function () {
+
+    let title = $(this).find("input[name*='KRATitle']").val();
+    let weight = $(this).find("input[name*='Weightage']").val();
+
+    if (title && title.trim() !== "") {
+    filledCount++;
+
+    let w = parseFloat(weight);
+    if (!isNaN(w)) {
+    totalWeight += w;
+    }
+    }
+    });
+
+    // 🔹 Self Development weight
+    let selfWeight = $("input[name='SelfDevelopment.Weightage']").val();
+    let selfW = parseFloat(selfWeight);
+
+    if (!isNaN(selfW)) {
+    totalWeight += selfW;
+    }
+
+    // ================= VALIDATION =================
+
+    if (filledCount < 2) {
+    alert("Minimum 2 filled KRA required");
+    return false;
+    }
+
+    if (totalWeight > 100) {
+    alert("Total Weightage (KRA + Self Development) cannot exceed 100.\nCurrent: " + totalWeight);
+    return false;
+    }
+
+    return true;
+    });
+    $(document).on("input", "input[name*='Weightage']", function () {
+
+    let total = 0;
+
+    $("#kraTable tbody tr").each(function () {
+    let w = parseFloat($(this).find("input[name*='Weightage']").val());
+    if (!isNaN(w)) total += w;
+    });
+
+    let selfW = parseFloat($("input[name='SelfDevelopment.Weightage']").val());
+    if (!isNaN(selfW)) total += selfW;
+
+    if (total > 100) {
+    alert("Total weightage exceeded 100!");
+    $(this).val(""); // reset current input
+    }
+    });
+
+    function loadExistingKRA(empId, periodId) {
+
+    $.get('/KRA/GetKRAForEdit', { empId: empId, periodId: periodId }, function (res) {
+
+    if (!res) return;
+
+    $("#kraTable tbody").empty();
+
+    res.kraList.forEach((item, index) => {
+
+    let row = `<tr>
+    <td class="text-center">
+    <input type="checkbox" class="row-check form-check-input"/>
+    </td>
+
+    <td>
+    <input name="KRAList[${index}].KRATitle"
+    value="${item.kraTitle || ''}"
+    class="form-control form-control-sm"/>
+    </td>
+
+    <td>
+    <input name="KRAList[${index}].KRADescription"
+    value="${item.kraDescription || ''}"
+    class="form-control form-control-sm"/>
+    </td>
+
+    <td>
+    <input name="KRAList[${index}].Measurement"
+    value="${item.measurement || ''}"
+    class="form-control form-control-sm"/>
+    </td>
+
+    <td>
+    <input name="KRAList[${index}].Timeline"
+    value="${item.timeline || ''}"
+    class="form-control form-control-sm"/>
+    </td>
+
+    <td>
+    <input name="KRAList[${index}].Weightage"
+    value="${item.weightage || ''}"
+    type="number"
+    class="form-control form-control-sm"/>
+    </td>
+    </tr>`;
+
+    $("#kraTable tbody").append(row);
+    });
+
+    // SELF DEVELOPMENT
+    if (res.selfDevelopment) {
+    $("textarea[name='SelfDevelopment.KRATitle']").val(res.selfDevelopment.kraTitle);
+    $("textarea[name='SelfDevelopment.Measurement']").val(res.selfDevelopment.measurement);
+    $("textarea[name='SelfDevelopment.Timeline']").val(res.selfDevelopment.timeline);
+    $("input[name='SelfDevelopment.Weightage']").val(res.selfDevelopment.weightage);
+    }
+    });
+    }
+    function loadEmployeeDetails(empId) {
+
+    $.get('/KRA/GetEmployeeDetails', { id: empId }, function (res) {
+
+    if (!res) return;
+
+    $("#department").val(res.department);
+    $("#designation").val(res.designation);
+    $("#reporting").val(res.reporting);
+    });
+    }
+</script>

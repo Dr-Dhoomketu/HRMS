@@ -1,0 +1,162 @@
+﻿@model IEnumerable<HRMS2.Models.CandidateInterviewTracker>
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+<div class="page-container">
+
+    <div class="page-header">
+        <h2>Candidate Interview Tracker</h2>
+        <a asp-action="Create" class="btn-add">+ Add Candidate</a>
+    </div>
+
+    <div class="table-wrapper">
+
+        <table class="custom-table">
+
+            <thead>
+                <tr>
+
+                    <th>Job Code</th>
+                    <th>Candidate</th>
+                    <th>Nationality</th>
+                    <th>Experience</th>
+                    <th>Final Status</th>
+                    <th>Selected</th>
+                    <th>Actions</th>
+
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var item in Model)
+                {
+                    <tr>
+
+                        <td>@item.JobCode</td>
+                        <td>@item.CandidateName</td>
+                        <td>@item.Nationality</td>
+                        <td>@item.ExperienceYears</td>
+
+                        <td>@item.FinalStatus</td>
+
+                        <td class="@(item.Selected == "Yes" ? "status-active" : "status-inactive")">
+                            @item.Selected
+                        </td>
+
+                        <td class="table-actions">
+                            <a asp-action="Create" asp-route-id="@item.Id">
+                                <i data-feather="edit"></i>
+                            </a>
+
+                            <a asp-action="Delete"
+                               asp-route-id="@item.Id"
+                               class="delete-btn"
+                               onclick="return confirm('Are you sure you want to delete this vacancy?');">
+                                <i data-feather="trash-2"></i>
+                            </a>
+
+                            @* <a asp-action="Create" asp-route-id="@item.Id">
+                                Edit
+                            </a>
+
+                            <a asp-action="Delete"
+                               asp-route-id="@item.Id"
+                               onclick="return confirm('Delete this record?')">
+                                Delete
+                            </a> *@
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+
+@* @model IEnumerable<HRMS2.Models.CandidateInterviewTracker>
+
+<link href="~/css/common_sitetable.css" rel="stylesheet" />
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="page-container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <h2>Candidate Shortlist & Interview Tracker</h2>
+        <a asp-action="Create" class="btn-add">+ Add Candidate</a>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrapper">
+        <table class="custom-table dataTableEnable">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Nationality</th>
+                    <th>Experience</th>
+                    <th>Expected Salary</th>
+                    <th>Final Status</th>
+                    <th>Selected</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.CandidateName</td>
+                        <td>@item.Nationality</td>
+                        <td>@item.ExperienceYears</td>
+                        <td>@item.ExpectedSalary</td>
+
+                        <td class="@(item.FinalStatus == "Selected" ? "status-active" :
+                                     item.FinalStatus == "Rejected" ? "status-inactive" : "")">
+                            @item.FinalStatus
+                        </td>
+
+                        <td class="@(item.Selected == "Yes" ? "status-active" : "status-inactive")">
+                            @item.Selected
+                        </td>
+
+                        <td class="table-actions">
+                            <a asp-action="Create" asp-route-id="@item.Id">
+                                <i data-feather="edit"></i>
+                            </a>
+
+                            <a asp-action="Delete"
+                               asp-route-id="@item.Id"
+                               class="delete-btn"
+                               onclick="return confirm('Are you sure you want to delete this record?');">
+                                <i data-feather="trash-2"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+<script src="https://unpkg.com/feather-icons"></script>
+<script>
+    feather.replace();
+</script>
+ *@

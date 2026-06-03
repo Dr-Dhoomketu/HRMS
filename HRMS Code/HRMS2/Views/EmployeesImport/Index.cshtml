@@ -1,0 +1,77 @@
+﻿<div class="container">
+	<h2 class="fw-bold mb-4">Import Employees Data</h2>
+	<form method="post" enctype="multipart/form-data" asp-action="ImportData">
+		<div class="row row-cols-md-2 row-cols-1">
+			<div class="col mb-3">
+				<label for="CompanyId" class="form-label">Company</label>
+				<select name="CompanyId" id="CompanyId" class="form-select" asp-items="ViewBag.Companies">
+					<option selected disabled value="">Select Company</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label for="LocationId" class="form-label">Location</label>
+				<select name="LocationId" id="LocationId" class="form-select" asp-items="ViewBag.Locations">
+					<option selected disabled value="">Select Location</option>
+				</select>
+			</div>
+			<div class="col mb-3">
+				<label for="file_input" class="form-label">Employee Data</label>
+				<input type="file" name="file_input" class="form-control" />
+			</div>
+			<div class="col-md-12 mb-3 d-flex justify-content-between">
+				<div>
+					<button type="button" onclick="history.back()" class="btn btn-secondary">Back</button>
+					<button type="button" class="btn btn-outline-primary" onclick="download()">Download Excel Template</button>
+					<a asp-action="EmployeeData"
+						   class="btn btn-outline-primary"
+						   data-bs-toggle="tooltip"
+						   data-bs-placement="top"
+						   title="Import Employee Details(Qualifications, Experiences, Document details).">
+    
+						<i class="bi bi-file-earmark-arrow-up"></i> Import Employee Details
+					</a>
+				</div>
+				<input type="submit" value="Submit" class="btn btn-primary" />
+			</div>
+		</div>
+	</form>
+</div>
+@section Scripts {
+	<script>
+		function download() {
+			var companyId = document.getElementById("CompanyId").value;
+			var locationId = document.getElementById("LocationId").value;
+
+			if (!companyId || !locationId) {
+				alert("Please select Company and Location first");
+				return;
+			}
+
+			window.location.href =
+				`/EmployeesImport/DownloadTemplate?CompanyId=${companyId}&LocationId=${locationId}`;
+		}
+		// $("#CompanyId, #LocationId").select2({
+		// 	theme: "bootstrap-5",
+		// 	width: "100%"
+		// });
+		$("#CompanyId").on("change", function () {
+			$.ajax({
+				url: '/api/Values/GetLocationSelectList',
+				type: 'GET',
+				data: { companyId: $(this).val() },
+				success: function (data) {
+					var locSelect = $('#LocationId');
+					locSelect.empty();
+					locSelect.append($('<option selected disabled value="">Select Location</option>'));
+					$.each(data, function (index, value) {
+						locSelect.append($('<option></option>').val(value.value).text(value.text));
+					});
+					locSelect.trigger('change');
+				},
+				error: function (xhr, status, error) {
+					console.error("Error fetching locations: " + error);
+				}
+			});
+		});
+	</script>
+}

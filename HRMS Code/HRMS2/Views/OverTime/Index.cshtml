@@ -1,0 +1,247 @@
+﻿@model OverTime
+@{ ViewData["Title"] = "Over Time Request"; }
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show"><i class="ti ti-circle-check" style="margin-right:6px;"></i>@TempData["SuccessMessage"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+}
+
+<nav class="shr-breadcrumb">
+    <a href="/Home/Index"><i class="ti ti-home" style="font-size:.8rem"></i></a>
+    <span class="sep"><i class="ti ti-chevron-right"></i></span>
+    <span class="cur">Overtime Requests</span>
+</nav>
+
+<div class="page-header">
+    <div>
+        <h2>Overtime Requests</h2>
+        <p style="font-size:.78rem;color:#94A3B8;margin-top:2px;">Manage and approve overtime requests</p>
+    </div>
+    @if (ViewBag.CanAdd)
+    {
+        <div style="display:flex;gap:8px;">
+            <a asp-action="MultiOT" class="btn-add"><i class="ti ti-plus"></i> Add OT Request</a>
+            <button class="btn btn-success btn-sm" type="button" id="multiApproveBtn"><i class="ti ti-checks"></i> Multi Approval</button>
+        </div>
+    }
+</div>
+
+<!-- Filters -->
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+    <div style="display:flex;gap:8px;">
+        <select class="form-select form-select-sm" id="departmentFilter" asp-items="ViewBag.Department" style="width:160px;">
+            <option value="All">All Departments</option>
+        </select>
+        <select class="form-select form-select-sm" id="shiftFilter" asp-items="ViewBag.Shift" style="width:140px;">
+            <option value="All">All Shifts</option>
+        </select>
+    </div>
+    <div style="display:flex;gap:6px;">
+        <button type="button" id="statusAll" class="btn btn-sm" style="border-radius:20px;border:1px solid #E2E8F0;background:#fff;color:#64748B;font-weight:600;padding:5px 14px;">All</button>
+        <input type="checkbox" class="btn-check status-filter" id="statusPending" value="Pending" autocomplete="off">
+        <label class="btn btn-sm btn-outline-warning" for="statusPending" style="border-radius:20px;">Pending</label>
+        <input type="checkbox" class="btn-check status-filter" id="statusApproved" value="Approved" autocomplete="off">
+        <label class="btn btn-sm btn-outline-success" for="statusApproved" style="border-radius:20px;">Approved</label>
+        <input type="checkbox" class="btn-check status-filter" id="statusRejected" value="Rejected" autocomplete="off">
+        <label class="btn btn-sm btn-outline-danger" for="statusRejected" style="border-radius:20px;">Rejected</label>
+    </div>
+</div>
+
+<div class="table-wrapper" style="overflow-x:auto;">
+    <table class="table dataTableEnable" style="width:100%">
+        <thead>
+            <tr>
+                <th><input type="checkbox" class="form-check-input" id="selectAll" /></th>
+                <th>Employee</th>
+                <th>Department</th>
+                <th>Shift</th>
+                <th>OT Date</th>
+                <th>Actual OT Hrs</th>
+                <th>Applied OT Hrs</th>
+                <th>Purpose</th>
+                <th>Status</th>
+                <th>Remarks</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in ViewBag.Overtime)
+            {
+                <tr>
+                    <td>
+                        @if (item.CanApprove)
+                        {
+                            <input type="checkbox" class="row-checkbox form-check-input" value="@item.Id" data-approverid="@item.ApproverId" data-approverlevel="@item.ApproverLevel" />
+                        }
+                    </td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#3B82F6,#06B6D4);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;color:#fff;flex-shrink:0;">
+                                @(item.Employee?.GetFullName()?.Length > 0 ? item.Employee.GetFullName()[0].ToString().ToUpper() : "?")
+                            </div>
+                            <div>
+                                <div style="font-weight:600;color:#0F172A;font-size:.8rem;">@item.Employee?.GetFullName()</div>
+                                <div style="font-size:.68rem;color:#94A3B8;">@item.Employee?.EmployeeCode</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>@item.Department?.DepartmentName</td>
+                    <td style="color:#64748B;">@item.Shift.StartTime.ToString(@"hh\:mm")-@item.Shift.EndTime.ToString(@"hh\:mm")</td>
+                    <td style="color:#64748B;">@item.OverTimeDate</td>
+                    <td style="font-weight:600;color:#0F172A;">@item.ActualOverTimeHours</td>
+                    <td style="font-weight:600;color:#3B82F6;">@item.OverTimeHours</td>
+                    <td style="color:#64748B;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">@item.Purpose</td>
+                    <td>
+                        <span class="badge @(item.Status == "Approved" ? "text-bg-success" : item.Status == "Rejected" ? "text-bg-danger" : "text-bg-warning")">@item.Status</span>
+                    </td>
+                    <td style="color:#64748B;">@item.Remarks</td>
+                    <td>
+                        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                            @if (item.CanApprove)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#approveModal"
+                                        data-id="@item.Id" data-approverid="@item.ApproverId" data-approverlevel="@item.ApproverLevel"
+                                        data-employee="@item.Employee.EmployeeCode - @item.Employee?.GetFullName()">
+                                    Approve OT
+                                </button>
+                            }
+                            @if (item.ActualOverTimeHours != item.OverTimeHours)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-warning" onclick="openOverTimeModal(@item.Id,@item.EmployeeId,@item.DepartmentId,@item.ShiftId,'@item.OverTimeDate','@item.Employee.EmployeeCode - @item.Employee?.GetFullName()','@item.Purpose','@item.ActualOverTimeHours','@item.OverTimeHours')">
+                                    Revise OT
+                                </button>
+                            }
+                            @if (!item.CanApprove && item.ActualOverTimeHours == item.OverTimeHours)
+                            {
+                                <span style="font-size:.72rem;color:#94A3B8;">—</span>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Modals {
+	<!--Single Approval Modal-->
+	<div class="modal fade" id="approveModal" tabindex="-1" aria-labelledby="approveModalLabel" aria-hidden="true">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h1 class="modal-title fs-5" id="approveModalLabel">Over Time Approval</h1>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<form asp-action="ApproveOT" method="post">
+					<input id="modalId" name="Id" hidden />
+					<input id="modalApproverId" name="ApproverId" hidden readonly />
+					<input id="modalApproverLevel" name="ApproverLevel" hidden readonly />
+					<div class="modal-body">
+						<div class="row row-cols-1">
+							<div class="col mb-3">
+								<label for="employeeId" class="form-label">Employee</label>
+								<input id="modalEmployeeName" class="form-control" readonly />
+							</div>
+							<div class="col mb-3">
+								<label for="Status" class="form-label">Status</label>
+								<select id="Status" name="Status" class="form-select">
+									<option value="Approved">Approve</option>
+									<option value="Rejected">Reject</option>
+								</select>
+							</div>
+							<div class="col mb-3">
+								<label for="Remarks" class="form-label">Remarks<span class="text-danger">*</span></label>
+								<textarea id="Remarks" name="Remarks" class="form-control" rows="3" required></textarea>
+							</div>
+						</div>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+						<button type="submit" class="btn btn-primary">Submit</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+	<!--Revise Modal-->
+	<div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<div class="modal-header">
+					<h1 class="modal-title fs-5" id="exampleModalLabel">Overtime Request</h1>
+					<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+				</div>
+				<form asp-action="Upsert" method="post">
+					<div class="modal-body">
+						<div class="row row-cols-1">
+							<input id="revisemodalId" asp-for="Id" hidden readonly />
+							<input id="revisemodalEmployeeId" asp-for="EmployeeId" hidden readonly />
+							<input id="revisemodalDepartmentId" asp-for="DepartmentId" hidden readonly />
+							<input id="revisemodalShiftId" asp-for="ShiftId" hidden readonly />
+							<input id="revisemodalOverTimeDate" asp-for="OverTimeDate" hidden readonly />
+							<div class="col mb-3">
+								<label class="form-label">Employee</label>
+								<input id="revisemodalEmployeeName" class="form-control" readonly />
+							</div>
+							<div class="col mb-3">
+								<label class="form-label">Overtime Hours</label>
+								<input asp-for="OverTimeHours" id="revisemodalOvertimeHours" class="form-control timeOnlyInput" placeholder="HH:MM" required />
+							</div>
+
+							<div class="col mb-3">
+								<label class="form-label" asp-for="Purpose">Purpose</label>
+								<textarea id="revisemodalPurpose" asp-for="Purpose" class="form-control" rows="4" required></textarea>
+							</div>
+						</div>
+					</div>
+					<div class="modal-footer">
+						<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+						<button type="submit" class="btn btn-primary">Apply Overtime</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</div>
+	<!--Multi Approval Modal-->
+	<div class="modal fade" id="multiApproveModal">
+		<div class="modal-dialog">
+			<div class="modal-content">
+				<form asp-action="MultiApproveOT" method="post">
+
+					<input type="hidden" id="selectedIdsInput" name="selectedItemsJson" />
+					<div class="modal-header">
+						<h1 class="modal-title fs-5" id="exampleModalLabel">Approve Overtime</h1>
+						<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+					</div>
+					<div class="modal-body">
+						<div class="row row-cols-1">
+							<div class="col mb-3">
+								<label>Status</label>
+								<select name="Status" class="form-select">
+									<option value="Approved">Approve</option>
+									<option value="Rejected">Reject</option>
+								</select>
+
+							</div>
+							<div class="col mb-3">
+								<label class="mt-2">Remarks</label>
+								<textarea name="Remarks" class="form-control" rows="4" required placeholder="Enter Remarks"></textarea>
+							</div>
+						</div>
+
+					</div>
+
+					<div class="modal-footer">
+						<button type="submit" class="btn btn-success">Submit</button>
+					</div>
+
+				</form>
+			</div>
+		</div>
+	</div>
+}
+
+@section Scripts {
+	<script src="~/js/Overtime/Approval.js"></script>
+	<partial name="_ValidationScriptsPartial" />
+}
